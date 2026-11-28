@@ -24,6 +24,7 @@ export type SharedNavigationItem = {
 
 export type SharedNavGroup = {
     label: string;
+    badge?: string | null;
     items: SharedNavigationItem[];
 };
 
@@ -36,6 +37,7 @@ export type SharedSubNavigation = {
 
 export type NavGroup = {
     label: string;
+    badge?: string | null;
     items: NavItem[];
 };
 

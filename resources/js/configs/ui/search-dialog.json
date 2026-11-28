@@ -1,0 +1,45 @@
+{
+    "base": {
+        "trigger": "inline-flex items-center justify-between gap-2 text-muted-foreground hover:text-foreground",
+        "triggerInner": "flex items-center gap-2",
+        "triggerIcon": "size-4 shrink-0",
+        "triggerLabel": "hidden text-sm font-normal sm:inline",
+        "shortcutKbd": "hidden rounded border border-border bg-muted px-1.5 py-0.5 font-mono text-[10px] font-medium text-muted-foreground sm:inline-flex",
+        "dialogContent": "gap-0 overflow-hidden p-0 sm:max-w-xl",
+        "srOnly": "sr-only",
+        "searchBar": "flex items-center gap-2 border-b border-border px-3 py-2.5 pr-10",
+        "searchIcon": "size-4 shrink-0 text-muted-foreground",
+        "searchInput": "h-8 w-full border-0 bg-transparent px-0 text-sm shadow-none focus-visible:ring-0",
+        "clearButton": "size-7 shrink-0 text-muted-foreground hover:text-foreground",
+        "clearIcon": "size-3.5",
+        "resultsContainer": "max-h-80 overflow-y-auto p-2",
+        "emptyState": "px-3 py-8 text-center text-sm text-muted-foreground",
+        "groupSection": "mb-2 last:mb-0",
+        "groupLabel": "px-2 py-1.5 text-xs font-medium text-muted-foreground",
+        "resultList": "space-y-0.5",
+        "resultButton": "flex w-full items-center justify-between gap-3 rounded-md px-2.5 py-2 text-left text-sm transition-colors outline-none hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground",
+        "resultButtonActive": "bg-accent text-accent-foreground",
+        "resultMain": "flex min-w-0 items-center gap-2.5",
+        "resultIcon": "size-4 shrink-0 text-muted-foreground",
+        "resultTitle": "truncate font-medium",
+        "resultPath": "shrink-0 text-xs text-muted-foreground",
+        "footer": "flex items-center justify-between border-t border-border bg-muted/40 px-3 py-2 text-xs text-muted-foreground",
+        "footerHints": "flex items-center gap-3",
+        "footerHintItem": "flex items-center gap-1",
+        "footerKbd": "rounded border border-border bg-background px-1 py-0.5 font-mono text-[10px]"
+    },
+    "variants": {
+        "triggerWidth": {
+            "compact": {
+                "trigger": "h-8 w-8 px-0 sm:w-48 sm:px-2.5"
+            },
+            "wide": {
+                "trigger": "h-9 w-8 px-0 sm:w-64 sm:px-3"
+            }
+        }
+    },
+    "compoundVariants": [],
+    "defaultVariants": {
+        "triggerWidth": "compact"
+    }
+}

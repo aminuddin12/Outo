@@ -1,0 +1,33 @@
+{
+    "base": {
+        "trigger": "relative",
+        "icon": "size-4",
+        "srOnly": "sr-only",
+        "content": "min-w-40",
+        "item": "cursor-pointer",
+        "itemIcon": "size-4"
+    },
+    "variants": {
+        "size": {
+            "icon": {
+                "trigger": "size-8"
+            },
+            "default": {
+                "trigger": "size-9"
+            }
+        },
+        "align": {
+            "end": {
+                "content": "origin-top-right"
+            },
+            "start": {
+                "content": "origin-top-left"
+            }
+        }
+    },
+    "compoundVariants": [],
+    "defaultVariants": {
+        "size": "icon",
+        "align": "end"
+    }
+}

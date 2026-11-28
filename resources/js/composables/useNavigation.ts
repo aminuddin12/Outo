@@ -24,6 +24,7 @@ export function useNavigation() {
 
         return groups.map((group) => ({
             label: group.label,
+            badge: group.badge ?? null,
             items: group.items.map(mapItem),
         }));
     });

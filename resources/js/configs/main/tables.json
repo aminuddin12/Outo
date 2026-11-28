@@ -1,0 +1,40 @@
+{
+    "base": {
+        "card": "flex flex-col",
+        "header": "flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between",
+        "headerTitleRow": "flex items-center gap-2",
+        "controls": "flex flex-wrap items-center gap-2",
+        "searchInput": "w-full sm:w-52",
+        "statusSelect": "w-full sm:w-36",
+        "content": "space-y-3",
+        "tableWrapper": "@container max-h-[420px] max-w-full overflow-auto rounded-lg border border-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        "table": "w-full border-separate border-spacing-0 text-left text-sm",
+        "srOnly": "sr-only",
+        "thead": "sticky top-0 z-10 bg-muted/95 backdrop-blur-xs",
+        "th": "border-b border-border px-3 py-2.5 text-xs font-medium uppercase tracking-wider text-muted-foreground whitespace-nowrap",
+        "thSelect": "w-10 border-b border-border px-3 py-2.5",
+        "tr": "transition-colors hover:bg-muted/40",
+        "td": "border-b border-border/60 px-3 py-3 align-middle",
+        "rowHeader": "border-b border-border/60 px-3 py-3 font-medium text-foreground whitespace-nowrap",
+        "nameCell": "flex items-center gap-2",
+        "metaCode": "rounded bg-muted px-1.5 py-0.5 font-mono text-xs text-muted-foreground",
+        "emptyCell": "px-4 py-8 text-center text-sm text-muted-foreground",
+        "footer": "flex flex-wrap items-center justify-between gap-2 border-t pt-4 text-xs text-muted-foreground"
+    },
+    "variants": {
+        "density": {
+            "comfortable": {
+                "td": "py-3",
+                "rowHeader": "py-3"
+            },
+            "compact": {
+                "td": "py-2",
+                "rowHeader": "py-2"
+            }
+        }
+    },
+    "compoundVariants": [],
+    "defaultVariants": {
+        "density": "comfortable"
+    }
+}

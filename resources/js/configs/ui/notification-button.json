@@ -1,0 +1,54 @@
+{
+    "base": {
+        "trigger": "relative",
+        "icon": "size-4",
+        "srOnly": "sr-only",
+        "unreadDot": "absolute top-1.5 right-1.5 flex size-2 rounded-full bg-destructive",
+        "content": "w-80 p-0 sm:w-96",
+        "header": "flex items-center justify-between gap-2 px-3 py-2.5",
+        "headerTitleWrap": "flex items-center gap-2",
+        "headerTitle": "text-sm font-semibold",
+        "headerActions": "flex items-center gap-1",
+        "actionButton": "h-7 px-2 text-xs text-muted-foreground hover:text-foreground",
+        "listViewport": "max-h-80 overflow-y-auto p-1.5",
+        "emptyState": "flex flex-col items-center justify-center gap-1.5 px-4 py-8 text-center text-sm text-muted-foreground",
+        "emptyIcon": "size-5 text-muted-foreground/70",
+        "list": "flex flex-col gap-1",
+        "itemCard": "group relative flex items-start gap-2.5 rounded-md p-2.5 text-left transition-colors hover:bg-accent hover:text-accent-foreground",
+        "itemCardUnread": "bg-muted/60",
+        "itemButton": "flex min-w-0 flex-1 items-start gap-2.5 text-left outline-none",
+        "itemIndicator": "mt-1.5 size-2 shrink-0 rounded-full",
+        "itemIndicatorUnread": "bg-primary",
+        "itemIndicatorRead": "bg-transparent",
+        "itemBody": "min-w-0 flex-1 space-y-1",
+        "itemTopRow": "flex items-center justify-between gap-2",
+        "itemTitle": "truncate text-sm font-medium leading-none",
+        "itemTime": "shrink-0 text-[11px] text-muted-foreground",
+        "itemMessage": "line-clamp-2 text-xs text-muted-foreground",
+        "dismissButton": "size-6 shrink-0 text-muted-foreground opacity-70 transition-opacity hover:opacity-100",
+        "dismissIcon": "size-3.5"
+    },
+    "variants": {
+        "size": {
+            "icon": {
+                "trigger": "size-8"
+            },
+            "default": {
+                "trigger": "size-9"
+            }
+        },
+        "align": {
+            "end": {
+                "content": "origin-top-right"
+            },
+            "start": {
+                "content": "origin-top-left"
+            }
+        }
+    },
+    "compoundVariants": [],
+    "defaultVariants": {
+        "size": "icon",
+        "align": "end"
+    }
+}

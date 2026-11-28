@@ -61,6 +61,7 @@ class NavigationService
 
                 return [
                     'label' => $first->group_label,
+                    'badge' => $first->group_badge,
                     'items' => $this->mapItems($groupItems, $request),
                 ];
             })

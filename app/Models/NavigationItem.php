@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Model;
     'route_prefix',
     'group_key',
     'group_label',
+    'group_badge',
     'group_order',
     'title',
     'href',

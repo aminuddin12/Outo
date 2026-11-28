@@ -3,7 +3,7 @@
 use App\Models\User;
 use Inertia\Testing\AssertableInertia as Assert;
 
-test('content management service group is ordered between platform and site configuration', function () {
+test('cms group is labeled CMS with Public badge between platform and main panel', function () {
     $user = User::factory()->create();
 
     $this
@@ -14,14 +14,17 @@ test('content management service group is ordered between platform and site conf
         ->assertInertia(fn (Assert $page) => $page
             ->component('cms/Wireframe')
             ->where('navigation.main.0.label', 'Platform')
-            ->where('navigation.main.1.label', 'Content Management Service')
+            ->where('navigation.main.1.label', 'CMS')
+            ->where('navigation.main.1.badge', 'Public')
             ->where('navigation.main.1.items.0.title', 'Pages')
             ->where('navigation.main.1.items.1.title', 'Sections')
             ->where('navigation.main.1.items.2.title', 'Articles & News')
             ->where('navigation.main.1.items.3.title', 'Services')
             ->where('navigation.main.1.items.4.title', 'Media Library')
             ->where('navigation.main.1.items.5.title', 'Categories & Tags')
-            ->where('navigation.main.2.label', 'Site Configuration'),
+            ->where('navigation.main.2.label', 'Main Panel')
+            ->where('navigation.main.2.badge', 'Auth')
+            ->where('navigation.main.3.label', 'Site Configuration'),
         );
 });
 

@@ -1,0 +1,22 @@
+{
+    "base": {
+        "header": "flex h-16 shrink-0 items-center justify-between gap-2 border-b border-sidebar-border/70 px-6 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12 md:px-4",
+        "left": "flex min-w-0 items-center gap-2",
+        "trigger": "-ml-1",
+        "actions": "flex shrink-0 items-center gap-2"
+    },
+    "variants": {
+        "density": {
+            "default": {
+                "actions": "gap-2"
+            },
+            "compact": {
+                "actions": "gap-1"
+            }
+        }
+    },
+    "compoundVariants": [],
+    "defaultVariants": {
+        "density": "default"
+    }
+}
