@@ -1,0 +1,65 @@
+{
+    "base": {
+        "root": "flex h-full flex-1 flex-col gap-4 overflow-x-auto rounded-xl p-4",
+        "headerBar": "flex flex-wrap items-start justify-between gap-4",
+        "headerMeta": "space-y-1",
+        "headerTitle": "text-xl font-semibold tracking-tight",
+        "headerDescription": "text-sm text-muted-foreground",
+        "headerActions": "flex items-center gap-2",
+        "summaryGrid": "grid auto-rows-min gap-4 md:grid-cols-3",
+        "summaryCard": "relative aspect-video overflow-hidden rounded-xl border border-sidebar-border/70 dark:border-sidebar-border",
+        "summaryOverlay": "relative z-10 flex h-full flex-col justify-between bg-background/75 p-4 backdrop-blur-[1px]",
+        "summaryTop": "flex items-start justify-between gap-2",
+        "summaryTitle": "text-sm font-semibold leading-tight",
+        "summarySubtitle": "text-xs text-muted-foreground line-clamp-2",
+        "summaryWireframeBars": "space-y-2",
+        "summaryBarPrimary": "h-2.5 w-3/4",
+        "summaryBarSecondary": "h-2 w-1/2",
+        "workspaceFrame": "relative min-h-[55vh] flex-1 overflow-hidden rounded-xl border border-sidebar-border/70 dark:border-sidebar-border",
+        "workspaceOverlay": "relative z-10 flex h-full flex-col gap-4 bg-background/80 p-6 backdrop-blur-[1px]",
+        "workspaceHeader": "flex flex-wrap items-start justify-between gap-3 border-b border-border/60 pb-4",
+        "workspaceTitle": "text-base font-semibold",
+        "workspaceDescription": "text-sm text-muted-foreground",
+        "workspaceColumns": "grid gap-3",
+        "workspaceColumnLabel": "text-xs font-medium uppercase tracking-wider text-muted-foreground",
+        "workspaceRows": "flex flex-col gap-3",
+        "workspaceRow": "grid items-center gap-3 rounded-lg border border-border/60 bg-background/70 px-4 py-3",
+        "workspaceGrid": "grid gap-4 sm:grid-cols-2 lg:grid-cols-3",
+        "workspaceGridItem": "flex flex-col gap-3 rounded-lg border border-border/60 bg-background/70 p-4",
+        "workspaceMediaThumb": "h-24 w-full rounded-md",
+        "workspaceBlockList": "flex flex-col gap-3",
+        "workspaceBlockItem": "flex flex-col gap-2 rounded-lg border border-dashed border-border bg-background/70 p-4",
+        "skeletonTitle": "h-4 w-3/4",
+        "skeletonSub": "h-3 w-1/2",
+        "skeletonCell": "h-3.5 w-full"
+    },
+    "variants": {
+        "density": {
+            "default": {
+                "root": "gap-4 p-4",
+                "summaryGrid": "gap-4",
+                "workspaceOverlay": "p-6 gap-4"
+            },
+            "compact": {
+                "root": "gap-3 p-3",
+                "summaryGrid": "gap-3",
+                "workspaceOverlay": "p-4 gap-3"
+            }
+        },
+        "surface": {
+            "wireframe": {
+                "summaryCard": "bg-transparent",
+                "workspaceFrame": "bg-transparent"
+            },
+            "solid": {
+                "summaryCard": "bg-card",
+                "workspaceFrame": "bg-card"
+            }
+        }
+    },
+    "compoundVariants": [],
+    "defaultVariants": {
+        "density": "default",
+        "surface": "wireframe"
+    }
+}

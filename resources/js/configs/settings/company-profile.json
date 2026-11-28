@@ -1,0 +1,78 @@
+{
+    "base": {
+        "srOnly": "sr-only",
+        "root": "flex flex-col",
+        "headerRow": "flex flex-wrap items-start justify-between gap-4",
+        "statusBadge": "shrink-0",
+        "form": "flex flex-col",
+        "card": "w-full",
+        "cardHeader": "border-b",
+        "cardContent": "grid",
+        "cardFooter": "flex flex-wrap items-center justify-between gap-4 border-t pt-6",
+        "logoSection": "flex flex-col gap-4 sm:flex-row sm:items-center",
+        "logoAvatar": "size-16 rounded-lg border",
+        "logoAvatarFallback": "rounded-lg text-base font-semibold",
+        "logoMeta": "flex-1 space-y-1",
+        "logoTitle": "text-sm font-medium leading-none",
+        "logoActions": "flex flex-wrap items-center gap-2",
+        "hiddenInput": "sr-only",
+        "fieldGroup": "grid gap-2",
+        "fieldGrid": "grid grid-cols-1",
+        "fieldFull": "md:col-span-2",
+        "labelRow": "flex items-center justify-between gap-2",
+        "requiredMark": "text-destructive",
+        "hint": "text-xs text-muted-foreground",
+        "textarea": "border-input placeholder:text-muted-foreground selection:bg-primary selection:text-primary-foreground dark:bg-input/30 focus-visible:border-ring focus-visible:ring-ring/50 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive flex min-h-24 w-full min-w-0 rounded-md border bg-transparent px-3 py-2 text-base shadow-xs transition-[color,box-shadow] outline-none focus-visible:ring-[3px] disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm",
+        "selectTrigger": "w-full",
+        "footerActions": "flex flex-wrap items-center gap-3",
+        "statusRegion": "text-sm text-muted-foreground"
+    },
+    "variants": {
+        "density": {
+            "comfortable": {
+                "root": "space-y-6",
+                "form": "space-y-6",
+                "cardContent": "gap-6",
+                "fieldGrid": "gap-5"
+            },
+            "compact": {
+                "root": "space-y-4",
+                "form": "space-y-4",
+                "cardContent": "gap-4",
+                "fieldGrid": "gap-3"
+            }
+        },
+        "surface": {
+            "elevated": {
+                "card": "shadow-sm"
+            },
+            "flat": {
+                "card": "shadow-none bg-transparent"
+            }
+        },
+        "columns": {
+            "single": {
+                "fieldGrid": "md:grid-cols-1"
+            },
+            "split": {
+                "fieldGrid": "md:grid-cols-2"
+            }
+        }
+    },
+    "compoundVariants": [
+        {
+            "variants": {
+                "density": "compact",
+                "columns": "split"
+            },
+            "slots": {
+                "fieldGrid": "md:gap-4"
+            }
+        }
+    ],
+    "defaultVariants": {
+        "density": "comfortable",
+        "surface": "elevated",
+        "columns": "split"
+    }
+}

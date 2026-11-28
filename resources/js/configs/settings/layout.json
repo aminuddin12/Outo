@@ -1,0 +1,30 @@
+{
+    "base": {
+        "root": "px-4 py-6",
+        "container": "flex flex-col lg:flex-row lg:space-x-12",
+        "sidebar": "w-full max-w-xl lg:w-48",
+        "nav": "flex flex-col space-y-1 space-x-0",
+        "navButton": "w-full justify-start",
+        "navButtonActive": "bg-muted",
+        "navIcon": "h-4 w-4",
+        "separator": "my-6 lg:hidden",
+        "contentWrapper": "flex-1",
+        "contentSection": "space-y-12"
+    },
+    "variants": {
+        "width": {
+            "default": {
+                "contentWrapper": "md:max-w-2xl",
+                "contentSection": "max-w-xl"
+            },
+            "wide": {
+                "contentWrapper": "md:max-w-4xl",
+                "contentSection": "max-w-3xl"
+            }
+        }
+    },
+    "compoundVariants": [],
+    "defaultVariants": {
+        "width": "default"
+    }
+}

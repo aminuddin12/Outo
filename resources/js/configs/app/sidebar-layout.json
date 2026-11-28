@@ -1,0 +1,21 @@
+{
+    "base": {
+        "group": "px-2 py-0",
+        "content": "min-w-0 overflow-x-clip",
+        "navIcon": "size-4 shrink-0"
+    },
+    "variants": {
+        "density": {
+            "default": {
+                "group": "px-2 py-0"
+            },
+            "compact": {
+                "group": "px-1.5 py-0"
+            }
+        }
+    },
+    "compoundVariants": [],
+    "defaultVariants": {
+        "density": "default"
+    }
+}
