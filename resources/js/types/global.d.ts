@@ -1,6 +1,7 @@
 import type { Directive } from 'vue';
 import type { Auth } from '@/types/auth';
 import type { SharedNavigation } from '@/types/navigation';
+import type { PublicSiteMetadata } from '@/types/public';
 
 // Extend ImportMeta interface for Vite...
 declare module 'vite/client' {
@@ -21,6 +22,7 @@ declare module '@inertiajs/core' {
             name: string;
             auth: Auth;
             navigation: SharedNavigation | null;
+            site?: PublicSiteMetadata;
             sidebarOpen: boolean;
             [key: string]: unknown;
         };

@@ -2,6 +2,7 @@ import { createInertiaApp } from '@inertiajs/vue3';
 import { initializeTheme } from '@/composables/useAppearance';
 import AppLayout from '@/layouts/AppLayout.vue';
 import AuthLayout from '@/layouts/AuthLayout.vue';
+import CmsLayout from '@/layouts/cms/CmsLayout.vue';
 import SubNavigationLayout from '@/layouts/SubNavigationLayout.vue';
 import { initializeFlashToast } from '@/lib/flashToast';
 
@@ -13,6 +14,8 @@ void createInertiaApp({
         switch (true) {
             case name === 'Welcome':
                 return null;
+            case name.startsWith('public/'):
+                return CmsLayout;
             case name.startsWith('auth/'):
                 return AuthLayout;
             case name.startsWith('cp-settings/'):

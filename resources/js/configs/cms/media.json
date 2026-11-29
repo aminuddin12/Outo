@@ -1,0 +1,33 @@
+{
+    "base": {
+        "card": "overflow-hidden border-border/70",
+        "frame": "relative w-full overflow-hidden border-b border-border/60 bg-muted/30",
+        "image": "size-full object-cover",
+        "wireframeOverlay": "relative z-10 flex size-full flex-col justify-between bg-background/70 p-5 backdrop-blur-[1px]",
+        "wireframeTop": "flex items-center justify-between gap-2",
+        "wireframeBars": "space-y-2.5",
+        "barWide": "h-3 w-3/4",
+        "barMid": "h-2.5 w-1/2",
+        "barShort": "h-2.5 w-1/3",
+        "meta": "flex items-center justify-between gap-2 px-4 py-3 text-xs text-muted-foreground",
+        "title": "font-medium text-foreground",
+        "caption": "truncate"
+    },
+    "variants": {
+        "ratio": {
+            "video": {
+                "frame": "aspect-video"
+            },
+            "wide": {
+                "frame": "aspect-[16/10]"
+            },
+            "square": {
+                "frame": "aspect-square"
+            }
+        }
+    },
+    "compoundVariants": [],
+    "defaultVariants": {
+        "ratio": "video"
+    }
+}

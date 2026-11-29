@@ -1,0 +1,19 @@
+{
+    "base": {
+        "page": "flex flex-col divide-y divide-border/50"
+    },
+    "variants": {
+        "rhythm": {
+            "default": {
+                "page": "gap-0"
+            },
+            "spaced": {
+                "page": "gap-4"
+            }
+        }
+    },
+    "compoundVariants": [],
+    "defaultVariants": {
+        "rhythm": "default"
+    }
+}

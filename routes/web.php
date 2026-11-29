@@ -2,10 +2,11 @@
 
 use App\Http\Controllers\Cms\CmsSectionController;
 use App\Http\Controllers\Main\MainPanelController;
+use App\Http\Controllers\Public\PublicPageController;
 use App\Http\Controllers\Settings\CompanyProfileController;
 use Illuminate\Support\Facades\Route;
 
-Route::inertia('/', 'Welcome')->name('home');
+Route::get('/', [PublicPageController::class, 'home'])->name('home');
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::inertia('dashboard', 'Dashboard')->name('dashboard');
@@ -27,3 +28,7 @@ Route::middleware(['auth'])->group(function () {
 });
 
 require __DIR__.'/settings.php';
+
+Route::get('{slug}', [PublicPageController::class, 'show'])
+    ->whereIn('slug', ['services', 'articles', 'about', 'contact'])
+    ->name('public.page');

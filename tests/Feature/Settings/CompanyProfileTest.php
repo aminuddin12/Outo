@@ -65,6 +65,7 @@ test('account settings pages receive only settings sub-navigation context', func
 
 test('guests do not receive navigation metadata in shared page props', function () {
     $this
+        ->withoutVite()
         ->get(route('home'))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
