@@ -1,0 +1,46 @@
+{
+    "base": {
+        "page": "flex flex-col space-y-6",
+        "srOnly": "sr-only",
+        "card": "overflow-hidden border-border/80",
+        "cardBody": "space-y-5",
+        "cardFooter": "flex flex-wrap items-center justify-between gap-3 border-t border-border/70 bg-muted/20 px-6 py-4",
+        "gridTwo": "grid gap-4 md:grid-cols-2",
+        "gridThree": "grid gap-4 sm:grid-cols-3",
+        "field": "grid gap-2",
+        "hint": "text-xs text-muted-foreground",
+        "toggleRow": "flex items-start justify-between gap-4 rounded-lg border border-border/70 bg-muted/20 p-4",
+        "toggleText": "space-y-1",
+        "toggleTitle": "text-sm font-medium",
+        "toggleDescription": "text-xs text-muted-foreground",
+        "list": "space-y-3",
+        "listItem": "flex flex-col justify-between gap-3 rounded-lg border border-border/70 p-4 sm:flex-row sm:items-center",
+        "listMeta": "space-y-1",
+        "listTitleRow": "flex flex-wrap items-center gap-2",
+        "listTitle": "text-sm font-medium",
+        "listSub": "text-xs text-muted-foreground",
+        "actionsRow": "flex flex-wrap items-center gap-2",
+        "statBox": "rounded-lg border border-border/70 bg-muted/20 p-4",
+        "statLabel": "text-xs font-medium text-muted-foreground",
+        "statValue": "mt-1 text-2xl font-semibold tracking-tight",
+        "codePill": "inline-flex items-center rounded-md border border-border/70 bg-muted/40 px-2 py-0.5 font-mono text-xs",
+        "endpointRow": "flex flex-col justify-between gap-2 rounded-lg border border-border/70 px-4 py-3 sm:flex-row sm:items-center",
+        "endpointLeft": "flex flex-wrap items-center gap-2.5",
+        "statusBanner": "text-xs font-medium text-emerald-600 dark:text-emerald-400",
+        "errorBanner": "text-xs font-medium text-destructive"
+    },
+    "variants": {
+        "density": {
+            "comfortable": {
+                "page": "space-y-6"
+            },
+            "compact": {
+                "page": "space-y-4"
+            }
+        }
+    },
+    "compoundVariants": [],
+    "defaultVariants": {
+        "density": "comfortable"
+    }
+}

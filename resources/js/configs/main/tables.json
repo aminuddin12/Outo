@@ -1,35 +1,49 @@
 {
     "base": {
-        "card": "flex flex-col",
-        "header": "flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between",
-        "headerTitleRow": "flex items-center gap-2",
+        "card": "flex h-full flex-col",
+        "header": "flex flex-col gap-3",
+        "headerTop": "flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between",
+        "headerTitleRow": "flex flex-wrap items-center gap-2",
         "controls": "flex flex-wrap items-center gap-2",
-        "searchInput": "w-full sm:w-52",
+        "searchInput": "w-full sm:w-48",
         "statusSelect": "w-full sm:w-36",
-        "content": "space-y-3",
-        "tableWrapper": "@container max-h-[420px] max-w-full overflow-auto rounded-lg border border-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        "pageSizeSelect": "h-8 w-20 text-xs",
+        "bulkBar": "flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border/80 bg-muted/40 px-3 py-2",
+        "bulkText": "text-xs font-medium",
+        "bulkActions": "flex flex-wrap items-center gap-1.5",
+        "content": "flex-1 space-y-3",
+        "tableWrapper": "@container max-h-[460px] max-w-full overflow-auto rounded-lg border border-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
         "table": "w-full border-separate border-spacing-0 text-left text-sm",
         "srOnly": "sr-only",
         "thead": "sticky top-0 z-10 bg-muted/95 backdrop-blur-xs",
         "th": "border-b border-border px-3 py-2.5 text-xs font-medium uppercase tracking-wider text-muted-foreground whitespace-nowrap",
+        "thFilter": "border-b border-border bg-background/80 px-2 py-1.5",
+        "filterInput": "h-7 min-w-24 text-xs",
         "thSelect": "w-10 border-b border-border px-3 py-2.5",
+        "thActions": "w-20 border-b border-border px-3 py-2.5 text-right text-xs font-medium uppercase tracking-wider text-muted-foreground",
         "tr": "transition-colors hover:bg-muted/40",
+        "trStriped": "even:bg-muted/20",
         "td": "border-b border-border/60 px-3 py-3 align-middle",
+        "tdActions": "border-b border-border/60 px-3 py-3 text-right align-middle",
         "rowHeader": "border-b border-border/60 px-3 py-3 font-medium text-foreground whitespace-nowrap",
         "nameCell": "flex items-center gap-2",
         "metaCode": "rounded bg-muted px-1.5 py-0.5 font-mono text-xs text-muted-foreground",
         "emptyCell": "px-4 py-8 text-center text-sm text-muted-foreground",
-        "footer": "flex flex-wrap items-center justify-between gap-2 border-t pt-4 text-xs text-muted-foreground"
+        "footer": "flex flex-wrap items-center justify-between gap-3 border-t pt-4 text-xs text-muted-foreground",
+        "paginationRow": "flex flex-wrap items-center gap-2",
+        "iconSmall": "size-3.5"
     },
     "variants": {
         "density": {
             "comfortable": {
                 "td": "py-3",
+                "tdActions": "py-3",
                 "rowHeader": "py-3"
             },
             "compact": {
-                "td": "py-2",
-                "rowHeader": "py-2"
+                "td": "py-1.5",
+                "tdActions": "py-1.5",
+                "rowHeader": "py-1.5"
             }
         }
     },

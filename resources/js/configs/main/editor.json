@@ -1,0 +1,55 @@
+{
+    "base": {
+        "card": "flex h-full flex-col",
+        "header": "flex flex-row items-start justify-between gap-3",
+        "headerText": "space-y-1",
+        "presetBar": "flex flex-wrap items-center gap-1.5",
+        "body": "flex-1 space-y-4",
+        "fieldsGrid": "grid gap-4",
+        "field": "grid gap-2",
+        "textarea": "flex min-h-24 w-full rounded-md border border-input bg-transparent px-3 py-2 text-sm shadow-xs placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50",
+        "checkboxRow": "flex items-center gap-2.5 rounded-lg border border-border/70 bg-muted/20 px-3 py-2.5",
+        "tagsWrap": "flex flex-wrap items-center gap-1.5 pt-1",
+        "editorShell": "overflow-hidden rounded-lg border border-input bg-background",
+        "editorMount": "min-h-40 text-sm",
+        "footer": "flex flex-wrap items-center justify-between gap-3 border-t pt-4",
+        "statusText": "text-xs font-medium text-emerald-600 dark:text-emerald-400",
+        "actions": "flex items-center gap-2",
+        "dialogContent": "max-h-[90vh] max-w-2xl overflow-y-auto"
+    },
+    "variants": {
+        "columns": {
+            "1": {
+                "fieldsGrid": "grid-cols-1"
+            },
+            "2": {
+                "fieldsGrid": "grid-cols-1 sm:grid-cols-2"
+            }
+        },
+        "fieldSpan": {
+            "1": {
+                "field": "col-span-1"
+            },
+            "2": {
+                "field": "sm:col-span-2"
+            }
+        },
+        "size": {
+            "compact": {
+                "editorMount": "min-h-28"
+            },
+            "normal": {
+                "editorMount": "min-h-40"
+            },
+            "tall": {
+                "editorMount": "min-h-64"
+            }
+        }
+    },
+    "compoundVariants": [],
+    "defaultVariants": {
+        "columns": "2",
+        "fieldSpan": "1",
+        "size": "normal"
+    }
+}

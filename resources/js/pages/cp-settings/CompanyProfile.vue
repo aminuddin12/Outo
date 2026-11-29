@@ -91,7 +91,7 @@ defineOptions({
     layout: {
         breadcrumbs: [
             {
-                title: 'Company Settings',
+                title: 'Company',
                 href: '/cp-settings',
             },
         ],

@@ -19,10 +19,12 @@ class MainSectionResource extends JsonResource
             'href' => $section['href'],
             'badge' => $section['badge'],
             'layoutVariant' => $section['layoutVariant'],
+            'systemBanners' => $section['systemBanners'] ?? [],
             'highlights' => $section['highlights'],
             'chart' => $section['chart'],
             'table' => $section['table'],
             'cards' => $section['cards'],
+            'dataSources' => $section['dataSources'] ?? null,
         ];
     }
 }

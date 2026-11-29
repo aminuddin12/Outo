@@ -1,0 +1,99 @@
+{
+    "base": {
+        "containerWrap": "@container w-full space-y-3",
+        "groupBar": "flex items-center justify-between gap-2",
+        "groupTitle": "text-xs font-semibold uppercase tracking-wider text-muted-foreground",
+        "cardSlot": "relative h-full transition-all",
+        "cardDragging": "scale-[0.97] opacity-55",
+        "cardDropTarget": "ring-2 ring-primary ring-offset-2 ring-offset-background",
+        "cardDragStrip": "flex items-center justify-between gap-2 border-b border-border/60 px-4 py-2 text-xs text-muted-foreground",
+        "dragGrip": "inline-flex cursor-grab items-center gap-1 hover:text-foreground active:cursor-grabbing",
+        "card": "flex h-full flex-col justify-between transition-all",
+        "header": "flex flex-row items-start justify-between gap-2 pb-2",
+        "titleGroup": "flex items-center gap-1.5",
+        "title": "text-sm font-medium",
+        "kpiGrid": "grid gap-4",
+        "kpiTitle": "text-sm font-medium text-muted-foreground",
+        "kpiContent": "space-y-1",
+        "kpiValue": "text-2xl font-bold tracking-tight",
+        "kpiChange": "text-xs text-muted-foreground",
+        "cardsGrid": "grid gap-4",
+        "featureHeader": "flex flex-row items-start justify-between gap-2",
+        "actionIcon": "size-4",
+        "gripIcon": "size-3.5"
+    },
+    "variants": {
+        "surface": {
+            "elevated": {
+                "card": "border-border/80 bg-card shadow-xs"
+            },
+            "outlined": {
+                "card": "border border-border bg-transparent shadow-none"
+            },
+            "muted": {
+                "card": "border-border/60 bg-muted/30 shadow-none"
+            },
+            "accent": {
+                "card": "border-primary/30 bg-primary/5 shadow-xs"
+            },
+            "bordered-left": {
+                "card": "border-border/70 border-l-4 border-l-primary bg-card shadow-none"
+            }
+        },
+        "shape": {
+            "rounded": {
+                "card": "rounded-xl",
+                "cardSlot": "rounded-xl"
+            },
+            "square": {
+                "card": "rounded-none",
+                "cardSlot": "rounded-none"
+            },
+            "pill": {
+                "card": "rounded-3xl",
+                "cardSlot": "rounded-3xl"
+            },
+            "soft": {
+                "card": "rounded-2xl",
+                "cardSlot": "rounded-2xl"
+            }
+        },
+        "size": {
+            "compact": {
+                "kpiValue": "text-xl"
+            },
+            "normal": {
+                "kpiValue": "text-2xl"
+            },
+            "tall": {
+                "kpiValue": "text-3xl",
+                "card": "min-h-40"
+            }
+        },
+        "columns": {
+            "split": {
+                "cardsGrid": "grid-cols-1 @lg:grid-cols-2",
+                "kpiGrid": "grid-cols-1 @md:grid-cols-2"
+            },
+            "triple": {
+                "cardsGrid": "grid-cols-1 @md:grid-cols-2 @2xl:grid-cols-3",
+                "kpiGrid": "grid-cols-1 @md:grid-cols-2 @2xl:grid-cols-3"
+            },
+            "quad": {
+                "cardsGrid": "grid-cols-1 @sm:grid-cols-2 @2xl:grid-cols-4",
+                "kpiGrid": "grid-cols-1 @sm:grid-cols-2 @2xl:grid-cols-4"
+            },
+            "list": {
+                "cardsGrid": "grid-cols-1",
+                "kpiGrid": "grid-cols-1"
+            }
+        }
+    },
+    "compoundVariants": [],
+    "defaultVariants": {
+        "surface": "elevated",
+        "shape": "rounded",
+        "size": "normal",
+        "columns": "triple"
+    }
+}

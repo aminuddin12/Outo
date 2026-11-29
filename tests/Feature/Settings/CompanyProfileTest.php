@@ -35,14 +35,22 @@ test('company profile settings page is displayed for authenticated users', funct
             ->where('navigation.main.2.label', 'Main Panel')
             ->where('navigation.main.2.badge', 'Auth')
             ->where('navigation.main.3.label', 'Site Configuration')
-            ->where('navigation.main.3.items.0.title', 'Company Settings')
+            ->where('navigation.main.3.items.0.title', 'Company')
             ->where('navigation.main.3.items.0.href', '/cp-settings')
+            ->where('navigation.main.3.items.1.title', 'Appearance')
+            ->where('navigation.main.3.items.2.title', 'Language')
+            ->where('navigation.main.3.items.3.title', 'Security')
+            ->where('navigation.main.3.items.4.title', 'API')
+            ->where('navigation.main.3.items.5.title', 'Developer')
+            ->where('navigation.main.3.items.6.title', '3rd Party')
+            ->where('navigation.main.3.items.7.title', 'Ads Slot')
+            ->has('navigation.main.3.items', 8)
             ->missing('navigation.main.3.items.0.id')
             ->missing('navigation.main.3.items.0.permission')
             ->where('navigation.subNavigation.title', 'Site Configuration')
-            ->where('navigation.subNavigation.items.0.title', 'Company Settings')
+            ->where('navigation.subNavigation.items.0.title', 'Company')
             ->where('navigation.subNavigation.items.0.href', '/cp-settings')
-            ->has('navigation.subNavigation.items', 1),
+            ->has('navigation.subNavigation.items', 8),
         );
 });
 
@@ -96,7 +104,7 @@ test('dynamic navigation filters items by authorization and reflects database re
         'is_external' => false,
         'permission' => 'manage-domains',
         'is_active' => true,
-        'sort_order' => 2,
+        'sort_order' => 9,
     ]);
 
     $this
@@ -105,7 +113,7 @@ test('dynamic navigation filters items by authorization and reflects database re
         ->get(route('cp-settings.edit'))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->has('navigation.main.3.items', 1),
+            ->has('navigation.main.3.items', 8),
         );
 
     $this
@@ -114,10 +122,10 @@ test('dynamic navigation filters items by authorization and reflects database re
         ->get(route('cp-settings.edit'))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->has('navigation.main.3.items', 2)
-            ->where('navigation.main.3.items.1.title', 'Domain Settings')
-            ->where('navigation.main.3.items.1.href', '/domain-settings')
-            ->where('navigation.main.3.items.1.iconName', 'Globe'),
+            ->has('navigation.main.3.items', 9)
+            ->where('navigation.main.3.items.8.title', 'Domain Settings')
+            ->where('navigation.main.3.items.8.href', '/domain-settings')
+            ->where('navigation.main.3.items.8.iconName', 'Globe'),
         );
 });
 

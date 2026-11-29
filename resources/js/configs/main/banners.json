@@ -1,0 +1,40 @@
+{
+    "base": {
+        "stack": "flex flex-col gap-3",
+        "wrapper": "w-full",
+        "container": "flex flex-col justify-between gap-4 rounded-xl border px-4 py-3.5 sm:flex-row sm:items-center",
+        "left": "flex items-start gap-3",
+        "iconWrap": "flex size-9 shrink-0 items-center justify-center rounded-lg border",
+        "icon": "size-4",
+        "body": "space-y-1",
+        "titleRow": "flex flex-wrap items-center gap-2",
+        "title": "text-sm font-semibold tracking-tight",
+        "message": "text-xs leading-relaxed opacity-90",
+        "actions": "flex shrink-0 flex-wrap items-center gap-2",
+        "dismissButton": "size-7"
+    },
+    "variants": {
+        "tone": {
+            "warning": {
+                "container": "border-amber-400/70 bg-amber-100/90 text-amber-950 dark:border-amber-500/40 dark:bg-amber-500/15 dark:text-amber-100",
+                "iconWrap": "border-amber-400/60 bg-amber-200/60 text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/20 dark:text-amber-200"
+            },
+            "danger": {
+                "container": "border-red-400/70 bg-red-100/90 text-red-950 dark:border-red-500/40 dark:bg-red-500/15 dark:text-red-100",
+                "iconWrap": "border-red-400/60 bg-red-200/60 text-red-900 dark:border-red-500/40 dark:bg-red-500/20 dark:text-red-200"
+            },
+            "info": {
+                "container": "border-blue-400/70 bg-blue-100/90 text-blue-950 dark:border-blue-500/40 dark:bg-blue-500/15 dark:text-blue-100",
+                "iconWrap": "border-blue-400/60 bg-blue-200/60 text-blue-900 dark:border-blue-500/40 dark:bg-blue-500/20 dark:text-blue-200"
+            },
+            "success": {
+                "container": "border-emerald-400/70 bg-emerald-100/90 text-emerald-950 dark:border-emerald-500/40 dark:bg-emerald-500/15 dark:text-emerald-100",
+                "iconWrap": "border-emerald-400/60 bg-emerald-200/60 text-emerald-900 dark:border-emerald-500/40 dark:bg-emerald-500/20 dark:text-emerald-200"
+            }
+        }
+    },
+    "compoundVariants": [],
+    "defaultVariants": {
+        "tone": "info"
+    }
+}

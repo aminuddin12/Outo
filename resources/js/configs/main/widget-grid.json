@@ -1,0 +1,111 @@
+{
+    "base": {
+        "wrapper": "space-y-4",
+        "canvas": "grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-stretch",
+        "widgetSlot": "relative flex min-w-0 flex-col",
+        "widgetShell": "flex h-full flex-col overflow-hidden rounded-xl transition-all",
+        "widgetShellEditing": "border border-dashed border-primary/40 bg-muted/15 p-2 shadow-xs",
+        "widgetDragging": "scale-[0.98] opacity-55",
+        "widgetDropTarget": "ring-2 ring-primary ring-offset-2 ring-offset-background",
+        "widgetToolbar": "mb-2 flex items-center justify-between gap-2 rounded-lg border border-border/70 bg-background/90 px-2.5 py-1.5",
+        "widgetToolbarLeft": "flex min-w-0 flex-1 items-center gap-1.5",
+        "dragHandle": "inline-flex shrink-0 cursor-grab items-center justify-center rounded p-1 text-muted-foreground hover:bg-muted hover:text-foreground active:cursor-grabbing",
+        "widgetToolbarLabel": "truncate text-xs font-medium",
+        "widgetSourceBadge": "hidden shrink-0 sm:inline-flex",
+        "widgetToolbarActions": "flex shrink-0 items-center gap-0.5",
+        "widgetToolbarButton": "size-7",
+        "widgetBody": "flex-1 min-w-0",
+        "customizerPanel": "rounded-xl border border-border/80 bg-muted/20 p-4",
+        "customizerHeader": "mb-3 flex flex-wrap items-center justify-between gap-3",
+        "customizerTitleGroup": "space-y-0.5",
+        "customizerTitle": "text-sm font-semibold",
+        "customizerSubtitle": "text-xs text-muted-foreground",
+        "customizerControls": "grid gap-3 sm:grid-cols-2 lg:grid-cols-3",
+        "customizerField": "grid gap-1.5",
+        "customizerLabel": "text-xs font-medium text-muted-foreground",
+        "customizerFooter": "mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-border/60 pt-3",
+        "actionGroup": "flex flex-wrap items-center gap-2",
+        "statusText": "text-xs font-medium text-emerald-600 dark:text-emerald-400",
+        "errorText": "text-xs font-medium text-destructive",
+        "iconSmall": "size-3.5",
+        "dialogBody": "space-y-4 py-2",
+        "dialogGrid": "grid gap-4 sm:grid-cols-2",
+        "dialogField": "grid gap-2",
+        "sourceDescription": "text-xs text-muted-foreground",
+        "emptyWidgets": "col-span-full flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-border p-10 text-center"
+    },
+    "variants": {
+        "density": {
+            "compact": {
+                "canvas": "gap-3"
+            },
+            "comfortable": {
+                "canvas": "gap-6"
+            },
+            "relaxed": {
+                "canvas": "gap-8"
+            }
+        },
+        "mode": {
+            "grid": {
+                "canvas": "lg:grid-cols-12"
+            },
+            "stacked": {
+                "canvas": "lg:grid-cols-1"
+            }
+        },
+        "colSpan": {
+            "3": {
+                "widgetSlot": "lg:col-span-3"
+            },
+            "4": {
+                "widgetSlot": "lg:col-span-4"
+            },
+            "5": {
+                "widgetSlot": "lg:col-span-5"
+            },
+            "6": {
+                "widgetSlot": "lg:col-span-6"
+            },
+            "7": {
+                "widgetSlot": "lg:col-span-7"
+            },
+            "8": {
+                "widgetSlot": "lg:col-span-8"
+            },
+            "9": {
+                "widgetSlot": "lg:col-span-9"
+            },
+            "12": {
+                "widgetSlot": "lg:col-span-12"
+            }
+        },
+        "size": {
+            "compact": {
+                "widgetSlot": "min-h-fit"
+            },
+            "normal": {
+                "widgetSlot": "min-h-fit"
+            },
+            "tall": {
+                "widgetSlot": "lg:min-h-[22rem]"
+            }
+        }
+    },
+    "compoundVariants": [
+        {
+            "variants": {
+                "mode": "stacked"
+            },
+            "slots": {
+                "widgetSlot": "lg:col-span-1"
+            }
+        }
+    ],
+    "defaultVariants": {
+        "density": "comfortable",
+        "mode": "grid",
+        "colSpan": "12",
+        "size": "normal"
+    }
+}

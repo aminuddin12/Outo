@@ -2,11 +2,28 @@
 
 namespace App\Services;
 
+use App\Services\Main\MainDataCatalogService;
+use App\Services\Main\SystemBannerEvaluatorService;
+
 class MainPanelService
 {
+    public function __construct(
+        private readonly MainDataCatalogService $dataCatalogService,
+        private readonly SystemBannerEvaluatorService $bannerEvaluatorService,
+    ) {}
+
     public function findSection(string $section): ?array
     {
-        return $this->sections()[$section] ?? null;
+        $definition = $this->sections()[$section] ?? null;
+
+        if ($definition === null) {
+            return null;
+        }
+
+        $definition['systemBanners'] = $this->bannerEvaluatorService->evaluateForSection($section);
+        $definition['dataSources'] = $this->dataCatalogService->build();
+
+        return $definition;
     }
 
     public function sections(): array
