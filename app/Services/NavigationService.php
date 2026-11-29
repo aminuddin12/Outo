@@ -3,8 +3,8 @@
 namespace App\Services;
 
 use App\Http\Resources\NavigationItemResource;
-use App\Models\NavigationItem;
-use App\Models\User;
+use App\Models\System\NavigationItem;
+use App\Models\User\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;

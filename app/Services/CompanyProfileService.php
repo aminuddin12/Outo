@@ -2,8 +2,8 @@
 
 namespace App\Services;
 
-use App\Models\CompanyProfile;
-use App\Models\User;
+use App\Models\System\CompanyProfile;
+use App\Models\User\User;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Storage;

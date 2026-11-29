@@ -2,8 +2,8 @@
 
 namespace Database\Factories;
 
-use App\Models\CompanyProfile;
-use App\Models\User;
+use App\Models\System\CompanyProfile;
+use App\Models\User\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 class CompanyProfileFactory extends Factory

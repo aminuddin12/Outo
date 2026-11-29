@@ -1,0 +1,77 @@
+<?php
+
+namespace App\Http\Controllers\Api\v1\Cms;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Api\v1\Cms\StorePublicPageRequest;
+use App\Http\Requests\Api\v1\Cms\UpdatePublicPageRequest;
+use App\Http\Resources\PublicPageResource;
+use App\Models\Cms\PublicPage;
+use App\Services\Cms\PublicPageManagerService;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Spatie\QueryBuilder\AllowedFilter;
+use Spatie\QueryBuilder\QueryBuilder;
+
+class PublicPageController extends Controller
+{
+    public function __construct(
+        private readonly PublicPageManagerService $managerService,
+    ) {}
+
+    public function index(Request $request): AnonymousResourceCollection
+    {
+        abort_unless($request->user()?->can('cms.view') || $request->user()?->hasRole('admin'), 403);
+
+        $pages = QueryBuilder::for(PublicPage::class)
+            ->allowedFilters(
+                AllowedFilter::exact('is_published'),
+                AllowedFilter::exact('is_nav_visible'),
+                AllowedFilter::partial('slug'),
+                AllowedFilter::partial('title'),
+            )
+            ->allowedSorts('id', 'slug', 'sort_order', 'updated_at')
+            ->allowedIncludes('sections', 'tags', 'media')
+            ->defaultSort('sort_order')
+            ->paginate($request->integer('per_page', 15));
+
+        return PublicPageResource::collection($pages);
+    }
+
+    public function store(StorePublicPageRequest $request): JsonResponse
+    {
+        $page = $this->managerService->createPage($request->validated());
+
+        return PublicPageResource::make($page)
+            ->response()
+            ->setStatusCode(201);
+    }
+
+    public function show(Request $request, PublicPage $publicPage): JsonResponse
+    {
+        abort_unless($request->user()?->can('cms.view') || $request->user()?->hasRole('admin'), 403);
+
+        $publicPage->load(['sections', 'tags', 'media']);
+
+        return PublicPageResource::make($publicPage)->response();
+    }
+
+    public function update(UpdatePublicPageRequest $request, PublicPage $publicPage): JsonResponse
+    {
+        $page = $this->managerService->updatePage($publicPage, $request->validated());
+
+        return PublicPageResource::make($page)->response();
+    }
+
+    public function destroy(Request $request, PublicPage $publicPage): JsonResponse
+    {
+        abort_unless($request->user()?->can('cms.manage') || $request->user()?->hasRole('admin'), 403);
+
+        $publicPage->delete();
+
+        return response()->json([
+            'message' => 'Public page deleted.',
+        ]);
+    }
+}

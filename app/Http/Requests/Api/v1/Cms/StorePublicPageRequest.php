@@ -1,0 +1,49 @@
+<?php
+
+namespace App\Http\Requests\Api\v1\Cms;
+
+use App\Rules\SafeUrlRule;
+use App\Rules\ValidSlugRule;
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+
+class StorePublicPageRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        $user = $this->user();
+
+        return $user !== null && ($user->can('cms.manage') || $user->hasRole('admin'));
+    }
+
+    public function rules(): array
+    {
+        return [
+            'slug' => ['required', 'string', 'max:120', new ValidSlugRule, Rule::unique('public_pages', 'slug')],
+            'title' => ['required', 'string', 'max:255'],
+            'description' => ['nullable', 'string', 'max:1000'],
+            'meta_title' => ['nullable', 'string', 'max:255'],
+            'meta_description' => ['nullable', 'string', 'max:500'],
+            'meta_keywords' => ['nullable', 'string', 'max:255'],
+            'canonical_url' => ['nullable', 'string', 'max:500', new SafeUrlRule],
+            'robots' => ['sometimes', 'string', 'max:100'],
+            'og_title' => ['nullable', 'string', 'max:255'],
+            'og_description' => ['nullable', 'string', 'max:500'],
+            'og_image' => ['nullable', 'string', 'max:500', new SafeUrlRule],
+            'structured_data' => ['nullable', 'array'],
+            'tracking_config' => ['nullable', 'array'],
+            'is_published' => ['sometimes', 'boolean'],
+            'is_nav_visible' => ['sometimes', 'boolean'],
+            'sort_order' => ['sometimes', 'integer', 'min:0'],
+            'tags' => ['sometimes', 'array'],
+            'tags.*' => ['required', 'string', 'max:60'],
+            'sections' => ['sometimes', 'array'],
+            'sections.*.section_key' => ['required_with:sections', 'string', 'max:120'],
+            'sections.*.type' => ['required_with:sections', 'string', Rule::in(['hero', 'features', 'showcase', 'articles', 'faq', 'cta', 'ad_slot'])],
+            'sections.*.payload' => ['required_with:sections', 'array'],
+            'sections.*.translations' => ['sometimes', 'array'],
+            'sections.*.sort_order' => ['sometimes', 'integer', 'min:0'],
+            'sections.*.is_active' => ['sometimes', 'boolean'],
+        ];
+    }
+}

@@ -2,7 +2,7 @@
 
 namespace App\Http\Resources;
 
-use App\Models\NavigationItem;
+use App\Models\System\NavigationItem;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 

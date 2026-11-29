@@ -33,7 +33,16 @@
         "ctaContent": "flex flex-col items-start justify-between gap-6 p-8 md:flex-row md:items-center md:p-10",
         "ctaText": "max-w-2xl space-y-2",
         "ctaActions": "flex flex-wrap items-center gap-3",
-        "actionIcon": "size-4"
+        "actionIcon": "size-4",
+        "adSlotWrapper": "mx-auto w-full max-w-7xl px-4 py-4 sm:px-6 lg:px-8",
+        "adSlotCard": "overflow-hidden border border-dashed border-border/80 bg-muted/20",
+        "adSlotContent": "flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center",
+        "adSlotMeta": "space-y-1.5",
+        "adSlotBadgeRow": "flex flex-wrap items-center gap-2",
+        "adSlotSponsor": "text-xs text-muted-foreground",
+        "adSlotTitle": "text-base font-semibold tracking-tight sm:text-lg",
+        "adSlotDescription": "text-sm text-muted-foreground",
+        "adSlotActions": "shrink-0"
     },
     "variants": {
         "spacing": {

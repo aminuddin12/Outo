@@ -2,7 +2,7 @@
 
 namespace App\Http\Resources;
 
-use App\Models\CompanyProfile;
+use App\Models\System\CompanyProfile;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\Storage;

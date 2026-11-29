@@ -1,6 +1,6 @@
 <?php
 
-use App\Models\User;
+use App\Models\User\User;
 use Inertia\Testing\AssertableInertia as Assert;
 
 test('main panel group sits below cms with Auth badge and contains expected menus', function () {

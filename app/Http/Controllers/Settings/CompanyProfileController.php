@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Settings;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Settings\CompanyProfileUpdateRequest;
 use App\Http\Resources\CompanyProfileResource;
-use App\Models\User;
+use App\Models\User\User;
 use App\Services\CompanyProfileService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;

@@ -12,6 +12,7 @@ export type PublicFooterColumn = {
 export type PublicSiteMetadata = {
     brandName: string;
     tagline: string;
+    defaultEntrySlug?: string;
     navItems: PublicLink[];
     footerColumns: PublicFooterColumn[];
     copyright: string;
@@ -124,9 +125,58 @@ export type PublicSectionBlock =
 
 export type PublicSectionType = PublicSectionBlock['type'];
 
+export type PublicTrackingMetadata = {
+    enabled: boolean;
+    googleAnalyticsId: string | null;
+    googleTagManagerId: string | null;
+    metaPixelId: string | null;
+    customEvents: string[];
+};
+
+export type PublicSeoMetadata = {
+    title: string;
+    description: string;
+    keywords: string;
+    canonicalUrl: string;
+    robots: string;
+    og: {
+        title: string;
+        description: string;
+        image: string | null;
+        type: string;
+        url: string;
+    };
+    structuredData: Record<string, unknown>;
+    tracking: PublicTrackingMetadata;
+};
+
+export type PublicAdSlot = {
+    id: number;
+    key: string;
+    name: string;
+    placement:
+        | 'header_banner'
+        | 'between_sections'
+        | 'sidebar'
+        | 'footer_banner'
+        | 'inline';
+    format: 'banner' | 'card' | 'native' | 'leaderboard';
+    badge: string | null;
+    title: string;
+    description: string | null;
+    ctaLabel: string | null;
+    targetUrl: string;
+    rawTargetUrl: string;
+    imageUrl: string | null;
+    sponsorName: string | null;
+};
+
 export type PublicPageData = {
     slug: string;
     title: string;
     description: string;
+    seo?: PublicSeoMetadata | null;
+    adSlots?: PublicAdSlot[];
+    tags?: string[];
     sections: PublicSectionBlock[];
 };

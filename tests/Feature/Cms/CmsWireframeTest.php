@@ -1,6 +1,6 @@
 <?php
 
-use App\Models\User;
+use App\Models\User\User;
 use Inertia\Testing\AssertableInertia as Assert;
 
 test('cms group is labeled CMS with Public badge between platform and main panel', function () {

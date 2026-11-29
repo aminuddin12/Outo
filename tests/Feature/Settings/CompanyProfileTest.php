@@ -1,8 +1,8 @@
 <?php
 
-use App\Models\CompanyProfile;
-use App\Models\NavigationItem;
-use App\Models\User;
+use App\Models\System\CompanyProfile;
+use App\Models\System\NavigationItem;
+use App\Models\User\User;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
