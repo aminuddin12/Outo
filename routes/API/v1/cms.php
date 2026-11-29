@@ -1,17 +1,21 @@
 <?php
 
 use App\Http\Controllers\Api\v1\Cms\AdSlotTranslationController;
+use App\Http\Controllers\Api\v1\Cms\BulkPublicPageController;
+use App\Http\Controllers\Api\v1\Cms\CmsNavigationController;
 use App\Http\Controllers\Api\v1\Cms\MediaController;
 use App\Http\Controllers\Api\v1\Cms\PageExcelController;
 use App\Http\Controllers\Api\v1\Cms\PageTranslationController;
 use App\Http\Controllers\Api\v1\Cms\PublicAdSlotController;
 use App\Http\Controllers\Api\v1\Cms\PublicPageController;
+use App\Http\Controllers\Api\v1\Cms\PublicSectionController;
 use App\Http\Controllers\Api\v1\Cms\PublicTagController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('cms')->name('cms.')->middleware('auth')->group(function (): void {
     Route::get('pages/export', [PageExcelController::class, 'export'])->name('pages.export');
     Route::post('pages/import', [PageExcelController::class, 'import'])->name('pages.import');
+    Route::post('pages/bulk', BulkPublicPageController::class)->name('pages.bulk');
 
     Route::get('pages', [PublicPageController::class, 'index'])->name('pages.index');
     Route::post('pages', [PublicPageController::class, 'store'])->name('pages.store');
@@ -20,6 +24,21 @@ Route::prefix('cms')->name('cms.')->middleware('auth')->group(function (): void 
     Route::delete('pages/{publicPage}', [PublicPageController::class, 'destroy'])->name('pages.destroy');
     Route::put('pages/{publicPage}/translations/{locale}', [PageTranslationController::class, 'update'])->name('pages.translations.update');
 
+    Route::get('sections', [PublicSectionController::class, 'index'])->name('sections.index');
+    Route::post('sections', [PublicSectionController::class, 'store'])->name('sections.store');
+    Route::post('sections/reorder', [PublicSectionController::class, 'reorder'])->name('sections.reorder');
+    Route::get('sections/{publicSection}', [PublicSectionController::class, 'show'])->name('sections.show');
+    Route::patch('sections/{publicSection}', [PublicSectionController::class, 'update'])->name('sections.update');
+    Route::delete('sections/{publicSection}', [PublicSectionController::class, 'destroy'])->name('sections.destroy');
+
+    Route::get('navigations', [CmsNavigationController::class, 'index'])->name('navigations.index');
+    Route::post('navigations', [CmsNavigationController::class, 'store'])->name('navigations.store');
+    Route::get('navigations/{cmsNavigation}', [CmsNavigationController::class, 'show'])->name('navigations.show');
+    Route::patch('navigations/{cmsNavigation}', [CmsNavigationController::class, 'update'])->name('navigations.update');
+    Route::delete('navigations/{cmsNavigation}', [CmsNavigationController::class, 'destroy'])->name('navigations.destroy');
+
+    Route::get('media', [MediaController::class, 'library'])->name('media.library');
+    Route::post('media', [MediaController::class, 'uploadLibrary'])->name('media.upload');
     Route::get('pages/{publicPage}/media', [MediaController::class, 'index'])->name('pages.media.index');
     Route::post('pages/{publicPage}/media', [MediaController::class, 'store'])->name('pages.media.store');
     Route::delete('media/{media}', [MediaController::class, 'destroy'])->name('media.destroy');

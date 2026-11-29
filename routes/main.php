@@ -19,6 +19,6 @@ Route::middleware(['auth'])->group(function (): void {
     Route::patch('cp-settings', [CompanyProfileController::class, 'update'])->name('cp-settings.update');
 
     Route::get('cp-settings/{section}', [SiteConfigurationController::class, 'show'])
-        ->whereIn('section', ['appearance', 'language', 'security', 'api', 'developer', 'third-party', 'ads-slot'])
+        ->whereIn('section', ['appearance', 'language', 'security', 'api', 'developer', 'third-party', 'ads-slot', 'cms-layout'])
         ->name('cp-settings.show');
 });

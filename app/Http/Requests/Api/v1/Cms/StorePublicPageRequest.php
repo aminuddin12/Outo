@@ -13,7 +13,7 @@ class StorePublicPageRequest extends FormRequest
     {
         $user = $this->user();
 
-        return $user !== null && ($user->can('cms.manage') || $user->hasRole('admin'));
+        return $user !== null && ($user->can('cms.manage') || $user->hasAnyRole(['admin', 'superadmin']));
     }
 
     public function rules(): array
@@ -35,6 +35,8 @@ class StorePublicPageRequest extends FormRequest
             'is_published' => ['sometimes', 'boolean'],
             'is_nav_visible' => ['sometimes', 'boolean'],
             'sort_order' => ['sometimes', 'integer', 'min:0'],
+            'header_navigation_id' => ['nullable', 'integer', 'exists:cms_navigations,id'],
+            'footer_navigation_id' => ['nullable', 'integer', 'exists:cms_navigations,id'],
             'tags' => ['sometimes', 'array'],
             'tags.*' => ['required', 'string', 'max:60'],
             'sections' => ['sometimes', 'array'],

@@ -186,6 +186,15 @@ const mobileNavClass = (href: string): string =>
 
                 <div :class="styles.authActions">
                     <Button
+                        v-for="cta in siteMeta.ctaActions ?? []"
+                        :key="`${cta.label}-${cta.href}`"
+                        as-child
+                        variant="secondary"
+                        size="sm"
+                    >
+                        <Link :href="cta.href">{{ cta.label }}</Link>
+                    </Button>
+                    <Button
                         v-if="isAuthenticated"
                         as-child
                         variant="outline"

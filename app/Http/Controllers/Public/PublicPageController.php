@@ -66,8 +66,11 @@ class PublicPageController extends Controller
             abort(404);
         }
 
+        $site = $page['_site'] ?? $this->publicPageService->siteMetadata($request);
+        unset($page['_site']);
+
         return Inertia::render('public/main', [
-            'site' => $this->publicPageService->siteMetadata($request),
+            'site' => $site,
             'page' => PublicPageResource::make($page)->resolve($request),
         ]);
     }

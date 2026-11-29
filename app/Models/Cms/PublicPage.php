@@ -7,9 +7,11 @@ use App\Traits\LogsDomainActivity;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
+use Spatie\MediaLibrary\MediaCollections\Models\Media;
 use Spatie\Tags\HasTags;
 use Spatie\Translatable\HasTranslations;
 
@@ -30,6 +32,8 @@ use Spatie\Translatable\HasTranslations;
     'is_published',
     'is_nav_visible',
     'sort_order',
+    'header_navigation_id',
+    'footer_navigation_id',
     'published_at',
 ])]
 class PublicPage extends Model implements HasMedia
@@ -62,6 +66,31 @@ class PublicPage extends Model implements HasMedia
     {
         $this->addMediaCollection('og_image')->singleFile();
         $this->addMediaCollection('gallery');
+    }
+
+    public function registerMediaConversions(?Media $media = null): void
+    {
+        $this->addMediaConversion('thumb')
+            ->width(480)
+            ->height(270)
+            ->performOnCollections('og_image', 'gallery')
+            ->nonQueued();
+
+        $this->addMediaConversion('optimized')
+            ->format('webp')
+            ->quality(82)
+            ->performOnCollections('og_image', 'gallery')
+            ->nonQueued();
+    }
+
+    public function headerNavigation(): BelongsTo
+    {
+        return $this->belongsTo(CmsNavigation::class, 'header_navigation_id');
+    }
+
+    public function footerNavigation(): BelongsTo
+    {
+        return $this->belongsTo(CmsNavigation::class, 'footer_navigation_id');
     }
 
     public function sections(): HasMany

@@ -16,7 +16,7 @@ class PageExcelController extends Controller
 {
     public function export(Request $request): BinaryFileResponse
     {
-        abort_unless($request->user()?->can('cms.view') || $request->user()?->hasRole('admin'), 403);
+        abort_unless($request->user()?->can('cms.view') || $request->user()?->hasAnyRole(['admin', 'superadmin']), 403);
 
         return Excel::download(new PublicPagesExport, 'public-pages.xlsx');
     }

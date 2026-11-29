@@ -22,7 +22,7 @@ class PublicPageController extends Controller
 
     public function index(Request $request): AnonymousResourceCollection
     {
-        abort_unless($request->user()?->can('cms.view') || $request->user()?->hasRole('admin'), 403);
+        abort_unless($request->user()?->can('cms.view') || $request->user()?->hasAnyRole(['admin', 'superadmin']), 403);
 
         $pages = QueryBuilder::for(PublicPage::class)
             ->allowedFilters(
@@ -32,7 +32,7 @@ class PublicPageController extends Controller
                 AllowedFilter::partial('title'),
             )
             ->allowedSorts('id', 'slug', 'sort_order', 'updated_at')
-            ->allowedIncludes('sections', 'tags', 'media')
+            ->allowedIncludes('sections', 'tags', 'media', 'headerNavigation', 'footerNavigation')
             ->defaultSort('sort_order')
             ->paginate($request->integer('per_page', 15));
 
@@ -50,9 +50,9 @@ class PublicPageController extends Controller
 
     public function show(Request $request, PublicPage $publicPage): JsonResponse
     {
-        abort_unless($request->user()?->can('cms.view') || $request->user()?->hasRole('admin'), 403);
+        abort_unless($request->user()?->can('cms.view') || $request->user()?->hasAnyRole(['admin', 'superadmin']), 403);
 
-        $publicPage->load(['sections', 'tags', 'media']);
+        $publicPage->load(['sections', 'tags', 'media', 'headerNavigation:id,name', 'footerNavigation:id,name']);
 
         return PublicPageResource::make($publicPage)->response();
     }
@@ -66,7 +66,7 @@ class PublicPageController extends Controller
 
     public function destroy(Request $request, PublicPage $publicPage): JsonResponse
     {
-        abort_unless($request->user()?->can('cms.manage') || $request->user()?->hasRole('admin'), 403);
+        abort_unless($request->user()?->can('cms.manage') || $request->user()?->hasAnyRole(['admin', 'superadmin']), 403);
 
         $publicPage->delete();
 

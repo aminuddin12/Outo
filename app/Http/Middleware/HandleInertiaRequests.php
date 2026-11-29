@@ -28,6 +28,8 @@ class HandleInertiaRequests extends Middleware
             'name' => config('app.name'),
             'auth' => [
                 'user' => $request->user(),
+                'roles' => fn (): array => $request->user()?->getRoleNames()->values()->all() ?? [],
+                'permissions' => fn (): array => $request->user()?->getAllPermissions()->pluck('name')->values()->all() ?? [],
             ],
             'localization' => fn (): array => $this->localizationService->sharedPayload($request),
             'navigation' => fn (): ?array => $this->navigationService->forRequest($request),

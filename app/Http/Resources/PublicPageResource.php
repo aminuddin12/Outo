@@ -32,6 +32,10 @@ class PublicPageResource extends JsonResource
                 'is_published' => $resource->is_published,
                 'is_nav_visible' => $resource->is_nav_visible,
                 'sort_order' => $resource->sort_order,
+                'header_navigation_id' => $resource->header_navigation_id,
+                'footer_navigation_id' => $resource->footer_navigation_id,
+                'header_navigation_name' => $resource->relationLoaded('headerNavigation') ? $resource->headerNavigation?->name : null,
+                'footer_navigation_name' => $resource->relationLoaded('footerNavigation') ? $resource->footerNavigation?->name : null,
                 'published_at' => $resource->published_at?->toISOString(),
                 'tags' => $resource->relationLoaded('tags')
                     ? $resource->tags->pluck('name')->values()->all()
@@ -72,6 +76,7 @@ class PublicPageResource extends JsonResource
             'seo' => $resource['seo'] ?? null,
             'adSlots' => $resource['adSlots'] ?? [],
             'tags' => $resource['tags'] ?? [],
+            'rhythm' => $resource['rhythm'] ?? 'default',
             'sections' => $resource['sections'],
         ];
     }

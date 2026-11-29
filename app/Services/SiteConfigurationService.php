@@ -3,10 +3,12 @@
 namespace App\Services;
 
 use App\Http\Resources\BlockedIpResource;
+use App\Http\Resources\CmsLayoutConfigResource;
 use App\Http\Resources\LocalizationSettingsResource;
 use App\Http\Resources\PublicAdSlotResource;
 use App\Http\Resources\PublicSettingsResource;
 use App\Http\Resources\SecuritySettingsResource;
+use App\Models\Cms\CmsLayoutConfig;
 use App\Models\Cms\PublicAdSlot;
 use App\Models\Cms\PublicPage;
 use App\Models\System\ActivityLog;
@@ -35,6 +37,7 @@ class SiteConfigurationService
             'developer' => $this->developerData(),
             'third-party' => $this->thirdPartyData($request),
             'ads-slot' => $this->adsSlotData($request),
+            'cms-layout' => $this->cmsLayoutData($request),
             default => [],
         };
     }
@@ -180,6 +183,21 @@ class SiteConfigurationService
             'props' => [
                 'adSlotsEnabled' => $this->publicCmsSettings->ad_slots_enabled,
                 'slots' => PublicAdSlotResource::collection($slots)->resolve($request),
+            ],
+        ];
+    }
+
+    private function cmsLayoutData(Request $request): array
+    {
+        $user = $request->user();
+        abort_unless($user !== null && ($user->hasRole('superadmin') || $user->can('cms.layout.manage')), 403);
+
+        $configs = CmsLayoutConfig::query()->orderBy('id')->get();
+
+        return [
+            'component' => 'cp-settings/CmsLayout',
+            'props' => [
+                'configs' => CmsLayoutConfigResource::collection($configs)->resolve($request),
             ],
         ];
     }

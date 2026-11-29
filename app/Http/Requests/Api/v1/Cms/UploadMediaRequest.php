@@ -11,7 +11,7 @@ class UploadMediaRequest extends FormRequest
     {
         $user = $this->user();
 
-        return $user !== null && ($user->can('cms.manage') || $user->hasRole('admin'));
+        return $user !== null && ($user->can('cms.manage') || $user->hasAnyRole(['admin', 'superadmin']));
     }
 
     public function rules(): array
@@ -20,6 +20,7 @@ class UploadMediaRequest extends FormRequest
             'file' => ['required', 'file', 'mimes:jpg,jpeg,png,webp,svg,gif', 'max:5120'],
             'collection' => ['sometimes', 'string', Rule::in(['og_image', 'gallery', 'creative'])],
             'name' => ['sometimes', 'string', 'max:255'],
+            'public_page_id' => ['sometimes', 'integer', 'exists:public_pages,id'],
         ];
     }
 }

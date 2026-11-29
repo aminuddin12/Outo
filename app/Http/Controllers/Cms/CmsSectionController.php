@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Cms;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\CmsModuleResource;
-use App\Services\CmsWireframeService;
+use App\Services\Cms\CmsWorkspaceService;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -12,19 +12,28 @@ use Inertia\Response;
 class CmsSectionController extends Controller
 {
     public function __construct(
-        private readonly CmsWireframeService $cmsWireframeService,
+        private readonly CmsWorkspaceService $cmsWorkspaceService,
     ) {}
 
     public function show(Request $request, string $module): Response
     {
-        $definition = $this->cmsWireframeService->findModule($module);
+        $payload = $this->cmsWorkspaceService->buildModule($module, $request);
 
-        if ($definition === null) {
+        if ($payload === null) {
             abort(404);
         }
 
-        return Inertia::render('cms/Wireframe', [
-            'module' => CmsModuleResource::make($definition)->resolve($request),
+        return Inertia::render('cms/Workspace', [
+            'module' => CmsModuleResource::make($payload['module'])->resolve($request),
+            'layoutConfig' => $payload['layoutConfig'],
+            'kpis' => $payload['kpis'],
+            'pages' => $payload['pages'],
+            'sections' => $payload['sections'],
+            'navigations' => $payload['navigations'],
+            'media' => $payload['media'],
+            'adSlots' => $payload['adSlots'],
+            'tags' => $payload['tags'],
+            'locales' => $payload['locales'],
         ]);
     }
 }

@@ -18,9 +18,17 @@ const props = withDefaults(defineProps<Props>(), {
     rhythm: 'default',
 });
 
+const resolvedRhythm = computed<keyof typeof pageConfig.variants.rhythm>(() => {
+    if (props.page.rhythm === 'spacious') {
+        return 'spaced';
+    }
+
+    return props.rhythm;
+});
+
 const styles = computed(() =>
     resolveSlotClasses(pageConfig, {
-        rhythm: props.rhythm,
+        rhythm: resolvedRhythm.value,
     }),
 );
 

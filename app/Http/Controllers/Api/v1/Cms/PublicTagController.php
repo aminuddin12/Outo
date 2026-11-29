@@ -11,7 +11,7 @@ class PublicTagController extends Controller
 {
     public function index(Request $request): JsonResponse
     {
-        abort_unless($request->user()?->can('cms.view') || $request->user()?->hasRole('admin'), 403);
+        abort_unless($request->user()?->can('cms.view') || $request->user()?->hasAnyRole(['admin', 'superadmin']), 403);
 
         $tags = Tag::query()
             ->ordered()
@@ -31,7 +31,7 @@ class PublicTagController extends Controller
 
     public function destroy(Request $request, Tag $tag): JsonResponse
     {
-        abort_unless($request->user()?->can('cms.manage') || $request->user()?->hasRole('admin'), 403);
+        abort_unless($request->user()?->can('cms.manage') || $request->user()?->hasAnyRole(['admin', 'superadmin']), 403);
 
         $tag->delete();
 

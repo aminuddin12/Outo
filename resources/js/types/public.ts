@@ -1,17 +1,30 @@
 export type PublicLink = {
+    id?: string;
     title: string;
     href: string;
     description?: string;
+    badge?: string | null;
+    openInNewTab?: boolean;
 };
 
 export type PublicFooterColumn = {
+    id?: string;
     title: string;
     links: PublicLink[];
+};
+
+export type PublicCtaAction = {
+    label: string;
+    href: string;
+    variant?: string;
 };
 
 export type PublicSiteMetadata = {
     brandName: string;
     tagline: string;
+    logoUrl?: string | null;
+    styleVariant?: string;
+    ctaActions?: PublicCtaAction[];
     defaultEntrySlug?: string;
     navItems: PublicLink[];
     footerColumns: PublicFooterColumn[];
@@ -178,5 +191,6 @@ export type PublicPageData = {
     seo?: PublicSeoMetadata | null;
     adSlots?: PublicAdSlot[];
     tags?: string[];
+    rhythm?: 'compact' | 'default' | 'spacious';
     sections: PublicSectionBlock[];
 };

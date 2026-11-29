@@ -5,6 +5,8 @@ namespace App\Services;
 use App\Events\PublicPageViewed;
 use App\Helpers\IpFingerprintHelper;
 use App\Helpers\SlugHelper;
+use App\Models\Cms\CmsLayoutConfig;
+use App\Models\Cms\CmsNavigation;
 use App\Models\Cms\PublicPage;
 use App\Models\Cms\PublicSection;
 use App\Models\System\CompanyProfile;
@@ -41,7 +43,7 @@ class PublicPageService
         $page = PublicPage::query()
             ->published()
             ->bySlug($normalizedSlug)
-            ->with(['activeSections', 'tags', 'media'])
+            ->with(['activeSections', 'tags', 'media', 'headerNavigation', 'footerNavigation'])
             ->first();
 
         if (! $page instanceof PublicPage) {
@@ -52,7 +54,7 @@ class PublicPageService
         $fallbackLocale = $this->localizationService->settings()->fallback_locale;
         $page->setLocale($contentLocale);
 
-        $site = $this->siteMetadata($request);
+        $site = $this->siteMetadata($request, $page);
         $brandName = $site['brandName'];
 
         $sections = $page->activeSections->map(fn (PublicSection $section): array => [
@@ -60,6 +62,10 @@ class PublicPageService
             'type' => $section->type,
             ...$section->resolvePayload($contentLocale, $fallbackLocale),
         ])->values()->all();
+
+        $rhythm = CmsLayoutConfig::query()
+            ->where('module_key', 'pages')
+            ->value('public_rhythm') ?: 'default';
 
         $resolvedPayload = [
             'slug' => $page->slug,
@@ -69,7 +75,9 @@ class PublicPageService
             'seo' => $this->seoMetaBuilder->build($page, $request, $brandName, $contentLocale),
             'adSlots' => $this->adSlotService->activeForPage($page->slug, true, $contentLocale),
             'tags' => $page->tags->pluck('name')->values()->all(),
+            'rhythm' => $rhythm,
             'sections' => $sections,
+            '_site' => $site,
         ];
 
         $this->recordPageView($request, $requestedSlug ?? $normalizedSlug, $page->slug);
@@ -77,11 +85,12 @@ class PublicPageService
         return $resolvedPayload;
     }
 
-    public function siteMetadata(Request $request): array
+    public function siteMetadata(Request $request, ?PublicPage $page = null): array
     {
         $user = $request->user();
         $company = $user !== null ? CompanyProfile::forUser($user)->first() : null;
-        $brandName = $company?->company_name ?: ($this->settings->site_name ?: config('app.name', 'Outo'));
+        $defaultBrandName = $company?->company_name ?: ($this->settings->site_name ?: config('app.name', 'Outo'));
+        $defaultTagline = $this->settings->site_tagline ?: 'Modular Content & Operations Platform';
         $defaultSlug = $this->resolveDefaultSlug();
         $contentLocale = $this->localizationService->activeContentLocale($request);
         $localizationSettings = $this->localizationService->settings();
@@ -89,35 +98,67 @@ class PublicPageService
             ? '/'.$contentLocale
             : '';
 
-        $navPages = PublicPage::query()
-            ->published()
-            ->navVisible()
-            ->ordered()
-            ->get();
+        $headerPreset = $page?->headerNavigation;
+        $footerPreset = $page?->footerNavigation;
 
-        $navItems = $navPages->map(function (PublicPage $page) use ($defaultSlug, $contentLocale, $prefix): array {
-            $href = $page->slug === $defaultSlug
-                ? ($prefix !== '' ? $prefix : '/')
-                : $prefix.'/'.$page->slug;
+        if ($headerPreset instanceof CmsNavigation && $headerPreset->is_active && is_array($headerPreset->nav_items)) {
+            $brandName = $headerPreset->brand_name ?: $defaultBrandName;
+            $tagline = $headerPreset->tagline ?: $defaultTagline;
+            $navItems = array_map(function (array $item) use ($prefix): array {
+                $href = (string) ($item['href'] ?? '/');
+                if ($prefix !== '' && str_starts_with($href, '/') && ! str_starts_with($href, $prefix.'/') && $href !== $prefix) {
+                    $href = $href === '/' ? $prefix : $prefix.$href;
+                }
 
-            $title = $page->slug === $defaultSlug && $defaultSlug === 'home' && $contentLocale === 'en'
-                ? 'Home'
-                : $page->getTranslation('title', $contentLocale);
+                return [
+                    'title' => (string) ($item['title'] ?? 'Link'),
+                    'href' => $href,
+                    'description' => (string) ($item['description'] ?? ''),
+                    'badge' => $item['badge'] ?? null,
+                    'openInNewTab' => (bool) ($item['openInNewTab'] ?? false),
+                ];
+            }, $headerPreset->nav_items);
+            $ctaActions = is_array($headerPreset->cta_actions) ? $headerPreset->cta_actions : [];
+            $styleVariant = $headerPreset->style_variant ?: 'default';
+            $logoUrl = $headerPreset->logo_url;
+        } else {
+            $brandName = $defaultBrandName;
+            $tagline = $defaultTagline;
+            $navPages = PublicPage::query()
+                ->published()
+                ->navVisible()
+                ->ordered()
+                ->get();
 
-            return [
-                'title' => $title,
-                'href' => $href,
-                'description' => $page->getTranslation('description', $contentLocale) ?? '',
-            ];
-        })->values()->all();
+            $navItems = $navPages->map(function (PublicPage $navPage) use ($defaultSlug, $contentLocale, $prefix): array {
+                $href = $navPage->slug === $defaultSlug
+                    ? ($prefix !== '' ? $prefix : '/')
+                    : $prefix.'/'.$navPage->slug;
 
-        return [
-            'brandName' => $brandName,
-            'tagline' => $this->settings->site_tagline ?: 'Modular Content & Operations Platform',
-            'defaultEntrySlug' => $defaultSlug,
-            'locale' => $contentLocale,
-            'navItems' => $navItems,
-            'footerColumns' => [
+                $title = $navPage->slug === $defaultSlug && $defaultSlug === 'home' && $contentLocale === 'en'
+                    ? 'Home'
+                    : $navPage->getTranslation('title', $contentLocale);
+
+                return [
+                    'title' => $title,
+                    'href' => $href,
+                    'description' => $navPage->getTranslation('description', $contentLocale) ?? '',
+                ];
+            })->values()->all();
+            $ctaActions = [];
+            $styleVariant = 'default';
+            $logoUrl = null;
+        }
+
+        $resolvedFooterPreset = $footerPreset instanceof CmsNavigation && $footerPreset->is_active
+            ? $footerPreset
+            : (($headerPreset instanceof CmsNavigation && $headerPreset->is_active && is_array($headerPreset->footer_columns) && $headerPreset->footer_columns !== [])
+                ? $headerPreset
+                : null);
+
+        $footerColumns = $resolvedFooterPreset !== null && is_array($resolvedFooterPreset->footer_columns)
+            ? $resolvedFooterPreset->footer_columns
+            : [
                 [
                     'title' => 'Public Pages',
                     'links' => array_slice(array_map(fn (array $item): array => [
@@ -139,8 +180,23 @@ class PublicPageService
                         ['title' => 'Create Account', 'href' => '/register'],
                     ],
                 ],
-            ],
-            'copyright' => '© '.date('Y').' '.$brandName.'. All rights reserved.',
+            ];
+
+        $copyright = ($resolvedFooterPreset !== null && $resolvedFooterPreset->copyright_text)
+            ? $resolvedFooterPreset->copyright_text
+            : '© '.date('Y').' '.$brandName.'. All rights reserved.';
+
+        return [
+            'brandName' => $brandName,
+            'tagline' => $tagline,
+            'logoUrl' => $logoUrl,
+            'styleVariant' => $styleVariant,
+            'ctaActions' => $ctaActions,
+            'defaultEntrySlug' => $defaultSlug,
+            'locale' => $contentLocale,
+            'navItems' => $navItems,
+            'footerColumns' => $footerColumns,
+            'copyright' => $copyright,
         ];
     }
 

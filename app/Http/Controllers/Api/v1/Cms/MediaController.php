@@ -14,9 +14,32 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 class MediaController extends Controller
 {
+    public function library(Request $request): AnonymousResourceCollection
+    {
+        abort_unless(
+            $request->user()?->can('cms.view') || $request->user()?->hasAnyRole(['admin', 'superadmin']),
+            403,
+        );
+
+        return MediaResource::collection(Media::query()->latest()->paginate(24));
+    }
+
+    public function uploadLibrary(UploadMediaRequest $request): JsonResponse
+    {
+        $pageId = $request->integer('public_page_id');
+        $publicPage = $pageId > 0
+            ? PublicPage::query()->findOrFail($pageId)
+            : PublicPage::query()->ordered()->firstOrFail();
+
+        return $this->store($request, $publicPage);
+    }
+
     public function index(Request $request, PublicPage $publicPage): AnonymousResourceCollection
     {
-        abort_unless($request->user()?->can('cms.view') || $request->user()?->hasRole('admin'), 403);
+        abort_unless(
+            $request->user()?->can('cms.view') || $request->user()?->hasAnyRole(['admin', 'superadmin']),
+            403,
+        );
 
         return MediaResource::collection($publicPage->media()->latest()->get());
     }
@@ -42,7 +65,10 @@ class MediaController extends Controller
 
     public function destroy(Request $request, Media $media): JsonResponse
     {
-        abort_unless($request->user()?->can('cms.manage') || $request->user()?->hasRole('admin'), 403);
+        abort_unless(
+            $request->user()?->can('cms.manage') || $request->user()?->hasAnyRole(['admin', 'superadmin']),
+            403,
+        );
 
         $media->delete();
 

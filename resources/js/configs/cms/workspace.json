@@ -1,0 +1,104 @@
+{
+    "base": {
+        "root": "flex h-full flex-1 flex-col rounded-xl",
+        "headerBar": "flex flex-wrap items-start justify-between gap-4 rounded-xl border border-border/80 bg-card px-5 py-4 shadow-xs",
+        "headerMeta": "space-y-1",
+        "headerTitleRow": "flex flex-wrap items-center gap-2",
+        "headerTitle": "text-xl font-semibold tracking-tight text-foreground",
+        "headerDescription": "text-sm text-muted-foreground",
+        "headerActions": "flex flex-wrap items-center gap-2",
+        "kpiGrid": "grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4",
+        "kpiCard": "flex flex-col justify-between gap-2 rounded-xl border border-border/80 bg-card p-4 shadow-xs transition-colors hover:border-primary/40",
+        "kpiTop": "flex items-center justify-between gap-2",
+        "kpiTitle": "text-xs font-medium uppercase tracking-wider text-muted-foreground",
+        "kpiValue": "text-2xl font-bold tracking-tight text-foreground sm:text-3xl",
+        "kpiSubtitle": "text-xs text-muted-foreground line-clamp-1",
+        "tabBar": "flex flex-wrap items-center gap-1.5 rounded-xl border border-border/80 bg-muted/40 p-1.5",
+        "tabButton": "inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium transition-all",
+        "tabButtonActive": "bg-background text-foreground shadow-xs",
+        "tabButtonInactive": "text-muted-foreground hover:bg-background/60 hover:text-foreground",
+        "panelCard": "rounded-xl border border-border/80 bg-card shadow-xs",
+        "panelHeader": "flex flex-wrap items-center justify-between gap-3 border-b border-border/70 px-5 py-4",
+        "panelTitleWrap": "space-y-0.5",
+        "panelTitle": "text-base font-semibold text-foreground",
+        "panelDescription": "text-xs text-muted-foreground",
+        "panelBody": "p-5",
+        "toolbarRow": "flex flex-wrap items-center justify-between gap-3 border-b border-border/60 bg-muted/20 px-5 py-3",
+        "searchWrap": "relative min-w-[220px] flex-1 sm:max-w-xs",
+        "searchIcon": "pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground",
+        "searchInput": "pl-9",
+        "filterGrid": "grid grid-cols-1 gap-2 border-b border-border/60 bg-muted/10 px-5 py-3 sm:grid-cols-2 lg:grid-cols-4",
+        "bulkBar": "flex flex-wrap items-center justify-between gap-3 border-b border-border/60 bg-primary/5 px-5 py-2.5",
+        "bulkActions": "flex flex-wrap items-center gap-2",
+        "tableWrap": "w-full overflow-x-auto",
+        "table": "w-full border-collapse text-left text-sm",
+        "tableHeadRow": "border-b border-border/70 bg-muted/30 text-xs font-semibold uppercase tracking-wider text-muted-foreground",
+        "tableTh": "px-4 py-3 whitespace-nowrap",
+        "tableRow": "border-b border-border/50 transition-colors hover:bg-muted/30",
+        "tableTd": "px-4 py-3 align-middle",
+        "rowTitle": "font-medium text-foreground",
+        "rowSub": "text-xs text-muted-foreground",
+        "rowActions": "flex items-center justify-end gap-1.5",
+        "paginationBar": "flex flex-wrap items-center justify-between gap-3 border-t border-border/60 px-5 py-3",
+        "footerBar": "flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border/80 bg-card px-5 py-3.5 shadow-xs",
+        "footerActions": "flex flex-wrap items-center gap-2",
+        "gridCards": "grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3",
+        "mediaGrid": "grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4",
+        "mediaThumb": "aspect-video w-full overflow-hidden rounded-lg border border-border/60 bg-muted",
+        "mediaImg": "h-full w-full object-cover",
+        "statusAlert": "rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-4 py-2.5 text-sm text-emerald-700 dark:text-emerald-300",
+        "errorAlert": "rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-2.5 text-sm text-destructive",
+        "formGrid": "grid grid-cols-1 gap-4 sm:grid-cols-2",
+        "formField": "space-y-1.5",
+        "formFieldFull": "space-y-1.5 sm:col-span-2",
+        "switchRow": "flex items-center justify-between gap-3 rounded-lg border border-border/70 bg-muted/20 p-3",
+        "dialogForm": "space-y-5",
+        "emptyBox": "flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-border p-10 text-center",
+        "iconSm": "size-4",
+        "iconXs": "size-3.5",
+        "badgeGroup": "flex flex-wrap items-center gap-1.5",
+        "smallSelect": "w-[110px]",
+        "mediumSelect": "w-[170px]",
+        "pageTitle": "text-sm font-medium",
+        "textarea": "flex min-h-[84px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-xs placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
+        "hiddenInput": "hidden"
+    },
+    "variants": {
+        "density": {
+            "compact": {
+                "root": "gap-3 p-3",
+                "panelBody": "p-3.5",
+                "kpiCard": "p-3"
+            },
+            "comfortable": {
+                "root": "gap-4 p-4",
+                "panelBody": "p-5",
+                "kpiCard": "p-4"
+            },
+            "spacious": {
+                "root": "gap-6 p-6",
+                "panelBody": "p-6",
+                "kpiCard": "p-5"
+            }
+        },
+        "surface": {
+            "default": {
+                "panelCard": "bg-card",
+                "kpiCard": "bg-card"
+            },
+            "elevated": {
+                "panelCard": "bg-card shadow-sm",
+                "kpiCard": "bg-card shadow-sm"
+            },
+            "muted": {
+                "panelCard": "bg-muted/25",
+                "kpiCard": "bg-muted/25"
+            }
+        }
+    },
+    "compoundVariants": [],
+    "defaultVariants": {
+        "density": "comfortable",
+        "surface": "elevated"
+    }
+}

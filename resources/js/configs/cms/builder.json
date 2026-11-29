@@ -1,0 +1,57 @@
+{
+    "base": {
+        "builderGrid": "grid grid-cols-1 gap-4 xl:grid-cols-12",
+        "leftCol": "space-y-4 xl:col-span-7",
+        "rightCol": "space-y-4 xl:col-span-5",
+        "stackCol": "space-y-4 xl:col-span-12",
+        "toolbar": "flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border/80 bg-card p-4 shadow-xs",
+        "toolbarGroup": "flex flex-wrap items-center gap-2",
+        "cardsGrid": "grid grid-cols-1 gap-3 md:grid-cols-2",
+        "sectionCard": "group relative flex flex-col justify-between gap-3 rounded-xl border border-border/80 bg-card p-4 shadow-xs transition-all hover:border-primary/50",
+        "sectionCardDragging": "opacity-60 ring-2 ring-primary",
+        "sectionCardSelected": "border-primary ring-1 ring-primary",
+        "cardHeader": "flex items-start justify-between gap-2",
+        "cardTitleWrap": "flex items-start gap-2.5",
+        "dragHandle": "mt-0.5 cursor-grab rounded p-1 text-muted-foreground hover:bg-muted active:cursor-grabbing",
+        "cardTitle": "text-sm font-semibold text-foreground",
+        "cardMeta": "text-xs text-muted-foreground",
+        "cardPreview": "line-clamp-2 rounded-lg border border-border/60 bg-muted/20 p-2.5 text-xs text-muted-foreground",
+        "cardFooter": "flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-3",
+        "cardActions": "flex flex-wrap items-center gap-1.5",
+        "editorPanel": "rounded-xl border border-border/80 bg-card p-5 shadow-xs",
+        "editorHeader": "mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-border/70 pb-3",
+        "editorTitle": "text-base font-semibold text-foreground",
+        "fieldGroup": "space-y-1.5",
+        "twoCols": "grid grid-cols-1 gap-3 sm:grid-cols-2",
+        "repeaterList": "space-y-2.5",
+        "repeaterItem": "space-y-2 rounded-lg border border-border/70 bg-muted/20 p-3",
+        "repeaterHead": "flex items-center justify-between gap-2",
+        "mediaDropzone": "flex flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-border bg-muted/20 p-5 text-center transition-colors hover:border-primary/60",
+        "mediaGrid": "grid grid-cols-2 gap-3 sm:grid-cols-3",
+        "mediaCard": "overflow-hidden rounded-lg border border-border/70 bg-background",
+        "mediaThumb": "aspect-video w-full overflow-hidden bg-muted",
+        "mediaImg": "h-full w-full object-cover",
+        "mediaMeta": "flex items-center justify-between gap-2 p-2",
+        "mediaName": "truncate text-xs font-medium text-foreground",
+        "previewShell": "overflow-hidden rounded-xl border border-border/80 bg-background shadow-xs",
+        "previewNavbar": "flex flex-wrap items-center justify-between gap-3 border-b border-border/70 px-4 py-3",
+        "previewNavLinks": "flex flex-wrap items-center gap-3 text-xs font-medium text-muted-foreground",
+        "previewFooter": "grid grid-cols-1 gap-4 border-t border-border/70 bg-muted/30 px-4 py-4 sm:grid-cols-3",
+        "previewFooterTitle": "text-xs font-semibold uppercase tracking-wider text-foreground",
+        "previewFooterList": "mt-2 space-y-1 text-xs text-muted-foreground",
+        "iconSm": "size-4",
+        "iconXs": "size-3.5",
+        "hiddenInput": "hidden",
+        "rowFlex": "flex flex-wrap items-center gap-2"
+    },
+    "variants": {
+        "mode": {
+            "edit": {},
+            "compact": {}
+        }
+    },
+    "compoundVariants": [],
+    "defaultVariants": {
+        "mode": "edit"
+    }
+}

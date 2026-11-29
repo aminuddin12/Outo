@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\v1\System\ActivityLogController;
 use App\Http\Controllers\Api\v1\System\BackupController;
+use App\Http\Controllers\Api\v1\System\CmsLayoutConfigController;
 use App\Http\Controllers\Api\v1\System\LocalizationController;
 use App\Http\Controllers\Api\v1\System\PublicSettingsController;
 use App\Http\Controllers\Api\v1\System\SecurityController;
@@ -30,4 +31,7 @@ Route::prefix('system')->name('system.')->middleware('auth')->group(function ():
     Route::post('backups', [BackupController::class, 'store'])->name('backups.store');
 
     Route::post('sitemap/regenerate', [SitemapController::class, 'regenerate'])->name('sitemap.regenerate');
+
+    Route::get('cms-layout', [CmsLayoutConfigController::class, 'index'])->name('cms-layout.index');
+    Route::put('cms-layout/{moduleKey}', [CmsLayoutConfigController::class, 'update'])->name('cms-layout.update');
 });
