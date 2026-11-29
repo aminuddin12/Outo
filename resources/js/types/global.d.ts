@@ -1,9 +1,9 @@
 import type { Directive } from 'vue';
 import type { Auth } from '@/types/auth';
+import type { SharedLocalization } from '@/types/localization';
 import type { SharedNavigation } from '@/types/navigation';
 import type { PublicSiteMetadata } from '@/types/public';
 
-// Extend ImportMeta interface for Vite...
 declare module 'vite/client' {
     interface ImportMetaEnv {
         readonly VITE_APP_NAME: string;
@@ -21,6 +21,7 @@ declare module '@inertiajs/core' {
         sharedPageProps: {
             name: string;
             auth: Auth;
+            localization: SharedLocalization;
             navigation: SharedNavigation | null;
             site?: PublicSiteMetadata;
             sidebarOpen: boolean;

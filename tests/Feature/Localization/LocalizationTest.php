@@ -67,6 +67,16 @@ test('user can configure personal preferred language via profile api and overrid
             ->where('localization.currentLocale', 'id')
             ->where('page.title', 'Outo — Platform Digital Modern'),
         );
+
+    $this->actingAs($user)
+        ->patch(route('profile.update'), [
+            'name' => $user->name,
+            'email' => $user->email,
+            'locale' => 'fr',
+        ])
+        ->assertRedirect(route('profile.edit'));
+
+    expect($user->refresh()->locale)->toBe('fr');
 });
 
 test('admin can configure ui content localized routes and auto detect toggles in system settings', function () {

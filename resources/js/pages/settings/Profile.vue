@@ -1,7 +1,6 @@
 <script setup lang="ts">
-import { Form, Head, usePage } from '@inertiajs/vue3';
-import { Link } from '@inertiajs/vue3';
-import { computed } from 'vue';
+import { Form, Head, Link, usePage } from '@inertiajs/vue3';
+import { computed, ref } from 'vue';
 import ProfileController from '@/actions/App/Http/Controllers/Settings/ProfileController';
 import DeleteUser from '@/components/DeleteUser.vue';
 import Heading from '@/components/Heading.vue';
@@ -9,6 +8,13 @@ import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@/components/ui/select';
 import { edit } from '@/routes/profile';
 import { send } from '@/routes/verification';
 
@@ -25,6 +31,16 @@ defineOptions({
 
 const page = usePage();
 const user = computed(() => page.props.auth.user);
+const supportedLocales = computed(
+    () => page.props.localization?.supportedLocales ?? [],
+);
+const defaultSystemLocale = computed(
+    () => page.props.localization?.defaultLocale ?? 'en',
+);
+const selectedLocale = ref<string>(user.value.locale ?? '__system__');
+const formLocaleValue = computed<string>(() =>
+    selectedLocale.value === '__system__' ? '' : selectedLocale.value,
+);
 </script>
 
 <template>
@@ -36,7 +52,7 @@ const user = computed(() => page.props.auth.user);
         <Heading
             variant="small"
             title="Profile"
-            description="Update your name and email address"
+            description="Update your name, email address, and preferred language"
         />
 
         <Form
@@ -71,6 +87,31 @@ const user = computed(() => page.props.auth.user);
                     placeholder="Email address"
                 />
                 <InputError class="mt-2" :message="errors.email" />
+            </div>
+
+            <div class="grid gap-2">
+                <Label for="locale">Preferred language</Label>
+                <input type="hidden" name="locale" :value="formLocaleValue" />
+                <Select v-model="selectedLocale">
+                    <SelectTrigger id="locale" class="mt-1 w-full">
+                        <SelectValue placeholder="Select preferred language" />
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="__system__">
+                            System default ({{
+                                defaultSystemLocale.toUpperCase()
+                            }})
+                        </SelectItem>
+                        <SelectItem
+                            v-for="locale in supportedLocales"
+                            :key="locale.code"
+                            :value="locale.code"
+                        >
+                            {{ locale.native }} ({{ locale.name }})
+                        </SelectItem>
+                    </SelectContent>
+                </Select>
+                <InputError class="mt-2" :message="errors.locale" />
             </div>
 
             <div v-if="page.props.mustVerifyEmail && !user.email_verified_at">

@@ -3,6 +3,7 @@ import { Link, usePage } from '@inertiajs/vue3';
 import { Globe, Menu } from '@lucide/vue';
 import { computed } from 'vue';
 import AppLogoIcon from '@/components/AppLogoIcon.vue';
+import LanguageButton from '@/components/LanguageButton.vue';
 import { SearchDialog } from '@/components/search';
 import ThemeButton from '@/components/ThemeButton.vue';
 import { Button } from '@/components/ui/button';
@@ -180,6 +181,7 @@ const mobileNavClass = (href: string): string =>
 
             <div :class="styles.navbarRight">
                 <SearchDialog :items="searchItems" />
+                <LanguageButton mode="public" />
                 <ThemeButton />
 
                 <div :class="styles.authActions">

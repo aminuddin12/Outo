@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">
+    <url>
+    <loc>http://localhost:8000</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="http://localhost:8000" />
+    <xhtml:link rel="alternate" hreflang="id" href="http://localhost:8000/id" />
+    <xhtml:link rel="alternate" hreflang="fr" href="http://localhost:8000/fr" />
+    <lastmod>2026-11-29T13:12:39+00:00</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>1.0</priority>
+            </url>
+    <url>
+    <loc>http://localhost:8000/promo</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="http://localhost:8000/promo" />
+    <xhtml:link rel="alternate" hreflang="id" href="http://localhost:8000/id/promo" />
+    <xhtml:link rel="alternate" hreflang="fr" href="http://localhost:8000/fr/promo" />
+    <lastmod>2026-11-29T13:12:39+00:00</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+            </url>
+    <url>
+    <loc>http://localhost:8000/services</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="http://localhost:8000/services" />
+    <xhtml:link rel="alternate" hreflang="id" href="http://localhost:8000/id/services" />
+    <xhtml:link rel="alternate" hreflang="fr" href="http://localhost:8000/fr/services" />
+    <lastmod>2026-11-29T13:12:39+00:00</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+            </url>
+    <url>
+    <loc>http://localhost:8000/articles</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="http://localhost:8000/articles" />
+    <xhtml:link rel="alternate" hreflang="id" href="http://localhost:8000/id/articles" />
+    <xhtml:link rel="alternate" hreflang="fr" href="http://localhost:8000/fr/articles" />
+    <lastmod>2026-11-29T13:12:39+00:00</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+            </url>
+    <url>
+    <loc>http://localhost:8000/about</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="http://localhost:8000/about" />
+    <xhtml:link rel="alternate" hreflang="id" href="http://localhost:8000/id/about" />
+    <xhtml:link rel="alternate" hreflang="fr" href="http://localhost:8000/fr/about" />
+    <lastmod>2026-11-29T13:12:39+00:00</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+            </url>
+    <url>
+    <loc>http://localhost:8000/contact</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="http://localhost:8000/contact" />
+    <xhtml:link rel="alternate" hreflang="id" href="http://localhost:8000/id/contact" />
+    <xhtml:link rel="alternate" hreflang="fr" href="http://localhost:8000/fr/contact" />
+    <lastmod>2026-11-29T13:12:39+00:00</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+            </url>
+</urlset>

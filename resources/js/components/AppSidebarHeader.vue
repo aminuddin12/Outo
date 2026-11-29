@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import Breadcrumbs from '@/components/Breadcrumbs.vue';
+import LanguageButton from '@/components/LanguageButton.vue';
 import NotificationButton from '@/components/NotificationButton.vue';
 import { SearchDialog } from '@/components/search';
 import ThemeButton from '@/components/ThemeButton.vue';
@@ -38,6 +39,7 @@ const styles = computed(() =>
         <div :class="styles.actions">
             <SearchDialog />
             <NotificationButton />
+            <LanguageButton mode="user" />
             <ThemeButton />
         </div>
     </header>
