@@ -80,7 +80,7 @@ const filteredArticles = computed<PublicArticleItem[]>(() => {
                 :variant="activeCategory === category ? 'default' : 'outline'"
                 @click="activeCategory = category"
             >
-                {{ category }}
+                {{ $t(category) }}
             </Button>
         </div>
 
@@ -105,7 +105,7 @@ const filteredArticles = computed<PublicArticleItem[]>(() => {
                 <CardFooter :class="styles.articleFooter">
                     <Button as-child variant="ghost" size="sm">
                         <Link :href="article.href">
-                            <span>Read more</span>
+                            <span>{{ $t('Read more') }}</span>
                             <ArrowRight :class="styles.actionIcon" />
                         </Link>
                     </Button>

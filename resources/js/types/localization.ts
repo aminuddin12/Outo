@@ -19,4 +19,5 @@ export type SharedLocalization = {
     localizedRoutesEnabled: boolean;
     autoDetectLocale: boolean;
     availableUrls: Record<string, string>;
+    messages?: Record<string, string>;
 };

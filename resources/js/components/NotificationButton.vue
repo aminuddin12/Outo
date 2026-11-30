@@ -11,6 +11,7 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { useI18n } from '@/composables/useI18n';
 import { useNotifications } from '@/composables/useNotifications';
 import notificationButtonConfig from '@/configs/ui/notification-button.json';
 import { cn } from '@/lib/utils';
@@ -36,6 +37,7 @@ const styles = computed(() =>
     }),
 );
 
+const { t } = useI18n();
 const isOpen = ref(false);
 
 const {
@@ -50,8 +52,8 @@ const {
 
 const triggerLabel = computed<string>(() =>
     unreadCount.value > 0
-        ? `Notifications (${unreadCount.value} unread)`
-        : 'Notifications',
+        ? t('Notifications (:count unread)', { count: unreadCount.value })
+        : t('Notifications'),
 );
 
 const itemCardClass = (read: boolean): string =>
@@ -116,7 +118,7 @@ const handleNotificationClick = (item: NotificationEntry): void => {
                     <div :class="styles.header">
                         <div :class="styles.headerTitleWrap">
                             <span :class="styles.headerTitle">
-                                Notifications
+                                {{ t('Notifications') }}
                             </span>
                             <Badge v-if="hasUnread" variant="secondary">
                                 {{ unreadCount }}
@@ -133,7 +135,7 @@ const handleNotificationClick = (item: NotificationEntry): void => {
                                 @click="markAllAsRead"
                             >
                                 <CheckCheck :class="styles.dismissIcon" />
-                                <span>Mark read</span>
+                                <span>{{ t('Mark all read') }}</span>
                             </Button>
                             <Button
                                 v-if="notifications.length > 0"
@@ -143,7 +145,7 @@ const handleNotificationClick = (item: NotificationEntry): void => {
                                 :class="styles.actionButton"
                                 @click="clearAll"
                             >
-                                Clear
+                                {{ t('Clear') }}
                             </Button>
                         </div>
                     </div>
@@ -165,7 +167,9 @@ const handleNotificationClick = (item: NotificationEntry): void => {
                                     :class="styles.emptyIcon"
                                     aria-hidden="true"
                                 />
-                                <span>No notifications right now</span>
+                                <span>{{
+                                    t('No notifications right now')
+                                }}</span>
                             </motion.div>
 
                             <div v-else key="list" :class="styles.list">
@@ -224,7 +228,11 @@ const handleNotificationClick = (item: NotificationEntry): void => {
                                             variant="ghost"
                                             size="icon"
                                             :class="styles.dismissButton"
-                                            :aria-label="`Dismiss ${item.title}`"
+                                            :aria-label="
+                                                $t('Dismiss :title', {
+                                                    title: $t(item.title),
+                                                })
+                                            "
                                             @click.stop="
                                                 dismissNotification(item.id)
                                             "

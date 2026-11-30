@@ -22,6 +22,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
+import { useI18n } from '@/composables/useI18n';
 import { useSiteConfigApi } from '@/composables/useSiteConfigApi';
 import siteConfig from '@/configs/settings/site-config.json';
 import { resolveSlotClasses } from '@/lib/variantConfig';
@@ -68,6 +69,7 @@ const styles = computed(() =>
     }),
 );
 
+const { t } = useI18n();
 const { isSaving, statusMessage, errorMessage, request } = useSiteConfigApi();
 
 const globalEnabled = ref(props.adSlotsEnabled);
@@ -87,7 +89,7 @@ const handleToggleGlobal = async (): Promise<void> => {
         '/api/v1/system/public-settings',
         'PATCH',
         { ad_slots_enabled: globalEnabled.value },
-        'Global ad slot visibility updated.',
+        t('Global ad slot visibility updated.'),
     );
 };
 
@@ -100,7 +102,7 @@ const handleCreateSlot = async (): Promise<void> => {
         '/api/v1/cms/ad-slots',
         'POST',
         { ...newSlot, is_active: true },
-        'Ad slot created.',
+        t('Ad slot created.'),
     );
 
     if (created) {
@@ -115,7 +117,7 @@ const handleToggleSlotActive = async (slot: AdSlotRecord): Promise<void> => {
         `/api/v1/cms/ad-slots/${slot.id}`,
         'PATCH',
         { is_active: !slot.is_active },
-        'Ad slot status updated.',
+        t('Ad slot status updated.'),
     );
 };
 
@@ -124,38 +126,50 @@ const handleDeleteSlot = async (id: number): Promise<void> => {
         `/api/v1/cms/ad-slots/${id}`,
         'DELETE',
         undefined,
-        'Ad slot deleted.',
+        t('Ad slot deleted.'),
     );
 };
 </script>
 
 <template>
-    <Head title="Ads Slot - Site Configuration" />
+    <Head :title="$t('Ads Slot - Site Configuration')" />
 
-    <h1 :class="styles.srOnly">Ads Slot Management</h1>
+    <h1 :class="styles.srOnly">{{ $t('Ads Slot Management') }}</h1>
 
     <div :class="styles.page">
         <Heading
             variant="small"
-            title="Ads Slot Management"
-            description="Control sponsored banners, placement slots, impressions, and click tracking across public CMS pages"
+            :title="$t('Ads Slot Management')"
+            :description="
+                $t(
+                    'Control sponsored banners, placement slots, impressions, and click tracking across public CMS pages',
+                )
+            "
         />
 
         <Card :class="styles.card">
             <CardHeader>
-                <CardTitle>Global Ad Delivery</CardTitle>
+                <CardTitle>{{ $t('Global Ad Delivery') }}</CardTitle>
                 <CardDescription>
-                    Enable or pause all ad placements globally without deleting
-                    individual slot records.
+                    {{
+                        $t(
+                            'Enable or pause all ad placements globally without deleting individual slot records.',
+                        )
+                    }}
                 </CardDescription>
             </CardHeader>
             <CardContent>
                 <div :class="styles.toggleRow">
                     <div :class="styles.toggleText">
-                        <p :class="styles.toggleTitle">Ad Slots Enabled</p>
+                        <p :class="styles.toggleTitle">
+                            {{ $t('Ad Slots Enabled') }}
+                        </p>
                         <p :class="styles.toggleDescription">
-                            Render scheduled ad banners on matching public
-                            pages.
+                            {{
+                                $t(
+                                    'Render scheduled ad banners on matching public pages.',
+                                )
+                            }}
                         </p>
                     </div>
                     <Checkbox v-model="globalEnabled" />
@@ -171,22 +185,26 @@ const handleDeleteSlot = async (id: number): Promise<void> => {
                     </span>
                 </div>
                 <Button :disabled="isSaving" @click="handleToggleGlobal">
-                    Save Delivery Mode
+                    {{ $t('Save Delivery Mode') }}
                 </Button>
             </CardFooter>
         </Card>
 
         <Card :class="styles.card">
             <CardHeader>
-                <CardTitle>Create New Ad Slot</CardTitle>
+                <CardTitle>{{ $t('Create New Ad Slot') }}</CardTitle>
                 <CardDescription>
-                    Add a banner, card, or leaderboard slot to public routes.
+                    {{
+                        $t(
+                            'Add a banner, card, or leaderboard slot to public routes.',
+                        )
+                    }}
                 </CardDescription>
             </CardHeader>
             <CardContent :class="styles.cardBody">
                 <div :class="styles.gridTwo">
                     <div :class="styles.field">
-                        <Label for="slot_key">Unique Key</Label>
+                        <Label for="slot_key">{{ $t('Unique Key') }}</Label>
                         <Input
                             id="slot_key"
                             v-model="newSlot.key"
@@ -194,7 +212,7 @@ const handleDeleteSlot = async (id: number): Promise<void> => {
                         />
                     </div>
                     <div :class="styles.field">
-                        <Label for="slot_name">Slot Name</Label>
+                        <Label for="slot_name">{{ $t('Slot Name') }}</Label>
                         <Input
                             id="slot_name"
                             v-model="newSlot.name"
@@ -202,26 +220,28 @@ const handleDeleteSlot = async (id: number): Promise<void> => {
                         />
                     </div>
                     <div :class="styles.field">
-                        <Label for="slot_placement">Placement</Label>
+                        <Label for="slot_placement">{{
+                            $t('Placement')
+                        }}</Label>
                         <Select v-model="newSlot.placement">
                             <SelectTrigger id="slot_placement">
-                                <SelectValue placeholder="Placement" />
+                                <SelectValue :placeholder="$t('Placement')" />
                             </SelectTrigger>
                             <SelectContent>
                                 <SelectItem value="header_banner">
-                                    Header Banner
+                                    {{ $t('Header Banner') }}
                                 </SelectItem>
                                 <SelectItem value="between_sections">
-                                    Between Sections
+                                    {{ $t('Between Sections') }}
                                 </SelectItem>
                                 <SelectItem value="footer_banner">
-                                    Footer Banner
+                                    {{ $t('Footer Banner') }}
                                 </SelectItem>
                             </SelectContent>
                         </Select>
                     </div>
                     <div :class="styles.field">
-                        <Label for="slot_target">Target URL</Label>
+                        <Label for="slot_target">{{ $t('Target URL') }}</Label>
                         <Input
                             id="slot_target"
                             v-model="newSlot.target_url"
@@ -230,26 +250,26 @@ const handleDeleteSlot = async (id: number): Promise<void> => {
                     </div>
                 </div>
                 <div :class="styles.field">
-                    <Label for="slot_title">Display Headline</Label>
+                    <Label for="slot_title">{{ $t('Display Headline') }}</Label>
                     <Input
                         id="slot_title"
                         v-model="newSlot.title"
-                        placeholder="Headline shown to public visitors"
+                        :placeholder="$t('Headline shown to public visitors')"
                     />
                 </div>
             </CardContent>
             <CardFooter :class="styles.cardFooter">
                 <Button :disabled="isSaving" @click="handleCreateSlot">
-                    Create Ad Slot
+                    {{ $t('Create Ad Slot') }}
                 </Button>
             </CardFooter>
         </Card>
 
         <Card :class="styles.card">
             <CardHeader>
-                <CardTitle>Configured Slots</CardTitle>
+                <CardTitle>{{ $t('Configured Slots') }}</CardTitle>
                 <CardDescription>
-                    Active placements sorted by priority.
+                    {{ $t('Active placements sorted by priority.') }}
                 </CardDescription>
             </CardHeader>
             <CardContent :class="styles.list">
@@ -271,12 +291,15 @@ const handleDeleteSlot = async (id: number): Promise<void> => {
                                     slot.is_active ? 'default' : 'secondary'
                                 "
                             >
-                                {{ slot.is_active ? 'Active' : 'Paused' }}
+                                {{
+                                    slot.is_active ? $t('Active') : $t('Paused')
+                                }}
                             </Badge>
                         </div>
                         <p :class="styles.listSub">
-                            Key: {{ slot.key }} • Impressions:
-                            {{ slot.impressions_count }} • Clicks:
+                            {{ $t('Key') }}: {{ slot.key }} •
+                            {{ $t('Impressions') }}:
+                            {{ slot.impressions_count }} • {{ $t('Clicks') }}:
                             {{ slot.clicks_count }}
                         </p>
                     </div>
@@ -288,7 +311,7 @@ const handleDeleteSlot = async (id: number): Promise<void> => {
                             :disabled="isSaving"
                             @click="handleToggleSlotActive(slot)"
                         >
-                            {{ slot.is_active ? 'Pause' : 'Activate' }}
+                            {{ slot.is_active ? $t('Pause') : $t('Activate') }}
                         </Button>
                         <Button
                             type="button"
@@ -297,7 +320,7 @@ const handleDeleteSlot = async (id: number): Promise<void> => {
                             :disabled="isSaving"
                             @click="handleDeleteSlot(slot.id)"
                         >
-                            Delete
+                            {{ $t('Delete') }}
                         </Button>
                     </div>
                 </div>

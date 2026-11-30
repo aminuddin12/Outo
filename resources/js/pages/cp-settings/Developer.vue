@@ -12,6 +12,7 @@ import {
     CardHeader,
     CardTitle,
 } from '@/components/ui/card';
+import { useI18n } from '@/composables/useI18n';
 import { useSiteConfigApi } from '@/composables/useSiteConfigApi';
 import siteConfig from '@/configs/settings/site-config.json';
 import { resolveSlotClasses } from '@/lib/variantConfig';
@@ -51,6 +52,7 @@ const styles = computed(() =>
     }),
 );
 
+const { t } = useI18n();
 const { isSaving, statusMessage, errorMessage, request } = useSiteConfigApi();
 
 const handleRegenerateSitemap = async (): Promise<void> => {
@@ -58,7 +60,7 @@ const handleRegenerateSitemap = async (): Promise<void> => {
         '/api/v1/system/sitemap/regenerate',
         'POST',
         undefined,
-        'Sitemap regeneration queued.',
+        t('Sitemap regeneration queued.'),
     );
 };
 
@@ -67,39 +69,47 @@ const handleTriggerBackup = async (): Promise<void> => {
         '/api/v1/system/backups',
         'POST',
         { only_db: true },
-        'Database backup queued.',
+        t('Database backup queued.'),
     );
 };
 </script>
 
 <template>
-    <Head title="Developer - Site Configuration" />
+    <Head :title="$t('Developer - Site Configuration')" />
 
-    <h1 :class="styles.srOnly">Developer Diagnostics and Maintenance</h1>
+    <h1 :class="styles.srOnly">
+        {{ $t('Developer Diagnostics and Maintenance') }}
+    </h1>
 
     <div :class="styles.page">
         <Heading
             variant="small"
-            title="Developer Tools"
-            description="Inspect runtime diagnostics, Telescope, Debugbar, sitemap builds, and backups"
+            :title="$t('Developer Tools')"
+            :description="
+                $t(
+                    'Inspect runtime diagnostics, Telescope, Debugbar, sitemap builds, and backups',
+                )
+            "
         />
 
         <div :class="styles.gridThree">
             <div :class="styles.statBox">
-                <p :class="styles.statLabel">Environment / PHP</p>
+                <p :class="styles.statLabel">{{ $t('Environment / PHP') }}</p>
                 <p :class="styles.statValue">
                     {{ props.diagnostics.environment }} /
                     {{ props.diagnostics.phpVersion }}
                 </p>
             </div>
             <div :class="styles.statBox">
-                <p :class="styles.statLabel">Laravel Framework</p>
+                <p :class="styles.statLabel">{{ $t('Laravel Framework') }}</p>
                 <p :class="styles.statValue">
                     v{{ props.diagnostics.laravelVersion }}
                 </p>
             </div>
             <div :class="styles.statBox">
-                <p :class="styles.statLabel">Activity Log Entries</p>
+                <p :class="styles.statLabel">
+                    {{ $t('Activity Log Entries') }}
+                </p>
                 <p :class="styles.statValue">
                     {{ props.diagnostics.activityLogsCount }}
                 </p>
@@ -108,10 +118,13 @@ const handleTriggerBackup = async (): Promise<void> => {
 
         <Card :class="styles.card">
             <CardHeader>
-                <CardTitle>Maintenance & Observability</CardTitle>
+                <CardTitle>{{ $t('Maintenance & Observability') }}</CardTitle>
                 <CardDescription>
-                    Trigger sitemap builds, database backups, and Excel page
-                    exports directly.
+                    {{
+                        $t(
+                            'Trigger sitemap builds, database backups, and Excel page exports directly.',
+                        )
+                    }}
                 </CardDescription>
             </CardHeader>
             <CardContent :class="styles.cardBody">
@@ -120,16 +133,16 @@ const handleTriggerBackup = async (): Promise<void> => {
                         Telescope:
                         {{
                             props.diagnostics.telescopeEnabled
-                                ? 'Enabled'
-                                : 'Disabled'
+                                ? $t('Enabled')
+                                : $t('Disabled')
                         }}
                     </Badge>
                     <Badge variant="outline">
                         Debugbar:
                         {{
                             props.diagnostics.debugbarEnabled
-                                ? 'Enabled'
-                                : 'Disabled'
+                                ? $t('Enabled')
+                                : $t('Disabled')
                         }}
                     </Badge>
                 </div>
@@ -140,7 +153,7 @@ const handleTriggerBackup = async (): Promise<void> => {
                         :disabled="isSaving"
                         @click="handleRegenerateSitemap"
                     >
-                        Regenerate Sitemap
+                        {{ $t('Regenerate Sitemap') }}
                     </Button>
                     <Button
                         type="button"
@@ -148,21 +161,25 @@ const handleTriggerBackup = async (): Promise<void> => {
                         :disabled="isSaving"
                         @click="handleTriggerBackup"
                     >
-                        Queue DB Backup
+                        {{ $t('Queue DB Backup') }}
                     </Button>
                     <Button as-child variant="outline">
-                        <a href="/api/v1/cms/pages/export">Export Pages XLSX</a>
+                        <a href="/api/v1/cms/pages/export">{{
+                            $t('Export Pages XLSX')
+                        }}</a>
                     </Button>
                     <Button as-child variant="ghost">
-                        <a :href="props.diagnostics.sitemapUrl" target="_blank"
-                            >Open sitemap.xml</a
+                        <a
+                            :href="props.diagnostics.sitemapUrl"
+                            target="_blank"
+                            >{{ $t('Open sitemap.xml') }}</a
                         >
                     </Button>
                     <Button as-child variant="ghost">
                         <a
                             :href="props.diagnostics.telescopePath"
                             target="_blank"
-                            >Open Telescope</a
+                            >{{ $t('Open Telescope') }}</a
                         >
                     </Button>
                 </div>

@@ -21,6 +21,7 @@ import {
     SheetTrigger,
 } from '@/components/ui/sheet';
 import { useCurrentUrl } from '@/composables/useCurrentUrl';
+import { useI18n } from '@/composables/useI18n';
 import cmsLayoutConfig from '@/configs/cms/layout.json';
 import { cn } from '@/lib/utils';
 import { resolveSlotClasses } from '@/lib/variantConfig';
@@ -34,6 +35,7 @@ type Props = {
 const props = defineProps<Props>();
 
 const page = usePage();
+const { t } = useI18n();
 const styles = computed(() => resolveSlotClasses(cmsLayoutConfig));
 const { isCurrentUrl } = useCurrentUrl();
 
@@ -137,14 +139,20 @@ const mobileNavClass = (href: string): string =>
                                     as-child
                                     variant="default"
                                 >
-                                    <Link :href="dashboard()">Dashboard</Link>
+                                    <Link :href="dashboard()">{{
+                                        t('Dashboard')
+                                    }}</Link>
                                 </Button>
                                 <template v-else>
                                     <Button as-child variant="outline">
-                                        <Link :href="login()">Log in</Link>
+                                        <Link :href="login()">{{
+                                            t('Log in')
+                                        }}</Link>
                                     </Button>
                                     <Button as-child variant="default">
-                                        <Link :href="register()">Register</Link>
+                                        <Link :href="register()">{{
+                                            t('Register')
+                                        }}</Link>
                                     </Button>
                                 </template>
                             </div>
@@ -200,14 +208,14 @@ const mobileNavClass = (href: string): string =>
                         variant="outline"
                         size="sm"
                     >
-                        <Link :href="dashboard()">Dashboard</Link>
+                        <Link :href="dashboard()">{{ t('Dashboard') }}</Link>
                     </Button>
                     <template v-else>
                         <Button as-child variant="ghost" size="sm">
-                            <Link :href="login()">Log in</Link>
+                            <Link :href="login()">{{ t('Log in') }}</Link>
                         </Button>
                         <Button as-child variant="default" size="sm">
-                            <Link :href="register()">Register</Link>
+                            <Link :href="register()">{{ t('Register') }}</Link>
                         </Button>
                     </template>
                 </div>

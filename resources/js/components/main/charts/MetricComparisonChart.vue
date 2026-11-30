@@ -62,23 +62,27 @@ const segments = computed(() =>
         <CardHeader :class="styles.header">
             <div :class="styles.headerText">
                 <div :class="styles.headerMeta">
-                    <CardTitle>{{ props.chart.title }}</CardTitle>
+                    <CardTitle>{{ $t(props.chart.title) }}</CardTitle>
                     <InfoTooltip
-                        :title="props.chart.title"
-                        :description="props.chart.tooltipText"
-                        :label="`About ${props.chart.title}`"
+                        :title="$t(props.chart.title)"
+                        :description="$t(props.chart.tooltipText)"
+                        :label="
+                            $t('About :title', { title: $t(props.chart.title) })
+                        "
                     />
                 </div>
-                <CardDescription>{{ props.chart.description }}</CardDescription>
+                <CardDescription>{{
+                    $t(props.chart.description)
+                }}</CardDescription>
             </div>
-            <Badge variant="outline">Stacked</Badge>
+            <Badge variant="outline">{{ $t('Stacked') }}</Badge>
         </CardHeader>
 
         <CardContent :class="styles.content">
             <div
                 :class="styles.stackedTrack"
                 role="img"
-                :aria-label="props.chart.title"
+                :aria-label="$t(props.chart.title)"
             >
                 <div
                     v-for="segment in segments"
@@ -96,7 +100,7 @@ const segments = computed(() =>
                 >
                     <div :class="styles.legendLeft">
                         <span :class="segment.dotClass" />
-                        <span>{{ segment.label }}</span>
+                        <span>{{ $t(segment.label) }}</span>
                     </div>
                     <span :class="styles.rowValue">
                         {{ segment.value.toLocaleString() }} ({{
@@ -108,9 +112,9 @@ const segments = computed(() =>
         </CardContent>
 
         <CardFooter :class="styles.footer">
-            <span>Proportional share</span>
+            <span>{{ $t('Proportional share') }}</span>
             <span>
-                {{ totalValue.toLocaleString() }} {{ props.chart.unit }}
+                {{ totalValue.toLocaleString() }} {{ $t(props.chart.unit) }}
             </span>
         </CardFooter>
     </Card>

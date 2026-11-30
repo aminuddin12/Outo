@@ -124,7 +124,7 @@ const onCardDragEnd = (event: DragEvent): void => {
 <template>
     <div :class="styles.containerWrap">
         <div v-if="props.groupLabel" :class="styles.groupBar">
-            <span :class="styles.groupTitle">{{ props.groupLabel }}</span>
+            <span :class="styles.groupTitle">{{ $t(props.groupLabel) }}</span>
             <Badge variant="outline">{{ orderedHighlights.length }}</Badge>
         </div>
 
@@ -146,10 +146,10 @@ const onCardDragEnd = (event: DragEvent): void => {
                 @dragend="onCardDragEnd($event)"
             >
                 <WidgetCard
-                    :title="item.title"
-                    :badge="item.badge"
-                    :tooltip-title="item.tooltipTitle"
-                    :tooltip-description="item.tooltipDescription"
+                    :title="$t(item.title)"
+                    :badge="$t(item.badge)"
+                    :tooltip-title="$t(item.tooltipTitle)"
+                    :tooltip-description="$t(item.tooltipDescription)"
                     :surface="props.surface"
                     :shape="props.shape"
                     :size="props.size"

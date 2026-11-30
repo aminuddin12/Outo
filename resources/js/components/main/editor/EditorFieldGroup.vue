@@ -89,14 +89,16 @@ const handleTagsInput = (name: string, raw: string | number): void => {
             :class="fieldContainerClass(field.colSpan)"
         >
             <Label :for="`${props.idPrefix}-${field.name}`">
-                {{ field.label }}
+                {{ $t(field.label) }}
             </Label>
 
             <RichTextEditor
                 v-if="field.type === 'richtext'"
                 :model-value="stringVal(field.name)"
                 :preset="props.activePreset ?? field.preset ?? 'article'"
-                :placeholder="field.placeholder"
+                :placeholder="
+                    field.placeholder ? $t(field.placeholder) : undefined
+                "
                 :size="props.size"
                 @update:model-value="emit('updateField', field.name, $event)"
             />
@@ -105,7 +107,9 @@ const handleTagsInput = (name: string, raw: string | number): void => {
                 v-else-if="field.type === 'textarea'"
                 :id="`${props.idPrefix}-${field.name}`"
                 :value="stringVal(field.name)"
-                :placeholder="field.placeholder"
+                :placeholder="
+                    field.placeholder ? $t(field.placeholder) : undefined
+                "
                 :class="styles.textarea"
                 @input="
                     emit(
@@ -123,7 +127,11 @@ const handleTagsInput = (name: string, raw: string | number): void => {
             >
                 <SelectTrigger :id="`${props.idPrefix}-${field.name}`">
                     <SelectValue
-                        :placeholder="field.placeholder ?? 'Select...'"
+                        :placeholder="
+                            field.placeholder
+                                ? $t(field.placeholder)
+                                : $t('Select...')
+                        "
                     />
                 </SelectTrigger>
                 <SelectContent>
@@ -132,7 +140,7 @@ const handleTagsInput = (name: string, raw: string | number): void => {
                         :key="option.value"
                         :value="option.value"
                     >
-                        {{ option.label }}
+                        {{ $t(option.label) }}
                     </SelectItem>
                 </SelectContent>
             </Select>
@@ -149,7 +157,11 @@ const handleTagsInput = (name: string, raw: string | number): void => {
                     "
                 />
                 <Label :for="`${props.idPrefix}-${field.name}`">
-                    {{ field.placeholder ?? field.label }}
+                    {{
+                        field.placeholder
+                            ? $t(field.placeholder)
+                            : $t(field.label)
+                    }}
                 </Label>
             </div>
 
@@ -157,7 +169,11 @@ const handleTagsInput = (name: string, raw: string | number): void => {
                 <Input
                     :id="`${props.idPrefix}-${field.name}`"
                     :model-value="tagsArray(field.name).join(', ')"
-                    :placeholder="field.placeholder ?? 'Comma-separated tags'"
+                    :placeholder="
+                        field.placeholder
+                            ? $t(field.placeholder)
+                            : $t('Comma-separated tags')
+                    "
                     @update:model-value="handleTagsInput(field.name, $event)"
                 />
                 <div
@@ -179,7 +195,9 @@ const handleTagsInput = (name: string, raw: string | number): void => {
                 :id="`${props.idPrefix}-${field.name}`"
                 :type="field.type"
                 :model-value="stringVal(field.name)"
-                :placeholder="field.placeholder"
+                :placeholder="
+                    field.placeholder ? $t(field.placeholder) : undefined
+                "
                 @update:model-value="emit('updateField', field.name, $event)"
             />
         </div>

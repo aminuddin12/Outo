@@ -1,5 +1,8 @@
 import { createInertiaApp } from '@inertiajs/vue3';
+import type { ComponentPublicInstance } from 'vue';
 import { initializeTheme } from '@/composables/useAppearance';
+import { resolveTranslation } from '@/composables/useI18n';
+import type { TranslationParams } from '@/composables/useI18n';
 import AppLayout from '@/layouts/AppLayout.vue';
 import AuthLayout from '@/layouts/AuthLayout.vue';
 import CmsLayout from '@/layouts/cms/CmsLayout.vue';
@@ -33,14 +36,32 @@ void createInertiaApp({
                 }
             },
         });
+
+        app.config.globalProperties.$t = function (
+            this: ComponentPublicInstance,
+            key: string,
+            params?: TranslationParams,
+        ): string {
+            const loc = this?.$page?.props?.localization;
+            const locale = loc
+                ? loc.uiLocalizationEnabled
+                    ? loc.currentLocale || loc.defaultLocale
+                    : loc.defaultLocale
+                : 'en';
+
+            return resolveTranslation(
+                key,
+                locale,
+                loc?.fallbackLocale || 'en',
+                params,
+                loc?.messages,
+            );
+        };
     },
     progress: {
         color: '#4B5563',
     },
 });
 
-// This will set light / dark mode on page load...
 initializeTheme();
-
-// This will listen for flash toast data from the server...
 initializeFlashToast();

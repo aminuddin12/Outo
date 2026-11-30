@@ -1,7 +1,8 @@
 import { computed, ref } from 'vue';
+import { useI18n } from '@/composables/useI18n';
 import type { NotificationEntry } from '@/types';
 
-const defaultNotifications: NotificationEntry[] = [
+const baseNotifications: NotificationEntry[] = [
     {
         id: 'notif-company-profile',
         title: 'Company Profile Ready',
@@ -14,9 +15,9 @@ const defaultNotifications: NotificationEntry[] = [
     },
     {
         id: 'notif-cms-workspace',
-        title: 'CMS Wireframes Active',
+        title: 'CMS Workspace Active',
         message:
-            'Pages, Sections, Articles & News, Services, and Media Library are ready.',
+            'Pages, Sections, Navigation, Articles & News, Services, and Media Library are ready.',
         timeAgo: '5m ago',
         category: 'cms',
         href: '/cms/pages',
@@ -34,8 +35,19 @@ const defaultNotifications: NotificationEntry[] = [
 ];
 
 export function useNotifications(initialItems?: NotificationEntry[]) {
+    const { t } = useI18n();
+
     const items = ref<NotificationEntry[]>(
-        (initialItems ?? defaultNotifications).map((item) => ({ ...item })),
+        (initialItems ?? baseNotifications).map((item) => ({ ...item })),
+    );
+
+    const notifications = computed<NotificationEntry[]>(() =>
+        items.value.map((item) => ({
+            ...item,
+            title: t(item.title),
+            message: t(item.message),
+            timeAgo: t(item.timeAgo),
+        })),
     );
 
     const unreadCount = computed<number>(
@@ -67,7 +79,7 @@ export function useNotifications(initialItems?: NotificationEntry[]) {
     };
 
     return {
-        notifications: items,
+        notifications,
         unreadCount,
         hasUnread,
         markAsRead,

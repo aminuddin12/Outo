@@ -122,14 +122,14 @@ const handleSubmit = (): void => {
                     variant="outline"
                     @click="emit('update:open', false)"
                 >
-                    Cancel
+                    {{ $t('Cancel') }}
                 </Button>
                 <Button
                     type="button"
                     data-test="dynamic-editor-submit"
                     @click="handleSubmit"
                 >
-                    {{ props.submitLabel }}
+                    {{ $t(props.submitLabel) }}
                 </Button>
             </DialogFooter>
         </DialogContent>
@@ -138,13 +138,13 @@ const handleSubmit = (): void => {
     <Card v-else :class="styles.card">
         <CardHeader :class="styles.header">
             <div :class="styles.headerText">
-                <CardTitle>{{ props.title }}</CardTitle>
+                <CardTitle>{{ $t(props.title) }}</CardTitle>
                 <CardDescription v-if="props.description">
-                    {{ props.description }}
+                    {{ $t(props.description) }}
                 </CardDescription>
             </div>
             <Badge variant="outline">
-                {{ props.activePreset ?? 'Dynamic Form' }}
+                {{ $t(props.activePreset ?? 'Dynamic Form') }}
             </Badge>
         </CardHeader>
 
@@ -162,12 +162,12 @@ const handleSubmit = (): void => {
 
         <CardFooter :class="styles.footer">
             <span v-if="savedFeedback" :class="styles.statusText">{{
-                savedFeedback
+                $t(savedFeedback)
             }}</span>
             <span v-else />
             <div :class="styles.actions">
                 <Button type="button" @click="handleSubmit">
-                    {{ props.submitLabel }}
+                    {{ $t(props.submitLabel) }}
                 </Button>
             </div>
         </CardFooter>

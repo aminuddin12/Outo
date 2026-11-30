@@ -21,6 +21,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
+import { useI18n } from '@/composables/useI18n';
 import builderConfig from '@/configs/cms/builder.json';
 import workspaceConfig from '@/configs/cms/workspace.json';
 import { resolveSlotClasses } from '@/lib/variantConfig';
@@ -44,6 +45,7 @@ const emit = defineEmits<{
     notify: [payload: { tone: 'success' | 'error'; message: string }];
 }>();
 
+const { t } = useI18n();
 const styles = computed(() => resolveSlotClasses(builderConfig));
 const wStyles = computed(() => resolveSlotClasses(workspaceConfig));
 
@@ -389,7 +391,7 @@ const assignToSelectedPage = async (
                 >
                     <span>{{ preset.name }}</span>
                     <Badge v-if="preset.is_default" variant="secondary">
-                        Default
+                        {{ t('Default') }}
                     </Badge>
                 </Button>
             </div>
@@ -402,7 +404,7 @@ const assignToSelectedPage = async (
                     @click="startNewPreset"
                 >
                     <Plus :class="styles.iconXs" />
-                    <span>New Preset</span>
+                    <span>{{ t('New Preset') }}</span>
                 </Button>
                 <Button
                     v-if="draft.id"
@@ -412,7 +414,7 @@ const assignToSelectedPage = async (
                     @click="deletePreset(draft.id)"
                 >
                     <Trash2 :class="styles.iconXs" />
-                    <span>Delete</span>
+                    <span>{{ t('Delete') }}</span>
                 </Button>
                 <Button
                     type="button"
@@ -422,7 +424,7 @@ const assignToSelectedPage = async (
                 >
                     <Save :class="styles.iconXs" />
                     <span>{{
-                        isSaving ? 'Saving...' : 'Save Navigation Preset'
+                        isSaving ? t('Saving...') : t('Save Navigation Preset')
                     }}</span>
                 </Button>
             </div>
@@ -434,11 +436,14 @@ const assignToSelectedPage = async (
                     <div :class="styles.editorHeader">
                         <div>
                             <h3 :class="styles.editorTitle">
-                                Preset Identity & Style
+                                {{ t('Preset Identity & Style') }}
                             </h3>
                             <p :class="styles.cardMeta">
-                                Bind this preset to any Public Page header or
-                                footer without changing templates.
+                                {{
+                                    t(
+                                        'Bind this preset to any Public Page header or footer without changing templates.',
+                                    )
+                                }}
                             </p>
                         </div>
                         <Badge variant="outline">{{
@@ -448,71 +453,77 @@ const assignToSelectedPage = async (
 
                     <div :class="wStyles.formGrid">
                         <div :class="wStyles.formField">
-                            <Label>Preset Name</Label>
+                            <Label>{{ t('Preset Name') }}</Label>
                             <Input v-model="draft.name" />
                         </div>
                         <div :class="wStyles.formField">
-                            <Label>Slug</Label>
+                            <Label>{{ t('Slug') }}</Label>
                             <Input v-model="draft.slug" />
                         </div>
                         <div :class="wStyles.formField">
-                            <Label>Scope</Label>
+                            <Label>{{ t('Scope') }}</Label>
                             <Select v-model="draft.scope">
                                 <SelectTrigger>
                                     <SelectValue />
                                 </SelectTrigger>
                                 <SelectContent>
                                     <SelectItem value="combined">
-                                        Combined (Header & Footer)
+                                        {{ t('Combined (Header & Footer)') }}
                                     </SelectItem>
                                     <SelectItem value="header">
-                                        Header Only
+                                        {{ t('Header Only') }}
                                     </SelectItem>
                                     <SelectItem value="footer">
-                                        Footer Only
+                                        {{ t('Footer Only') }}
                                     </SelectItem>
                                 </SelectContent>
                             </Select>
                         </div>
                         <div :class="wStyles.formField">
-                            <Label>Visual Variant</Label>
+                            <Label>{{ t('Visual Variant') }}</Label>
                             <Select v-model="draft.style_variant">
                                 <SelectTrigger>
                                     <SelectValue />
                                 </SelectTrigger>
                                 <SelectContent>
-                                    <SelectItem value="default"
-                                        >Default</SelectItem
-                                    >
-                                    <SelectItem value="minimal"
-                                        >Minimal</SelectItem
-                                    >
-                                    <SelectItem value="centered">
-                                        Centered
-                                    </SelectItem>
-                                    <SelectItem value="floating">
-                                        Floating
-                                    </SelectItem>
+                                    <SelectItem value="default">{{
+                                        t('Default')
+                                    }}</SelectItem>
+                                    <SelectItem value="minimal">{{
+                                        t('Minimal')
+                                    }}</SelectItem>
+                                    <SelectItem value="centered">{{
+                                        t('Centered')
+                                    }}</SelectItem>
+                                    <SelectItem value="floating">{{
+                                        t('Floating')
+                                    }}</SelectItem>
                                 </SelectContent>
                             </Select>
                         </div>
                         <div :class="wStyles.formField">
-                            <Label>Brand Name Override</Label>
+                            <Label>{{ t('Brand Name Override') }}</Label>
                             <Input v-model="draft.brand_name" />
                         </div>
                         <div :class="wStyles.formField">
-                            <Label>Footer Copyright</Label>
+                            <Label>{{ t('Footer Copyright') }}</Label>
                             <Input v-model="draft.copyright_text" />
                         </div>
                         <div :class="wStyles.formFieldFull">
-                            <Label>Tagline</Label>
+                            <Label>{{ t('Tagline') }}</Label>
                             <Input v-model="draft.tagline" />
                         </div>
                         <div :class="wStyles.switchRow">
                             <div>
-                                <p :class="styles.cardTitle">Active Preset</p>
+                                <p :class="styles.cardTitle">
+                                    {{ t('Active Preset') }}
+                                </p>
                                 <p :class="styles.cardMeta">
-                                    Available for public page rendering.
+                                    {{
+                                        t(
+                                            'Available for public page rendering.',
+                                        )
+                                    }}
                                 </p>
                             </div>
                             <Checkbox
@@ -525,10 +536,12 @@ const assignToSelectedPage = async (
                         <div :class="wStyles.switchRow">
                             <div>
                                 <p :class="styles.cardTitle">
-                                    Default Fallback
+                                    {{ t('Default Fallback') }}
                                 </p>
                                 <p :class="styles.cardMeta">
-                                    Use as baseline preset identifier.
+                                    {{
+                                        t('Use as baseline preset identifier.')
+                                    }}
                                 </p>
                             </div>
                             <Checkbox
@@ -545,11 +558,14 @@ const assignToSelectedPage = async (
                     <div :class="styles.editorHeader">
                         <div>
                             <h3 :class="styles.editorTitle">
-                                Drag & Drop Header Links
+                                {{ t('Drag & Drop Header Links') }}
                             </h3>
                             <p :class="styles.cardMeta">
-                                Reorder navigation items displayed inside the
-                                public top navbar.
+                                {{
+                                    t(
+                                        'Reorder navigation items displayed inside the public top navbar.',
+                                    )
+                                }}
                             </p>
                         </div>
                         <Button
@@ -559,7 +575,7 @@ const assignToSelectedPage = async (
                             @click="addNavItem"
                         >
                             <Plus :class="styles.iconXs" />
-                            <span>Add Link</span>
+                            <span>{{ t('Add Link') }}</span>
                         </Button>
                     </div>
 
@@ -579,7 +595,11 @@ const assignToSelectedPage = async (
                                         <GripVertical :class="styles.iconSm" />
                                     </span>
                                     <span :class="styles.cardTitle">
-                                        Link #{{ index + 1 }}
+                                        {{
+                                            t('Link #:number', {
+                                                number: index + 1,
+                                            })
+                                        }}
                                     </span>
                                 </div>
                                 <div :class="styles.rowFlex">
@@ -613,7 +633,7 @@ const assignToSelectedPage = async (
                             <div :class="styles.twoCols">
                                 <Input
                                     :model-value="item.title"
-                                    placeholder="Label"
+                                    :placeholder="t('Label')"
                                     @update:model-value="
                                         (val) => (item.title = String(val))
                                     "
@@ -630,7 +650,9 @@ const assignToSelectedPage = async (
                     </div>
 
                     <div :class="styles.editorHeader">
-                        <h4 :class="styles.editorTitle">Header CTA Buttons</h4>
+                        <h4 :class="styles.editorTitle">
+                            {{ t('Header CTA Buttons') }}
+                        </h4>
                         <Button
                             type="button"
                             size="sm"
@@ -638,7 +660,7 @@ const assignToSelectedPage = async (
                             @click="addCtaAction"
                         >
                             <Plus :class="styles.iconXs" />
-                            <span>Add CTA</span>
+                            <span>{{ t('Add CTA') }}</span>
                         </Button>
                     </div>
 
@@ -651,7 +673,7 @@ const assignToSelectedPage = async (
                             <div :class="styles.twoCols">
                                 <Input
                                     v-model="cta.label"
-                                    placeholder="Button label"
+                                    :placeholder="t('Button label')"
                                 />
                                 <div :class="styles.rowFlex">
                                     <Input
@@ -678,11 +700,14 @@ const assignToSelectedPage = async (
                     <div :class="styles.editorHeader">
                         <div>
                             <h3 :class="styles.editorTitle">
-                                Footer Columns Builder
+                                {{ t('Footer Columns Builder') }}
                             </h3>
                             <p :class="styles.cardMeta">
-                                Organize custom multi-column link groups for
-                                tailored page footers.
+                                {{
+                                    t(
+                                        'Organize custom multi-column link groups for tailored page footers.',
+                                    )
+                                }}
                             </p>
                         </div>
                         <Button
@@ -692,7 +717,7 @@ const assignToSelectedPage = async (
                             @click="addFooterColumn"
                         >
                             <Plus :class="styles.iconXs" />
-                            <span>Add Column</span>
+                            <span>{{ t('Add Column') }}</span>
                         </Button>
                     </div>
 
@@ -705,7 +730,7 @@ const assignToSelectedPage = async (
                             <div :class="styles.repeaterHead">
                                 <Input
                                     v-model="col.title"
-                                    placeholder="Column title"
+                                    :placeholder="t('Column title')"
                                 />
                                 <div :class="styles.rowFlex">
                                     <Button
@@ -715,7 +740,7 @@ const assignToSelectedPage = async (
                                         @click="addFooterLink(colIdx)"
                                     >
                                         <Plus :class="styles.iconXs" />
-                                        <span>Link</span>
+                                        <span>{{ t('Link') }}</span>
                                     </Button>
                                     <Button
                                         type="button"
@@ -740,7 +765,7 @@ const assignToSelectedPage = async (
                             >
                                 <Input
                                     v-model="link.title"
-                                    placeholder="Link label"
+                                    :placeholder="t('Link label')"
                                 />
                                 <div :class="styles.rowFlex">
                                     <Input
@@ -767,21 +792,26 @@ const assignToSelectedPage = async (
                     <div :class="styles.editorHeader">
                         <div>
                             <h3 :class="styles.editorTitle">
-                                Assign Preset to Public Page
+                                {{ t('Assign Preset to Public Page') }}
                             </h3>
                             <p :class="styles.cardMeta">
-                                Bind this custom navigation or footer to any
-                                public page slug.
+                                {{
+                                    t(
+                                        'Bind this custom navigation or footer to any public page slug.',
+                                    )
+                                }}
                             </p>
                         </div>
                     </div>
 
                     <div :class="styles.repeaterList">
                         <div :class="styles.fieldGroup">
-                            <Label>Target Public Page</Label>
+                            <Label>{{ t('Target Public Page') }}</Label>
                             <Select v-model="assignPageId">
                                 <SelectTrigger>
-                                    <SelectValue placeholder="Choose page" />
+                                    <SelectValue
+                                        :placeholder="t('Choose page')"
+                                    />
                                 </SelectTrigger>
                                 <SelectContent>
                                     <SelectItem
@@ -805,7 +835,7 @@ const assignToSelectedPage = async (
                                 @click="assignToSelectedPage('header')"
                             >
                                 <Link2 :class="styles.iconXs" />
-                                <span>Set Header Only</span>
+                                <span>{{ t('Set Header Only') }}</span>
                             </Button>
                             <Button
                                 type="button"
@@ -814,7 +844,7 @@ const assignToSelectedPage = async (
                                 @click="assignToSelectedPage('footer')"
                             >
                                 <Link2 :class="styles.iconXs" />
-                                <span>Set Footer Only</span>
+                                <span>{{ t('Set Footer Only') }}</span>
                             </Button>
                             <Button
                                 type="button"
@@ -822,7 +852,7 @@ const assignToSelectedPage = async (
                                 @click="assignToSelectedPage('both')"
                             >
                                 <Link2 :class="styles.iconXs" />
-                                <span>Bind Both</span>
+                                <span>{{ t('Bind Both') }}</span>
                             </Button>
                         </div>
                     </div>

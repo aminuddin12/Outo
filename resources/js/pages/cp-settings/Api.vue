@@ -54,23 +54,32 @@ const styles = computed(() =>
 </script>
 
 <template>
-    <Head title="API - Site Configuration" />
+    <Head :title="$t('API - Site Configuration')" />
 
-    <h1 :class="styles.srOnly">API v1 Configuration and Endpoints</h1>
+    <h1 :class="styles.srOnly">
+        {{ $t('API v1 Configuration and Endpoints') }}
+    </h1>
 
     <div :class="styles.page">
         <Heading
             variant="small"
-            title="API v1 Architecture"
-            description="Versioned REST API endpoints grouped by domain under routes/API/v1"
+            :title="$t('API v1 Architecture')"
+            :description="
+                $t(
+                    'Versioned REST API endpoints grouped by domain under routes/API/v1',
+                )
+            "
         />
 
         <Card :class="styles.card">
             <CardHeader>
-                <CardTitle>Base Endpoint</CardTitle>
+                <CardTitle>{{ $t('Base Endpoint') }}</CardTitle>
                 <CardDescription>
-                    All API v1 endpoints return JSON responses using Form
-                    Requests and Eloquent API Resources.
+                    {{
+                        $t(
+                            'All API v1 endpoints return JSON responses using Form Requests and Eloquent API Resources.',
+                        )
+                    }}
                 </CardDescription>
             </CardHeader>
             <CardContent>
@@ -84,7 +93,7 @@ const styles = computed(() =>
             :class="styles.card"
         >
             <CardHeader>
-                <CardTitle>{{ group.name }}</CardTitle>
+                <CardTitle>{{ $t(group.name) }}</CardTitle>
                 <CardDescription>{{ group.prefix }}</CardDescription>
             </CardHeader>
             <CardContent :class="styles.list">
@@ -100,7 +109,7 @@ const styles = computed(() =>
                         }}</span>
                     </div>
                     <span :class="styles.listSub">{{
-                        endpoint.description
+                        $t(endpoint.description)
                     }}</span>
                 </div>
             </CardContent>

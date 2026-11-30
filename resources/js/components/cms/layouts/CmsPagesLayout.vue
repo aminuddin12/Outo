@@ -33,6 +33,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
+import { useI18n } from '@/composables/useI18n';
 import workspaceConfig from '@/configs/cms/workspace.json';
 import { resolveSlotClasses } from '@/lib/variantConfig';
 import type {
@@ -60,6 +61,8 @@ const emit = defineEmits<{
     notify: [payload: { tone: 'success' | 'error'; message: string }];
 }>();
 
+const { t } = useI18n();
+
 const styles = computed(() =>
     resolveSlotClasses(workspaceConfig, {
         density: props.layoutConfig.density,
@@ -77,23 +80,23 @@ type ColKey =
     | 'sections'
     | 'updated_at';
 
-const tabs: { key: TabKey; label: string }[] = [
-    { key: 'all', label: 'All Pages' },
-    { key: 'published', label: 'Published Live' },
-    { key: 'drafts', label: 'Drafts & Hidden' },
-    { key: 'seo', label: 'SEO & Translations' },
-    { key: 'transfer', label: 'Import / Export' },
-];
+const tabs = computed<{ key: TabKey; label: string }[]>(() => [
+    { key: 'all', label: t('All Pages') },
+    { key: 'published', label: t('Published Live') },
+    { key: 'drafts', label: t('Drafts & Hidden') },
+    { key: 'seo', label: t('SEO & Translations') },
+    { key: 'transfer', label: t('Import / Export') },
+]);
 
-const allColumns: { key: ColKey; label: string }[] = [
-    { key: 'title', label: 'Page Title' },
-    { key: 'slug', label: 'Slug' },
-    { key: 'navigation', label: 'Navigation Preset' },
-    { key: 'seo', label: 'SEO Meta' },
-    { key: 'status', label: 'Status' },
-    { key: 'sections', label: 'Sections' },
-    { key: 'updated_at', label: 'Updated' },
-];
+const allColumns = computed<{ key: ColKey; label: string }[]>(() => [
+    { key: 'title', label: t('Page Title') },
+    { key: 'slug', label: t('Slug') },
+    { key: 'navigation', label: t('Navigation Preset') },
+    { key: 'seo', label: t('SEO Meta') },
+    { key: 'status', label: t('Status') },
+    { key: 'sections', label: t('Sections') },
+    { key: 'updated_at', label: t('Updated') },
+]);
 
 const activeTab = ref<TabKey>('all');
 const searchQuery = ref('');
@@ -648,10 +651,15 @@ const handleMediaDeleted = (id: number): void => {
         <div v-if="activeTab === 'transfer'" :class="styles.panelCard">
             <div :class="styles.panelHeader">
                 <div :class="styles.panelTitleWrap">
-                    <h2 :class="styles.panelTitle">Excel Import & Export</h2>
+                    <h2 :class="styles.panelTitle">
+                        {{ t('Excel Import & Export') }}
+                    </h2>
                     <p :class="styles.panelDescription">
-                        Export live public pages via Maatwebsite Excel or bulk
-                        import spreadsheets.
+                        {{
+                            t(
+                                'Export live public pages via Maatwebsite Excel or bulk import spreadsheets.',
+                            )
+                        }}
                     </p>
                 </div>
             </div>
@@ -671,11 +679,11 @@ const handleMediaDeleted = (id: number): void => {
                         href="/api/v1/cms/pages/export"
                     >
                         <Download :class="styles.iconXs" />
-                        <span>Download public-pages.xlsx</span>
+                        <span>{{ t('Download public-pages.xlsx') }}</span>
                     </Button>
                     <Button type="button" @click="excelImportInput?.click()">
                         <Upload :class="styles.iconXs" />
-                        <span>Import Excel / CSV</span>
+                        <span>{{ t('Import Excel / CSV') }}</span>
                     </Button>
                 </div>
             </div>
@@ -684,16 +692,21 @@ const handleMediaDeleted = (id: number): void => {
         <div :class="styles.panelCard">
             <div :class="styles.panelHeader">
                 <div :class="styles.panelTitleWrap">
-                    <h2 :class="styles.panelTitle">Public Pages Data Table</h2>
+                    <h2 :class="styles.panelTitle">
+                        {{ t('Public Pages Data Table') }}
+                    </h2>
                     <p :class="styles.panelDescription">
-                        Live records from public_pages with SEO, per-page
-                        navigations, bulk operations, and gesture editor.
+                        {{
+                            t(
+                                'Live records from public_pages with SEO, per-page navigations, bulk operations, and gesture editor.',
+                            )
+                        }}
                     </p>
                 </div>
 
                 <Button type="button" size="sm" @click="openCreateDialog">
                     <Plus :class="styles.iconXs" />
-                    <span>New Page</span>
+                    <span>{{ t('New Page') }}</span>
                 </Button>
             </div>
 
@@ -703,7 +716,7 @@ const handleMediaDeleted = (id: number): void => {
                     <Input
                         v-model="searchQuery"
                         type="search"
-                        placeholder="Search title, slug, meta..."
+                        :placeholder="t('Search title, slug, meta...')"
                         :class="styles.searchInput"
                     />
                 </div>
@@ -713,12 +726,12 @@ const handleMediaDeleted = (id: number): void => {
                         <DropdownMenuTrigger as-child>
                             <Button type="button" variant="outline" size="sm">
                                 <Columns3 :class="styles.iconXs" />
-                                <span>Columns</span>
+                                <span>{{ t('Columns') }}</span>
                             </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end">
                             <DropdownMenuLabel>
-                                Visible Columns
+                                {{ t('Visible Columns') }}
                             </DropdownMenuLabel>
                             <DropdownMenuSeparator />
                             <DropdownMenuCheckboxItem
@@ -740,10 +753,18 @@ const handleMediaDeleted = (id: number): void => {
                             <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
-                            <SelectItem value="5">5 rows</SelectItem>
-                            <SelectItem value="10">10 rows</SelectItem>
-                            <SelectItem value="25">25 rows</SelectItem>
-                            <SelectItem value="50">50 rows</SelectItem>
+                            <SelectItem value="5">{{
+                                t(':count rows', { count: 5 })
+                            }}</SelectItem>
+                            <SelectItem value="10">{{
+                                t(':count rows', { count: 10 })
+                            }}</SelectItem>
+                            <SelectItem value="25">{{
+                                t(':count rows', { count: 25 })
+                            }}</SelectItem>
+                            <SelectItem value="50">{{
+                                t(':count rows', { count: 50 })
+                            }}</SelectItem>
                         </SelectContent>
                     </Select>
                 </div>
@@ -752,35 +773,49 @@ const handleMediaDeleted = (id: number): void => {
             <div :class="styles.filterGrid">
                 <Select v-model="filterStatus">
                     <SelectTrigger>
-                        <SelectValue placeholder="Publish status" />
+                        <SelectValue :placeholder="t('Publish status')" />
                     </SelectTrigger>
                     <SelectContent>
-                        <SelectItem value="all">All Statuses</SelectItem>
-                        <SelectItem value="published"
-                            >Published Only</SelectItem
-                        >
-                        <SelectItem value="draft">Drafts Only</SelectItem>
+                        <SelectItem value="all">{{
+                            t('All Statuses')
+                        }}</SelectItem>
+                        <SelectItem value="published">{{
+                            t('Published Only')
+                        }}</SelectItem>
+                        <SelectItem value="draft">{{
+                            t('Drafts Only')
+                        }}</SelectItem>
                     </SelectContent>
                 </Select>
 
                 <Select v-model="filterNavVisibility">
                     <SelectTrigger>
-                        <SelectValue placeholder="Nav visibility" />
+                        <SelectValue :placeholder="t('Nav visibility')" />
                     </SelectTrigger>
                     <SelectContent>
-                        <SelectItem value="all">All Menu Visibility</SelectItem>
-                        <SelectItem value="visible">Shown in Nav</SelectItem>
-                        <SelectItem value="hidden">Hidden from Nav</SelectItem>
+                        <SelectItem value="all">{{
+                            t('All Menu Visibility')
+                        }}</SelectItem>
+                        <SelectItem value="visible">{{
+                            t('Shown in Nav')
+                        }}</SelectItem>
+                        <SelectItem value="hidden">{{
+                            t('Hidden from Nav')
+                        }}</SelectItem>
                     </SelectContent>
                 </Select>
 
                 <Select v-model="filterPresetId">
                     <SelectTrigger>
-                        <SelectValue placeholder="Navigation preset" />
+                        <SelectValue :placeholder="t('Navigation preset')" />
                     </SelectTrigger>
                     <SelectContent>
-                        <SelectItem value="all">All Nav Presets</SelectItem>
-                        <SelectItem value="none">System Auto Menu</SelectItem>
+                        <SelectItem value="all">{{
+                            t('All Nav Presets')
+                        }}</SelectItem>
+                        <SelectItem value="none">{{
+                            t('System Auto Menu')
+                        }}</SelectItem>
                         <SelectItem
                             v-for="nav in navigations"
                             :key="nav.id"
@@ -793,10 +828,10 @@ const handleMediaDeleted = (id: number): void => {
 
                 <Select v-model="filterTag">
                     <SelectTrigger>
-                        <SelectValue placeholder="Filter tag" />
+                        <SelectValue :placeholder="t('Filter tag')" />
                     </SelectTrigger>
                     <SelectContent>
-                        <SelectItem value="all">All Tags</SelectItem>
+                        <SelectItem value="all">{{ t('All Tags') }}</SelectItem>
                         <SelectItem
                             v-for="tag in availableTags"
                             :key="tag"
@@ -810,7 +845,11 @@ const handleMediaDeleted = (id: number): void => {
 
             <div v-if="selectedIds.length > 0" :class="styles.bulkBar">
                 <span :class="styles.rowTitle">
-                    {{ selectedIds.length }} page(s) selected
+                    {{
+                        t(':count page(s) selected', {
+                            count: selectedIds.length,
+                        })
+                    }}
                 </span>
                 <div :class="styles.bulkActions">
                     <Button
@@ -819,7 +858,7 @@ const handleMediaDeleted = (id: number): void => {
                         variant="outline"
                         @click="runBulkAction('publish')"
                     >
-                        Publish Selected
+                        {{ t('Publish Selected') }}
                     </Button>
                     <Button
                         type="button"
@@ -827,7 +866,7 @@ const handleMediaDeleted = (id: number): void => {
                         variant="outline"
                         @click="runBulkAction('unpublish')"
                     >
-                        Set Draft
+                        {{ t('Set Draft') }}
                     </Button>
                     <Button
                         type="button"
@@ -835,7 +874,7 @@ const handleMediaDeleted = (id: number): void => {
                         variant="destructive"
                         @click="runBulkAction('delete')"
                     >
-                        Bulk Delete
+                        {{ t('Bulk Delete') }}
                     </Button>
                 </div>
             </div>
@@ -854,39 +893,39 @@ const handleMediaDeleted = (id: number): void => {
                                 v-if="visibleCols.title"
                                 :class="styles.tableTh"
                             >
-                                Page Title
+                                {{ t('Page Title') }}
                             </th>
                             <th v-if="visibleCols.slug" :class="styles.tableTh">
-                                URL Slug
+                                {{ t('URL Slug') }}
                             </th>
                             <th
                                 v-if="visibleCols.navigation"
                                 :class="styles.tableTh"
                             >
-                                Navigation Preset
+                                {{ t('Navigation Preset') }}
                             </th>
                             <th v-if="visibleCols.seo" :class="styles.tableTh">
-                                SEO & Locales
+                                {{ t('SEO & Locales') }}
                             </th>
                             <th
                                 v-if="visibleCols.status"
                                 :class="styles.tableTh"
                             >
-                                Status
+                                {{ t('Status') }}
                             </th>
                             <th
                                 v-if="visibleCols.sections"
                                 :class="styles.tableTh"
                             >
-                                Blocks
+                                {{ t('Blocks') }}
                             </th>
                             <th
                                 v-if="visibleCols.updated_at"
                                 :class="styles.tableTh"
                             >
-                                Updated
+                                {{ t('Updated') }}
                             </th>
-                            <th :class="styles.tableTh">Actions</th>
+                            <th :class="styles.tableTh">{{ t('Actions') }}</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -916,7 +955,8 @@ const handleMediaDeleted = (id: number): void => {
                                 </div>
                                 <div :class="styles.rowSub">
                                     {{
-                                        pageItem.description || 'No summary set'
+                                        pageItem.description ||
+                                        t('No summary set')
                                     }}
                                 </div>
                             </td>
@@ -932,7 +972,7 @@ const handleMediaDeleted = (id: number): void => {
                                 <span :class="styles.rowSub">
                                     {{
                                         pageItem.header_navigation_name ||
-                                        'Auto Menu'
+                                        t('Auto Menu')
                                     }}
                                 </span>
                             </td>
@@ -963,8 +1003,8 @@ const handleMediaDeleted = (id: number): void => {
                                 >
                                     {{
                                         pageItem.is_published
-                                            ? 'Published'
-                                            : 'Draft'
+                                            ? t('Published')
+                                            : t('Draft')
                                     }}
                                 </Badge>
                             </td>
@@ -973,7 +1013,12 @@ const handleMediaDeleted = (id: number): void => {
                                 :class="styles.tableTd"
                             >
                                 <Badge variant="outline">
-                                    {{ pageItem.sections?.length ?? 0 }} blocks
+                                    {{
+                                        t(':count blocks', {
+                                            count:
+                                                pageItem.sections?.length ?? 0,
+                                        })
+                                    }}
                                 </Badge>
                             </td>
                             <td
@@ -984,7 +1029,7 @@ const handleMediaDeleted = (id: number): void => {
                                     {{
                                         pageItem.updated_at
                                             ? pageItem.updated_at.slice(0, 10)
-                                            : 'Synced'
+                                            : t('Synced')
                                     }}
                                 </span>
                             </td>
@@ -1011,7 +1056,7 @@ const handleMediaDeleted = (id: number): void => {
                                         @click="openEditDialog(pageItem)"
                                     >
                                         <Pencil :class="styles.iconXs" />
-                                        <span>Edit</span>
+                                        <span>{{ t('Edit') }}</span>
                                     </Button>
                                     <Button
                                         type="button"
@@ -1030,8 +1075,12 @@ const handleMediaDeleted = (id: number): void => {
 
             <div :class="styles.paginationBar">
                 <span :class="styles.rowSub">
-                    Showing {{ paginatedPages.length }} of
-                    {{ filteredPages.length }} pages
+                    {{
+                        t('Showing :count of :total pages', {
+                            count: paginatedPages.length,
+                            total: filteredPages.length,
+                        })
+                    }}
                 </span>
                 <div :class="styles.footerActions">
                     <Button
@@ -1042,10 +1091,15 @@ const handleMediaDeleted = (id: number): void => {
                         @click="currentPage -= 1"
                     >
                         <ChevronLeft :class="styles.iconXs" />
-                        <span>Prev</span>
+                        <span>{{ t('Prev') }}</span>
                     </Button>
                     <span :class="styles.pageTitle">
-                        Page {{ currentPage }} / {{ totalPages }}
+                        {{
+                            t('Page :current / :total', {
+                                current: currentPage,
+                                total: totalPages,
+                            })
+                        }}
                     </span>
                     <Button
                         type="button"
@@ -1054,7 +1108,7 @@ const handleMediaDeleted = (id: number): void => {
                         :disabled="currentPage >= totalPages"
                         @click="currentPage += 1"
                     >
-                        <span>Next</span>
+                        <span>{{ t('Next') }}</span>
                         <ChevronRight :class="styles.iconXs" />
                     </Button>
                 </div>
@@ -1064,7 +1118,7 @@ const handleMediaDeleted = (id: number): void => {
         <div :class="styles.footerBar">
             <div :class="styles.panelTitleWrap">
                 <p :class="styles.rowTitle">
-                    Selected Page Actions
+                    {{ t('Selected Page Actions') }}
                     <span v-if="activeTargetPage">
                         — {{ activeTargetPage.title }} (/{{
                             activeTargetPage.slug
@@ -1072,8 +1126,11 @@ const handleMediaDeleted = (id: number): void => {
                     </span>
                 </p>
                 <p :class="styles.rowSub">
-                    Open the gesture-driven editor sheet or remove the selected
-                    public page.
+                    {{
+                        t(
+                            'Open the gesture-driven editor sheet or remove the selected public page.',
+                        )
+                    }}
                 </p>
             </div>
 
@@ -1085,7 +1142,7 @@ const handleMediaDeleted = (id: number): void => {
                     @click="openEditDialog(activeTargetPage)"
                 >
                     <Pencil :class="styles.iconXs" />
-                    <span>Edit Halaman</span>
+                    <span>{{ t('Edit Page') }}</span>
                 </Button>
                 <Button
                     type="button"
@@ -1094,7 +1151,7 @@ const handleMediaDeleted = (id: number): void => {
                     @click="deletePage(activeTargetPage)"
                 >
                     <Trash2 :class="styles.iconXs" />
-                    <span>Delete Halaman</span>
+                    <span>{{ t('Delete Page') }}</span>
                 </Button>
             </div>
         </div>
@@ -1103,10 +1160,14 @@ const handleMediaDeleted = (id: number): void => {
             v-model:open="isDialogOpen"
             :title="
                 editDraft.id
-                    ? `Edit Halaman: ${editDraft.title}`
-                    : 'Create Public Page'
+                    ? t('Edit Page: :title', { title: editDraft.title })
+                    : t('Create Public Page')
             "
-            description="Gesture-driven editor sheet — drag handle down to dismiss, or update routing, navigation presets, SEO, translations, and media."
+            :description="
+                t(
+                    'Gesture-driven editor sheet — drag handle down to dismiss, or update routing, navigation presets, SEO, translations, and media.',
+                )
+            "
             width="xl"
         >
             <div :class="styles.dialogForm">
@@ -1121,7 +1182,7 @@ const handleMediaDeleted = (id: number): void => {
                         ]"
                         @click="dialogSection = 'general'"
                     >
-                        General & Navigation
+                        {{ t('General & Navigation') }}
                     </button>
                     <button
                         type="button"
@@ -1133,7 +1194,7 @@ const handleMediaDeleted = (id: number): void => {
                         ]"
                         @click="dialogSection = 'seo'"
                     >
-                        SEO & OpenGraph
+                        {{ t('SEO & OpenGraph') }}
                     </button>
                     <button
                         v-if="editDraft.id"
@@ -1146,7 +1207,7 @@ const handleMediaDeleted = (id: number): void => {
                         ]"
                         @click="dialogSection = 'translations'"
                     >
-                        Translations
+                        {{ t('Translations') }}
                     </button>
                     <button
                         v-if="editDraft.id"
@@ -1159,7 +1220,7 @@ const handleMediaDeleted = (id: number): void => {
                         ]"
                         @click="dialogSection = 'media'"
                     >
-                        Media Upload
+                        {{ t('Media Upload') }}
                     </button>
                 </div>
 
@@ -1168,15 +1229,15 @@ const handleMediaDeleted = (id: number): void => {
                     :class="styles.formGrid"
                 >
                     <div :class="styles.formField">
-                        <Label>Page Title</Label>
+                        <Label>{{ t('Page Title') }}</Label>
                         <Input v-model="editDraft.title" />
                     </div>
                     <div :class="styles.formField">
-                        <Label>URL Slug</Label>
+                        <Label>{{ t('URL Slug') }}</Label>
                         <Input v-model="editDraft.slug" />
                     </div>
                     <div :class="styles.formFieldFull">
-                        <Label>Description</Label>
+                        <Label>{{ t('Description') }}</Label>
                         <textarea
                             v-model="editDraft.description"
                             rows="2"
@@ -1184,14 +1245,16 @@ const handleMediaDeleted = (id: number): void => {
                         />
                     </div>
                     <div :class="styles.formField">
-                        <Label>Custom Header Navigation Preset</Label>
+                        <Label>{{
+                            t('Custom Header Navigation Preset')
+                        }}</Label>
                         <Select v-model="editDraft.header_navigation_id">
                             <SelectTrigger>
                                 <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
                                 <SelectItem value="none">
-                                    System Default Menu
+                                    {{ t('System Default Menu') }}
                                 </SelectItem>
                                 <SelectItem
                                     v-for="nav in navigations"
@@ -1204,14 +1267,14 @@ const handleMediaDeleted = (id: number): void => {
                         </Select>
                     </div>
                     <div :class="styles.formField">
-                        <Label>Custom Footer Preset</Label>
+                        <Label>{{ t('Custom Footer Preset') }}</Label>
                         <Select v-model="editDraft.footer_navigation_id">
                             <SelectTrigger>
                                 <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
                                 <SelectItem value="none">
-                                    Inherit Header / Default
+                                    {{ t('Inherit Header / Default') }}
                                 </SelectItem>
                                 <SelectItem
                                     v-for="nav in navigations"
@@ -1224,14 +1287,14 @@ const handleMediaDeleted = (id: number): void => {
                         </Select>
                     </div>
                     <div :class="styles.formField">
-                        <Label>Tags (comma separated)</Label>
+                        <Label>{{ t('Tags (comma separated)') }}</Label>
                         <Input
                             v-model="editDraft.tagsInput"
                             placeholder="promo, campaign, launch"
                         />
                     </div>
                     <div :class="styles.formField">
-                        <Label>Sort Order</Label>
+                        <Label>{{ t('Sort Order') }}</Label>
                         <Input
                             v-model.number="editDraft.sort_order"
                             type="number"
@@ -1239,9 +1302,13 @@ const handleMediaDeleted = (id: number): void => {
                     </div>
                     <div :class="styles.switchRow">
                         <div>
-                            <p :class="styles.rowTitle">Published</p>
+                            <p :class="styles.rowTitle">{{ t('Published') }}</p>
                             <p :class="styles.rowSub">
-                                Allow public visitors to access this page.
+                                {{
+                                    t(
+                                        'Allow public visitors to access this page.',
+                                    )
+                                }}
                             </p>
                         </div>
                         <Checkbox
@@ -1253,9 +1320,13 @@ const handleMediaDeleted = (id: number): void => {
                     </div>
                     <div :class="styles.switchRow">
                         <div>
-                            <p :class="styles.rowTitle">Show in Nav Menu</p>
+                            <p :class="styles.rowTitle">
+                                {{ t('Show in Nav Menu') }}
+                            </p>
                             <p :class="styles.rowSub">
-                                Include in automatic navigation menus.
+                                {{
+                                    t('Include in automatic navigation menus.')
+                                }}
                             </p>
                         </div>
                         <Checkbox
@@ -1270,15 +1341,15 @@ const handleMediaDeleted = (id: number): void => {
 
                 <div v-if="dialogSection === 'seo'" :class="styles.formGrid">
                     <div :class="styles.formField">
-                        <Label>Meta Title</Label>
+                        <Label>{{ t('Meta Title') }}</Label>
                         <Input v-model="editDraft.meta_title" />
                     </div>
                     <div :class="styles.formField">
-                        <Label>Robots Directive</Label>
+                        <Label>{{ t('Robots Directive') }}</Label>
                         <Input v-model="editDraft.robots" />
                     </div>
                     <div :class="styles.formFieldFull">
-                        <Label>Meta Description</Label>
+                        <Label>{{ t('Meta Description') }}</Label>
                         <textarea
                             v-model="editDraft.meta_description"
                             rows="2"
@@ -1286,19 +1357,19 @@ const handleMediaDeleted = (id: number): void => {
                         />
                     </div>
                     <div :class="styles.formField">
-                        <Label>Meta Keywords</Label>
+                        <Label>{{ t('Meta Keywords') }}</Label>
                         <Input v-model="editDraft.meta_keywords" />
                     </div>
                     <div :class="styles.formField">
-                        <Label>Canonical URL</Label>
+                        <Label>{{ t('Canonical URL') }}</Label>
                         <Input v-model="editDraft.canonical_url" />
                     </div>
                     <div :class="styles.formField">
-                        <Label>OpenGraph Title</Label>
+                        <Label>{{ t('OpenGraph Title') }}</Label>
                         <Input v-model="editDraft.og_title" />
                     </div>
                     <div :class="styles.formField">
-                        <Label>OpenGraph Image URL</Label>
+                        <Label>{{ t('OpenGraph Image URL') }}</Label>
                         <Input v-model="editDraft.og_image" />
                     </div>
                 </div>
@@ -1308,7 +1379,7 @@ const handleMediaDeleted = (id: number): void => {
                     :class="styles.formGrid"
                 >
                     <div :class="styles.formFieldFull">
-                        <Label>Target Locale</Label>
+                        <Label>{{ t('Target Locale') }}</Label>
                         <Select
                             :model-value="translationLocale"
                             @update:model-value="
@@ -1337,15 +1408,15 @@ const handleMediaDeleted = (id: number): void => {
                         </Select>
                     </div>
                     <div :class="styles.formField">
-                        <Label>Translated Title</Label>
+                        <Label>{{ t('Translated Title') }}</Label>
                         <Input v-model="editDraft.localizedTitle" />
                     </div>
                     <div :class="styles.formField">
-                        <Label>Translated Meta Title</Label>
+                        <Label>{{ t('Translated Meta Title') }}</Label>
                         <Input v-model="editDraft.localizedMetaTitle" />
                     </div>
                     <div :class="styles.formFieldFull">
-                        <Label>Translated Description</Label>
+                        <Label>{{ t('Translated Description') }}</Label>
                         <textarea
                             v-model="editDraft.localizedDescription"
                             rows="2"
@@ -1359,8 +1430,11 @@ const handleMediaDeleted = (id: number): void => {
                             :disabled="isSaving"
                             @click="saveTranslation"
                         >
-                            Save
-                            {{ translationLocale.toUpperCase() }} Translation
+                            {{
+                                t('Save :locale Translation', {
+                                    locale: translationLocale.toUpperCase(),
+                                })
+                            }}
                         </Button>
                     </div>
                 </div>
@@ -1381,11 +1455,13 @@ const handleMediaDeleted = (id: number): void => {
                     variant="outline"
                     @click="isDialogOpen = false"
                 >
-                    Close
+                    {{ t('Close') }}
                 </Button>
                 <Button type="button" :disabled="isSaving" @click="savePage">
                     <Save :class="styles.iconXs" />
-                    <span>{{ isSaving ? 'Saving...' : 'Save Page' }}</span>
+                    <span>{{
+                        isSaving ? t('Saving...') : t('Save Page')
+                    }}</span>
                 </Button>
             </template>
         </GestureMotionDialog>

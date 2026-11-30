@@ -44,15 +44,17 @@ const formLocaleValue = computed<string>(() =>
 </script>
 
 <template>
-    <Head title="Profile settings" />
+    <Head :title="$t('Profile settings')" />
 
-    <h1 class="sr-only">Profile settings</h1>
+    <h1 class="sr-only">{{ $t('Profile settings') }}</h1>
 
     <div class="flex flex-col space-y-6">
         <Heading
             variant="small"
-            title="Profile"
-            description="Update your name, email address, and preferred language"
+            :title="$t('Profile')"
+            :description="
+                $t('Update your name, email address, and preferred language')
+            "
         />
 
         <Form
@@ -61,7 +63,7 @@ const formLocaleValue = computed<string>(() =>
             v-slot="{ errors, processing }"
         >
             <div class="grid gap-2">
-                <Label for="name">Name</Label>
+                <Label for="name">{{ $t('Name') }}</Label>
                 <Input
                     id="name"
                     class="mt-1 block w-full"
@@ -69,13 +71,13 @@ const formLocaleValue = computed<string>(() =>
                     :default-value="user.name"
                     required
                     autocomplete="name"
-                    placeholder="Full name"
+                    :placeholder="$t('Full name')"
                 />
                 <InputError class="mt-2" :message="errors.name" />
             </div>
 
             <div class="grid gap-2">
-                <Label for="email">Email address</Label>
+                <Label for="email">{{ $t('Email address') }}</Label>
                 <Input
                     id="email"
                     type="email"
@@ -84,23 +86,27 @@ const formLocaleValue = computed<string>(() =>
                     :default-value="user.email"
                     required
                     autocomplete="username"
-                    placeholder="Email address"
+                    :placeholder="$t('Email address')"
                 />
                 <InputError class="mt-2" :message="errors.email" />
             </div>
 
             <div class="grid gap-2">
-                <Label for="locale">Preferred language</Label>
+                <Label for="locale">{{ $t('Preferred language') }}</Label>
                 <input type="hidden" name="locale" :value="formLocaleValue" />
                 <Select v-model="selectedLocale">
                     <SelectTrigger id="locale" class="mt-1 w-full">
-                        <SelectValue placeholder="Select preferred language" />
+                        <SelectValue
+                            :placeholder="$t('Select preferred language')"
+                        />
                     </SelectTrigger>
                     <SelectContent>
                         <SelectItem value="__system__">
-                            System default ({{
-                                defaultSystemLocale.toUpperCase()
-                            }})
+                            {{
+                                $t('System default (:locale)', {
+                                    locale: defaultSystemLocale.toUpperCase(),
+                                })
+                            }}
                         </SelectItem>
                         <SelectItem
                             v-for="locale in supportedLocales"
@@ -116,13 +122,15 @@ const formLocaleValue = computed<string>(() =>
 
             <div v-if="page.props.mustVerifyEmail && !user.email_verified_at">
                 <p class="-mt-4 text-sm text-muted-foreground">
-                    Your email address is unverified.
+                    {{ $t('Your email address is unverified.') }}
                     <Link
                         :href="send()"
                         as="button"
                         class="text-foreground underline decoration-neutral-300 underline-offset-4 transition-colors duration-300 ease-out hover:decoration-current! dark:decoration-neutral-500"
                     >
-                        Click here to re-send the verification email.
+                        {{
+                            $t('Click here to re-send the verification email.')
+                        }}
                     </Link>
                 </p>
 
@@ -130,14 +138,21 @@ const formLocaleValue = computed<string>(() =>
                     v-if="page.props.status === 'verification-link-sent'"
                     class="mt-2 text-sm font-medium text-green-600"
                 >
-                    A new verification link has been sent to your email address.
+                    {{
+                        $t(
+                            'A new verification link has been sent to your email address.',
+                        )
+                    }}
                 </div>
             </div>
 
             <div class="flex items-center gap-4">
-                <Button :disabled="processing" data-test="update-profile-button"
-                    >Save</Button
+                <Button
+                    :disabled="processing"
+                    data-test="update-profile-button"
                 >
+                    {{ $t('Save') }}
+                </Button>
             </div>
         </Form>
     </div>

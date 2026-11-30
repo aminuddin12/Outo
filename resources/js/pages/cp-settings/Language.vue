@@ -129,34 +129,45 @@ const handleSyncLangPacks = async (): Promise<void> => {
 </script>
 
 <template>
-    <Head title="Language - Site Configuration" />
+    <Head :title="$t('Language - Site Configuration')" />
 
-    <h1 :class="styles.srOnly">Language and Localization Settings</h1>
+    <h1 :class="styles.srOnly">
+        {{ $t('Language and Localization Settings') }}
+    </h1>
 
     <div :class="styles.page">
         <Heading
             variant="small"
-            title="Language & Localization"
-            description="Configure system default language, UI localization, content translation, localized routes, and visitor auto-detection"
+            :title="$t('Language & Localization')"
+            :description="
+                $t(
+                    'Configure system default language, UI localization, content translation, localized routes, and visitor auto-detection',
+                )
+            "
         />
 
         <Card :class="styles.card">
             <CardHeader>
-                <CardTitle>Default & Supported Languages</CardTitle>
+                <CardTitle>{{ $t('Default & Supported Languages') }}</CardTitle>
                 <CardDescription>
-                    Manage system default locale and enable languages backed by
-                    Laravel Lang, Spatie Translatable, and Laravel Localization.
+                    {{
+                        $t(
+                            'Manage system default locale and enable languages backed by Laravel Lang, Spatie Translatable, and Laravel Localization.',
+                        )
+                    }}
                 </CardDescription>
             </CardHeader>
             <CardContent :class="styles.cardBody">
                 <div :class="styles.gridTwo">
                     <div :class="styles.field">
-                        <Label for="default_locale"
-                            >System Default Language</Label
-                        >
+                        <Label for="default_locale">{{
+                            $t('System Default Language')
+                        }}</Label>
                         <Select v-model="form.default_locale">
                             <SelectTrigger id="default_locale">
-                                <SelectValue placeholder="Default locale" />
+                                <SelectValue
+                                    :placeholder="$t('Default locale')"
+                                />
                             </SelectTrigger>
                             <SelectContent>
                                 <SelectItem
@@ -171,10 +182,14 @@ const handleSyncLangPacks = async (): Promise<void> => {
                     </div>
 
                     <div :class="styles.field">
-                        <Label for="fallback_locale">Fallback Language</Label>
+                        <Label for="fallback_locale">{{
+                            $t('Fallback Language')
+                        }}</Label>
                         <Select v-model="form.fallback_locale">
                             <SelectTrigger id="fallback_locale">
-                                <SelectValue placeholder="Fallback locale" />
+                                <SelectValue
+                                    :placeholder="$t('Fallback locale')"
+                                />
                             </SelectTrigger>
                             <SelectContent>
                                 <SelectItem
@@ -190,7 +205,7 @@ const handleSyncLangPacks = async (): Promise<void> => {
                 </div>
 
                 <div :class="styles.field">
-                    <Label>Active Languages</Label>
+                    <Label>{{ $t('Active Languages') }}</Label>
                     <div :class="styles.actionsRow">
                         <Badge
                             v-for="code in form.supported_locales"
@@ -214,14 +229,14 @@ const handleSyncLangPacks = async (): Promise<void> => {
                 <div :class="styles.actionsRow">
                     <Input
                         v-model="newLocaleCode"
-                        placeholder="Add locale code (e.g. es, de, ja)"
+                        :placeholder="$t('Add locale code (e.g. es, de, ja)')"
                     />
                     <Button
                         type="button"
                         variant="outline"
                         @click="addSupportedLocale"
                     >
-                        Add Locale
+                        {{ $t('Add Locale') }}
                     </Button>
                     <Button
                         type="button"
@@ -229,16 +244,21 @@ const handleSyncLangPacks = async (): Promise<void> => {
                         :disabled="isSaving"
                         @click="handleSyncLangPacks"
                     >
-                        Sync Laravel Lang
+                        {{ $t('Sync Laravel Lang') }}
                     </Button>
                 </div>
 
                 <div :class="styles.toggleRow">
                     <div :class="styles.toggleText">
-                        <p :class="styles.toggleTitle">UI Localization</p>
+                        <p :class="styles.toggleTitle">
+                            {{ $t('UI Localization') }}
+                        </p>
                         <p :class="styles.toggleDescription">
-                            Translate authentication, validation, and system
-                            messages using Laravel Lang files.
+                            {{
+                                $t(
+                                    'Translate authentication, validation, and system messages using Laravel Lang files.',
+                                )
+                            }}
                         </p>
                     </div>
                     <Checkbox v-model="form.ui_localization_enabled" />
@@ -246,10 +266,15 @@ const handleSyncLangPacks = async (): Promise<void> => {
 
                 <div :class="styles.toggleRow">
                     <div :class="styles.toggleText">
-                        <p :class="styles.toggleTitle">Content Localization</p>
+                        <p :class="styles.toggleTitle">
+                            {{ $t('Content Localization') }}
+                        </p>
                         <p :class="styles.toggleDescription">
-                            Serve localized public pages, sections, SEO tags,
-                            and ad slots via Spatie Translatable.
+                            {{
+                                $t(
+                                    'Serve localized public pages, sections, SEO tags, and ad slots via Spatie Translatable.',
+                                )
+                            }}
                         </p>
                     </div>
                     <Checkbox v-model="form.content_localization_enabled" />
@@ -257,10 +282,15 @@ const handleSyncLangPacks = async (): Promise<void> => {
 
                 <div :class="styles.toggleRow">
                     <div :class="styles.toggleText">
-                        <p :class="styles.toggleTitle">Localized Routes</p>
+                        <p :class="styles.toggleTitle">
+                            {{ $t('Localized Routes') }}
+                        </p>
                         <p :class="styles.toggleDescription">
-                            Enable locale-prefixed public URLs such as /fr/promo
-                            and /id/services.
+                            {{
+                                $t(
+                                    'Enable locale-prefixed public URLs such as /fr/promo and /id/services.',
+                                )
+                            }}
                         </p>
                     </div>
                     <Checkbox v-model="form.localized_routes_enabled" />
@@ -269,11 +299,14 @@ const handleSyncLangPacks = async (): Promise<void> => {
                 <div :class="styles.toggleRow">
                     <div :class="styles.toggleText">
                         <p :class="styles.toggleTitle">
-                            Hide Default Locale in URL
+                            {{ $t('Hide Default Locale in URL') }}
                         </p>
                         <p :class="styles.toggleDescription">
-                            Serve the default system language cleanly at /
-                            without forcing /{default}.
+                            {{
+                                $t(
+                                    'Serve the default system language cleanly at / without forcing /{default}.',
+                                )
+                            }}
                         </p>
                     </div>
                     <Checkbox v-model="form.hide_default_locale_in_url" />
@@ -282,11 +315,14 @@ const handleSyncLangPacks = async (): Promise<void> => {
                 <div :class="styles.toggleRow">
                     <div :class="styles.toggleText">
                         <p :class="styles.toggleTitle">
-                            Automatic Visitor Language Detection
+                            {{ $t('Automatic Visitor Language Detection') }}
                         </p>
                         <p :class="styles.toggleDescription">
-                            Detect visitor browser Accept-Language or GeoIP
-                            country (e.g. France -> French) automatically.
+                            {{
+                                $t(
+                                    'Detect visitor browser Accept-Language or GeoIP country (e.g. France -> French) automatically.',
+                                )
+                            }}
                         </p>
                     </div>
                     <Checkbox v-model="form.auto_detect_locale" />
@@ -295,11 +331,14 @@ const handleSyncLangPacks = async (): Promise<void> => {
                 <div :class="styles.toggleRow">
                     <div :class="styles.toggleText">
                         <p :class="styles.toggleTitle">
-                            Auto Redirect to Localized URL
+                            {{ $t('Auto Redirect to Localized URL') }}
                         </p>
                         <p :class="styles.toggleDescription">
-                            Redirect auto-detected visitors to /{locale} prefix
-                            when localized routes are active.
+                            {{
+                                $t(
+                                    'Redirect auto-detected visitors to /{locale} prefix when localized routes are active.',
+                                )
+                            }}
                         </p>
                     </div>
                     <Checkbox v-model="form.auto_redirect_localized_route" />
@@ -315,7 +354,11 @@ const handleSyncLangPacks = async (): Promise<void> => {
                     </span>
                 </div>
                 <Button :disabled="isSaving" @click="handleSave">
-                    {{ isSaving ? 'Saving...' : 'Save Language Settings' }}
+                    {{
+                        isSaving
+                            ? $t('Saving...')
+                            : $t('Save Language Settings')
+                    }}
                 </Button>
             </CardFooter>
         </Card>

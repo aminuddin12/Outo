@@ -20,7 +20,7 @@ type Props = {
 
 const props = withDefaults(defineProps<Props>(), {
     title: undefined,
-    label: 'More information',
+    label: '',
     tone: 'default',
 });
 
@@ -40,10 +40,14 @@ const styles = computed(() =>
                     variant="ghost"
                     size="icon"
                     :class="styles.trigger"
-                    :aria-label="props.label"
+                    :aria-label="
+                        props.label ? $t(props.label) : $t('More information')
+                    "
                 >
                     <Info :class="styles.icon" aria-hidden="true" />
-                    <span :class="styles.srOnly">{{ props.label }}</span>
+                    <span :class="styles.srOnly">{{
+                        props.label ? $t(props.label) : $t('More information')
+                    }}</span>
                 </Button>
             </TooltipTrigger>
             <TooltipContent :class="styles.content">

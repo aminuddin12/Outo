@@ -15,6 +15,7 @@ import {
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { useI18n } from '@/composables/useI18n';
 import { useSiteConfigApi } from '@/composables/useSiteConfigApi';
 import siteConfig from '@/configs/settings/site-config.json';
 import { resolveSlotClasses } from '@/lib/variantConfig';
@@ -71,6 +72,7 @@ const styles = computed(() =>
     }),
 );
 
+const { t } = useI18n();
 const { isSaving, statusMessage, errorMessage, request } = useSiteConfigApi();
 
 const form = reactive({
@@ -99,7 +101,7 @@ const handleSave = async (): Promise<void> => {
             ...form,
             alert_email: form.alert_email || null,
         },
-        'Anti-bot and anti-DDoS rules updated.',
+        t('Anti-bot and anti-DDoS rules updated.'),
     );
 };
 
@@ -112,7 +114,7 @@ const handleBlockIp = async (): Promise<void> => {
         '/api/v1/system/security/blocked-ips',
         'POST',
         { ...blockForm },
-        'IP address added to blocklist.',
+        t('IP address added to blocklist.'),
     );
 
     if (result) {
@@ -127,52 +129,71 @@ const handleUnblockIp = async (id: number): Promise<void> => {
         `/api/v1/system/security/blocked-ips/${id}`,
         'DELETE',
         undefined,
-        'IP address removed from blocklist.',
+        t('IP address removed from blocklist.'),
     );
 };
 </script>
 
 <template>
-    <Head title="Security - Site Configuration" />
+    <Head :title="$t('Security - Site Configuration')" />
 
-    <h1 :class="styles.srOnly">Security, Anti-Bot, and Anti-DDoS</h1>
+    <h1 :class="styles.srOnly">
+        {{ $t('Security, Anti-Bot, and Anti-DDoS') }}
+    </h1>
 
     <div :class="styles.page">
         <Heading
             variant="small"
-            title="Security, Anti-Bot & Anti-DDoS"
-            description="Protect public CMS routes from automated bots, scrapers, and request floods"
+            :title="$t('Security, Anti-Bot & Anti-DDoS')"
+            :description="
+                $t(
+                    'Protect public CMS routes from automated bots, scrapers, and request floods',
+                )
+            "
         />
 
         <div :class="styles.gridThree">
             <div :class="styles.statBox">
-                <p :class="styles.statLabel">Active Blocked IPs</p>
+                <p :class="styles.statLabel">{{ $t('Active Blocked IPs') }}</p>
                 <p :class="styles.statValue">{{ props.stats.blockedCount }}</p>
             </div>
             <div :class="styles.statBox">
-                <p :class="styles.statLabel">Blocked Bot / DDoS Hits</p>
+                <p :class="styles.statLabel">
+                    {{ $t('Blocked Bot / DDoS Hits') }}
+                </p>
                 <p :class="styles.statValue">{{ props.stats.blockedHits }}</p>
             </div>
             <div :class="styles.statBox">
-                <p :class="styles.statLabel">Logged Public Visits</p>
+                <p :class="styles.statLabel">
+                    {{ $t('Logged Public Visits') }}
+                </p>
                 <p :class="styles.statValue">{{ props.stats.totalVisits }}</p>
             </div>
         </div>
 
         <Card :class="styles.card">
             <CardHeader>
-                <CardTitle>Shielding & Rate Limits</CardTitle>
+                <CardTitle>{{ $t('Shielding & Rate Limits') }}</CardTitle>
                 <CardDescription>
-                    Control automated traffic inspection and throttling rules.
+                    {{
+                        $t(
+                            'Control automated traffic inspection and throttling rules.',
+                        )
+                    }}
                 </CardDescription>
             </CardHeader>
             <CardContent :class="styles.cardBody">
                 <div :class="styles.toggleRow">
                     <div :class="styles.toggleText">
-                        <p :class="styles.toggleTitle">Anti-Bot Shield</p>
+                        <p :class="styles.toggleTitle">
+                            {{ $t('Anti-Bot Shield') }}
+                        </p>
                         <p :class="styles.toggleDescription">
-                            Block scrapers, headless browsers, and malicious
-                            scanner signatures.
+                            {{
+                                $t(
+                                    'Block scrapers, headless browsers, and malicious scanner signatures.',
+                                )
+                            }}
                         </p>
                     </div>
                     <Checkbox v-model="form.anti_bot_enabled" />
@@ -181,11 +202,14 @@ const handleUnblockIp = async (id: number): Promise<void> => {
                 <div :class="styles.toggleRow">
                     <div :class="styles.toggleText">
                         <p :class="styles.toggleTitle">
-                            Anti-DDoS Rate Limiter
+                            {{ $t('Anti-DDoS Rate Limiter') }}
                         </p>
                         <p :class="styles.toggleDescription">
-                            Throttle high-frequency traffic and auto-ban repeat
-                            offenders.
+                            {{
+                                $t(
+                                    'Throttle high-frequency traffic and auto-ban repeat offenders.',
+                                )
+                            }}
                         </p>
                     </div>
                     <Checkbox v-model="form.anti_ddos_enabled" />
@@ -194,11 +218,14 @@ const handleUnblockIp = async (id: number): Promise<void> => {
                 <div :class="styles.toggleRow">
                     <div :class="styles.toggleText">
                         <p :class="styles.toggleTitle">
-                            Block Empty User-Agent
+                            {{ $t('Block Empty User-Agent') }}
                         </p>
                         <p :class="styles.toggleDescription">
-                            Reject requests arriving without a client User-Agent
-                            string.
+                            {{
+                                $t(
+                                    'Reject requests arriving without a client User-Agent string.',
+                                )
+                            }}
                         </p>
                     </div>
                     <Checkbox v-model="form.block_empty_user_agent" />
@@ -207,11 +234,14 @@ const handleUnblockIp = async (id: number): Promise<void> => {
                 <div :class="styles.toggleRow">
                     <div :class="styles.toggleText">
                         <p :class="styles.toggleTitle">
-                            Strict Human Browser Headers
+                            {{ $t('Strict Human Browser Headers') }}
                         </p>
                         <p :class="styles.toggleDescription">
-                            Require Accept and Accept-Language headers on public
-                            routes.
+                            {{
+                                $t(
+                                    'Require Accept and Accept-Language headers on public routes.',
+                                )
+                            }}
                         </p>
                     </div>
                     <Checkbox v-model="form.require_browser_headers" />
@@ -219,9 +249,9 @@ const handleUnblockIp = async (id: number): Promise<void> => {
 
                 <div :class="styles.gridTwo">
                     <div :class="styles.field">
-                        <Label for="rate_limit_per_minute"
-                            >Max Requests / Minute</Label
-                        >
+                        <Label for="rate_limit_per_minute">{{
+                            $t('Max Requests / Minute')
+                        }}</Label>
                         <Input
                             id="rate_limit_per_minute"
                             v-model.number="form.rate_limit_per_minute"
@@ -229,9 +259,9 @@ const handleUnblockIp = async (id: number): Promise<void> => {
                         />
                     </div>
                     <div :class="styles.field">
-                        <Label for="burst_limit_per_10s"
-                            >Burst Limit / 10 Seconds</Label
-                        >
+                        <Label for="burst_limit_per_10s">{{
+                            $t('Burst Limit / 10 Seconds')
+                        }}</Label>
                         <Input
                             id="burst_limit_per_10s"
                             v-model.number="form.burst_limit_per_10s"
@@ -239,9 +269,9 @@ const handleUnblockIp = async (id: number): Promise<void> => {
                         />
                     </div>
                     <div :class="styles.field">
-                        <Label for="auto_ban_threshold"
-                            >Auto-Ban Strike Threshold</Label
-                        >
+                        <Label for="auto_ban_threshold">{{
+                            $t('Auto-Ban Strike Threshold')
+                        }}</Label>
                         <Input
                             id="auto_ban_threshold"
                             v-model.number="form.auto_ban_threshold"
@@ -249,9 +279,9 @@ const handleUnblockIp = async (id: number): Promise<void> => {
                         />
                     </div>
                     <div :class="styles.field">
-                        <Label for="ban_duration_minutes"
-                            >Ban Duration (Minutes)</Label
-                        >
+                        <Label for="ban_duration_minutes">{{
+                            $t('Ban Duration (Minutes)')
+                        }}</Label>
                         <Input
                             id="ban_duration_minutes"
                             v-model.number="form.ban_duration_minutes"
@@ -261,9 +291,9 @@ const handleUnblockIp = async (id: number): Promise<void> => {
                 </div>
 
                 <div :class="styles.field">
-                    <Label for="alert_email"
-                        >Security Incident Alert Email</Label
-                    >
+                    <Label for="alert_email">{{
+                        $t('Security Incident Alert Email')
+                    }}</Label>
                     <Input
                         id="alert_email"
                         v-model="form.alert_email"
@@ -282,22 +312,30 @@ const handleUnblockIp = async (id: number): Promise<void> => {
                     </span>
                 </div>
                 <Button :disabled="isSaving" @click="handleSave">
-                    {{ isSaving ? 'Saving...' : 'Save Security Settings' }}
+                    {{
+                        isSaving
+                            ? $t('Saving...')
+                            : $t('Save Security Settings')
+                    }}
                 </Button>
             </CardFooter>
         </Card>
 
         <Card :class="styles.card">
             <CardHeader>
-                <CardTitle>IP Blocklist</CardTitle>
+                <CardTitle>{{ $t('IP Blocklist') }}</CardTitle>
                 <CardDescription>
-                    Block suspicious IPs manually or lift automated bans.
+                    {{
+                        $t(
+                            'Block suspicious IPs manually or lift automated bans.',
+                        )
+                    }}
                 </CardDescription>
             </CardHeader>
             <CardContent :class="styles.cardBody">
                 <div :class="styles.gridTwo">
                     <div :class="styles.field">
-                        <Label for="block_ip">IP Address</Label>
+                        <Label for="block_ip">{{ $t('IP Address') }}</Label>
                         <Input
                             id="block_ip"
                             v-model="blockForm.ip_address"
@@ -305,11 +343,11 @@ const handleUnblockIp = async (id: number): Promise<void> => {
                         />
                     </div>
                     <div :class="styles.field">
-                        <Label for="block_reason">Reason</Label>
+                        <Label for="block_reason">{{ $t('Reason') }}</Label>
                         <Input
                             id="block_reason"
                             v-model="blockForm.reason"
-                            placeholder="Scraper activity"
+                            :placeholder="$t('Scraper activity')"
                         />
                     </div>
                 </div>
@@ -321,7 +359,7 @@ const handleUnblockIp = async (id: number): Promise<void> => {
                         :disabled="isSaving"
                         @click="handleBlockIp"
                     >
-                        Block IP Address
+                        {{ $t('Block IP Address') }}
                     </Button>
                 </div>
 
@@ -341,11 +379,12 @@ const handleUnblockIp = async (id: number): Promise<void> => {
                                 }}</Badge>
                             </div>
                             <p :class="styles.listSub">
-                                Hits: {{ item.hit_count }} •
+                                {{ $t('Hits') }}: {{ item.hit_count }} •
                                 {{
                                     item.is_permanent
-                                        ? 'Permanent'
-                                        : (item.blocked_until ?? 'Temporary')
+                                        ? $t('Permanent')
+                                        : (item.blocked_until ??
+                                          $t('Temporary'))
                                 }}
                             </p>
                         </div>
@@ -356,7 +395,7 @@ const handleUnblockIp = async (id: number): Promise<void> => {
                             :disabled="isSaving"
                             @click="handleUnblockIp(item.id)"
                         >
-                            Unblock
+                            {{ $t('Unblock') }}
                         </Button>
                     </div>
                 </div>

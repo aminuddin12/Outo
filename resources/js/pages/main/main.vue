@@ -15,6 +15,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
+import { useI18n } from '@/composables/useI18n';
 import pageConfig from '@/configs/main/page.json';
 import widgetGridConfig from '@/configs/main/widget-grid.json';
 import { resolveSlotClasses } from '@/lib/variantConfig';
@@ -34,6 +35,8 @@ const props = withDefaults(defineProps<Props>(), {
     userLayout: undefined,
     width: 'full',
 });
+
+const { t } = useI18n();
 
 const styles = computed(() =>
     resolveSlotClasses(pageConfig, {
@@ -263,7 +266,7 @@ const handleSaveLayout = async (): Promise<void> => {
         };
 
         if (!response.ok) {
-            errorMessage.value = json.message ?? 'Unable to save layout.';
+            errorMessage.value = json.message ?? t('Unable to save layout.');
 
             return;
         }
@@ -272,10 +275,10 @@ const handleSaveLayout = async (): Promise<void> => {
             layoutDraft.value = cloneLayout(json.data);
         }
 
-        statusMessage.value = 'Widget layout saved to your profile.';
+        statusMessage.value = t('Widget layout saved to your profile.');
         isEditing.value = false;
     } catch {
-        errorMessage.value = 'Network error while saving layout.';
+        errorMessage.value = t('Network error while saving layout.');
     } finally {
         isSaving.value = false;
     }
@@ -304,7 +307,7 @@ const handleResetLayout = async (): Promise<void> => {
 
         if (response.ok && json.data) {
             layoutDraft.value = cloneLayout(json.data);
-            statusMessage.value = 'Layout reset to default preset.';
+            statusMessage.value = t('Layout reset to default preset.');
         }
     } finally {
         isSaving.value = false;
@@ -332,27 +335,29 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-    <Head :title="props.section.title" />
+    <Head :title="t(props.section.title)" />
 
     <MotionConfig reduced-motion="user">
         <div :class="styles.main">
             <div :class="styles.header">
                 <div :class="styles.headerMeta">
                     <div :class="styles.titleRow">
-                        <h1 :class="styles.title">{{ props.section.title }}</h1>
-                        <Badge variant="outline">Auth</Badge>
+                        <h1 :class="styles.title">
+                            {{ t(props.section.title) }}
+                        </h1>
+                        <Badge variant="outline">{{ t('Auth') }}</Badge>
                         <Badge variant="secondary">
-                            {{ props.section.badge }}
+                            {{ t(props.section.badge) }}
                         </Badge>
                         <Badge
                             v-if="layoutDraft.is_customized"
                             variant="default"
                         >
-                            Customized
+                            {{ t('Customized') }}
                         </Badge>
                     </div>
                     <p :class="styles.description">
-                        {{ props.section.description }}
+                        {{ t(props.section.description) }}
                     </p>
                 </div>
 
@@ -365,7 +370,7 @@ onBeforeUnmount(() => {
                         @click="openAddWidgetDialog"
                     >
                         <Plus :class="gridStyles.iconSmall" />
-                        <span>Add Widget</span>
+                        <span>{{ t('Add Widget') }}</span>
                     </Button>
 
                     <Button
@@ -379,8 +384,8 @@ onBeforeUnmount(() => {
                         <span>
                             {{
                                 isEditing
-                                    ? 'Done Customizing'
-                                    : 'Customize Layout'
+                                    ? t('Done Customizing')
+                                    : t('Customize Layout')
                             }}
                         </span>
                     </Button>
@@ -407,12 +412,14 @@ onBeforeUnmount(() => {
                     <div :class="gridStyles.customizerHeader">
                         <div :class="gridStyles.customizerTitleGroup">
                             <p :class="gridStyles.customizerTitle">
-                                Drag & Drop Widget Layout Customizer
+                                {{ t('Drag & Drop Widget Layout Customizer') }}
                             </p>
                             <p :class="gridStyles.customizerSubtitle">
-                                Drag widgets or cards to reorder, configure data
-                                sources, shapes, group counts, or insert a Quill
-                                editor widget.
+                                {{
+                                    t(
+                                        'Drag widgets or cards to reorder, configure data sources, shapes, group counts, or insert a Quill editor widget.',
+                                    )
+                                }}
                             </p>
                         </div>
                         <Button
@@ -422,54 +429,56 @@ onBeforeUnmount(() => {
                             @click="openAddWidgetDialog"
                         >
                             <Plus :class="gridStyles.iconSmall" />
-                            <span>Add Widget / Card</span>
+                            <span>{{ t('Add Widget / Card') }}</span>
                         </Button>
                     </div>
 
                     <div :class="gridStyles.customizerControls">
                         <div :class="gridStyles.customizerField">
-                            <Label :class="gridStyles.customizerLabel"
-                                >Layout Mode</Label
-                            >
+                            <Label :class="gridStyles.customizerLabel">{{
+                                t('Layout Mode')
+                            }}</Label>
                             <Select
                                 :model-value="layoutDraft.layout_mode"
                                 @update:model-value="handleModeChange"
                             >
                                 <SelectTrigger>
-                                    <SelectValue placeholder="Layout mode" />
+                                    <SelectValue
+                                        :placeholder="t('Layout mode')"
+                                    />
                                 </SelectTrigger>
                                 <SelectContent>
                                     <SelectItem value="grid">
-                                        Responsive 12-Col Grid
+                                        {{ t('Responsive 12-Col Grid') }}
                                     </SelectItem>
                                     <SelectItem value="stacked">
-                                        Stacked Full Width
+                                        {{ t('Stacked Full Width') }}
                                     </SelectItem>
                                 </SelectContent>
                             </Select>
                         </div>
 
                         <div :class="gridStyles.customizerField">
-                            <Label :class="gridStyles.customizerLabel"
-                                >Spacing Density</Label
-                            >
+                            <Label :class="gridStyles.customizerLabel">{{
+                                t('Spacing Density')
+                            }}</Label>
                             <Select
                                 :model-value="layoutDraft.density"
                                 @update:model-value="handleDensityChange"
                             >
                                 <SelectTrigger>
-                                    <SelectValue placeholder="Density" />
+                                    <SelectValue :placeholder="t('Density')" />
                                 </SelectTrigger>
                                 <SelectContent>
-                                    <SelectItem value="compact"
-                                        >Compact</SelectItem
-                                    >
-                                    <SelectItem value="comfortable">
-                                        Comfortable
-                                    </SelectItem>
-                                    <SelectItem value="relaxed"
-                                        >Relaxed</SelectItem
-                                    >
+                                    <SelectItem value="compact">{{
+                                        t('Compact')
+                                    }}</SelectItem>
+                                    <SelectItem value="comfortable">{{
+                                        t('Comfortable')
+                                    }}</SelectItem>
+                                    <SelectItem value="relaxed">{{
+                                        t('Relaxed')
+                                    }}</SelectItem>
                                 </SelectContent>
                             </Select>
                         </div>
@@ -478,9 +487,9 @@ onBeforeUnmount(() => {
                             v-if="hiddenWidgets.length > 0"
                             :class="gridStyles.customizerField"
                         >
-                            <Label :class="gridStyles.customizerLabel"
-                                >Hidden Widgets</Label
-                            >
+                            <Label :class="gridStyles.customizerLabel">{{
+                                t('Hidden Widgets')
+                            }}</Label>
                             <div :class="gridStyles.actionGroup">
                                 <Button
                                     v-for="widget in hiddenWidgets"
@@ -495,7 +504,11 @@ onBeforeUnmount(() => {
                                     "
                                 >
                                     <Eye :class="gridStyles.iconSmall" />
-                                    <span>Restore {{ widget.title }}</span>
+                                    <span>{{
+                                        t('Restore :name', {
+                                            name: t(widget.title),
+                                        })
+                                    }}</span>
                                 </Button>
                             </div>
                         </div>
@@ -525,7 +538,7 @@ onBeforeUnmount(() => {
                                 @click="handleResetLayout"
                             >
                                 <RotateCcw :class="gridStyles.iconSmall" />
-                                <span>Reset Default</span>
+                                <span>{{ t('Reset Default') }}</span>
                             </Button>
                             <Button
                                 type="button"
@@ -535,7 +548,7 @@ onBeforeUnmount(() => {
                             >
                                 <Save :class="gridStyles.iconSmall" />
                                 <span>{{
-                                    isSaving ? 'Saving...' : 'Save Layout'
+                                    isSaving ? t('Saving...') : t('Save Layout')
                                 }}</span>
                             </Button>
                         </div>

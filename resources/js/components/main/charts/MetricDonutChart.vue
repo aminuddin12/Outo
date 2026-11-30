@@ -80,16 +80,20 @@ const centerItem = computed(() =>
         <CardHeader :class="styles.header">
             <div :class="styles.headerText">
                 <div :class="styles.headerMeta">
-                    <CardTitle>{{ props.chart.title }}</CardTitle>
+                    <CardTitle>{{ $t(props.chart.title) }}</CardTitle>
                     <InfoTooltip
-                        :title="props.chart.title"
-                        :description="props.chart.tooltipText"
-                        :label="`About ${props.chart.title}`"
+                        :title="$t(props.chart.title)"
+                        :description="$t(props.chart.tooltipText)"
+                        :label="
+                            $t('About :title', { title: $t(props.chart.title) })
+                        "
                     />
                 </div>
-                <CardDescription>{{ props.chart.description }}</CardDescription>
+                <CardDescription>{{
+                    $t(props.chart.description)
+                }}</CardDescription>
             </div>
-            <Badge variant="outline">{{ props.chart.unit }}</Badge>
+            <Badge variant="outline">{{ $t(props.chart.unit) }}</Badge>
         </CardHeader>
 
         <CardContent :class="styles.content">
@@ -99,7 +103,7 @@ const centerItem = computed(() =>
                         viewBox="0 0 144 144"
                         :class="styles.donutSvg"
                         role="img"
-                        :aria-label="props.chart.title"
+                        :aria-label="$t(props.chart.title)"
                     >
                         <circle
                             cx="72"
@@ -136,7 +140,7 @@ const centerItem = computed(() =>
                             }}
                         </span>
                         <span :class="styles.donutUnit">
-                            {{ centerItem?.label ?? props.chart.unit }}
+                            {{ $t(centerItem?.label ?? props.chart.unit) }}
                         </span>
                     </div>
                 </div>
@@ -156,7 +160,7 @@ const centerItem = computed(() =>
                     >
                         <div :class="styles.legendLeft">
                             <span :class="segment.dotClass" />
-                            <span>{{ segment.label }}</span>
+                            <span>{{ $t(segment.label) }}</span>
                         </div>
                         <span :class="styles.rowValue">
                             {{ segment.percentage }}%
@@ -167,9 +171,9 @@ const centerItem = computed(() =>
         </CardContent>
 
         <CardFooter :class="styles.footer">
-            <span>Segment distribution</span>
+            <span>{{ $t('Segment distribution') }}</span>
             <span>
-                {{ totalValue.toLocaleString() }} {{ props.chart.unit }}
+                {{ totalValue.toLocaleString() }} {{ $t(props.chart.unit) }}
             </span>
         </CardFooter>
     </Card>

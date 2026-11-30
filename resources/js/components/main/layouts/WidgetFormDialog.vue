@@ -258,31 +258,36 @@ const handleSubmit = (): void => {
                 <DialogTitle>
                     {{
                         isEditMode
-                            ? 'Configure Widget'
-                            : 'Add Widget / Card to Panel'
+                            ? $t('Configure Widget')
+                            : $t('Add Widget / Card to Panel')
                     }}
                 </DialogTitle>
                 <DialogDescription>
-                    Choose the component type, data source, width, height, and
-                    visual card options.
+                    {{
+                        $t(
+                            'Choose the component type, data source, width, height, and visual card options.',
+                        )
+                    }}
                 </DialogDescription>
             </DialogHeader>
 
             <div :class="styles.dialogBody">
                 <div :class="styles.dialogField">
-                    <Label for="widget_title">Widget Title</Label>
+                    <Label for="widget_title">{{ $t('Widget Title') }}</Label>
                     <Input
                         id="widget_title"
                         v-model="form.title"
-                        placeholder="Enter widget title"
+                        :placeholder="$t('Enter widget title')"
                     />
                 </div>
 
                 <div :class="styles.dialogField">
-                    <Label for="widget_data_source">Required Data Source</Label>
+                    <Label for="widget_data_source">{{
+                        $t('Required Data Source')
+                    }}</Label>
                     <Select v-model="form.dataSource">
                         <SelectTrigger id="widget_data_source">
-                            <SelectValue placeholder="Select dataset" />
+                            <SelectValue :placeholder="$t('Select dataset')" />
                         </SelectTrigger>
                         <SelectContent>
                             <SelectItem
@@ -290,7 +295,7 @@ const handleSubmit = (): void => {
                                 :key="item.key"
                                 :value="item.key"
                             >
-                                {{ item.label }}
+                                {{ $t(item.label) }}
                             </SelectItem>
                         </SelectContent>
                     </Select>
@@ -298,19 +303,21 @@ const handleSubmit = (): void => {
                         v-if="selectedSourceMeta"
                         :class="styles.sourceDescription"
                     >
-                        {{ selectedSourceMeta.description }}
+                        {{ $t(selectedSourceMeta.description) }}
                     </p>
                 </div>
 
                 <div :class="styles.dialogGrid">
                     <div :class="styles.dialogField">
-                        <Label for="widget_type">Widget Type</Label>
+                        <Label for="widget_type">{{ $t('Widget Type') }}</Label>
                         <Select
                             :model-value="form.type"
                             @update:model-value="handleTypeChange"
                         >
                             <SelectTrigger id="widget_type">
-                                <SelectValue placeholder="Select widget type" />
+                                <SelectValue
+                                    :placeholder="$t('Select widget type')"
+                                />
                             </SelectTrigger>
                             <SelectContent>
                                 <SelectItem
@@ -318,19 +325,21 @@ const handleSubmit = (): void => {
                                     :key="option.value"
                                     :value="option.value"
                                 >
-                                    {{ option.label }}
+                                    {{ $t(option.label) }}
                                 </SelectItem>
                             </SelectContent>
                         </Select>
                     </div>
 
                     <div :class="styles.dialogField">
-                        <Label for="widget_variant"
-                            >Layout / Style Variant</Label
-                        >
+                        <Label for="widget_variant">{{
+                            $t('Layout / Style Variant')
+                        }}</Label>
                         <Select v-model="form.variant">
                             <SelectTrigger id="widget_variant">
-                                <SelectValue placeholder="Select variant" />
+                                <SelectValue
+                                    :placeholder="$t('Select variant')"
+                                />
                             </SelectTrigger>
                             <SelectContent>
                                 <SelectItem
@@ -338,17 +347,21 @@ const handleSubmit = (): void => {
                                     :key="option.value"
                                     :value="option.value"
                                 >
-                                    {{ option.label }}
+                                    {{ $t(option.label) }}
                                 </SelectItem>
                             </SelectContent>
                         </Select>
                     </div>
 
                     <div :class="styles.dialogField">
-                        <Label for="widget_col_span">Width Span</Label>
+                        <Label for="widget_col_span">{{
+                            $t('Width Span')
+                        }}</Label>
                         <Select v-model="form.colSpan">
                             <SelectTrigger id="widget_col_span">
-                                <SelectValue placeholder="Select width" />
+                                <SelectValue
+                                    :placeholder="$t('Select width')"
+                                />
                             </SelectTrigger>
                             <SelectContent>
                                 <SelectItem
@@ -356,17 +369,19 @@ const handleSubmit = (): void => {
                                     :key="option.value"
                                     :value="option.value"
                                 >
-                                    {{ option.label }}
+                                    {{ $t(option.label) }}
                                 </SelectItem>
                             </SelectContent>
                         </Select>
                     </div>
 
                     <div :class="styles.dialogField">
-                        <Label for="widget_size">Card / Height Size</Label>
+                        <Label for="widget_size">{{
+                            $t('Card / Height Size')
+                        }}</Label>
                         <Select v-model="form.size">
                             <SelectTrigger id="widget_size">
-                                <SelectValue placeholder="Select size" />
+                                <SelectValue :placeholder="$t('Select size')" />
                             </SelectTrigger>
                             <SelectContent>
                                 <SelectItem
@@ -374,7 +389,7 @@ const handleSubmit = (): void => {
                                     :key="option.value"
                                     :value="option.value"
                                 >
-                                    {{ option.label }}
+                                    {{ $t(option.label) }}
                                 </SelectItem>
                             </SelectContent>
                         </Select>
@@ -383,10 +398,12 @@ const handleSubmit = (): void => {
 
                 <div v-if="isCardWidget" :class="styles.dialogGrid">
                     <div :class="styles.dialogField">
-                        <Label for="widget_card_shape">Card Shape</Label>
+                        <Label for="widget_card_shape">{{
+                            $t('Card Shape')
+                        }}</Label>
                         <Select v-model="form.cardShape">
                             <SelectTrigger id="widget_card_shape">
-                                <SelectValue placeholder="Card shape" />
+                                <SelectValue :placeholder="$t('Card shape')" />
                             </SelectTrigger>
                             <SelectContent>
                                 <SelectItem
@@ -394,14 +411,16 @@ const handleSubmit = (): void => {
                                     :key="option.value"
                                     :value="option.value"
                                 >
-                                    {{ option.label }}
+                                    {{ $t(option.label) }}
                                 </SelectItem>
                             </SelectContent>
                         </Select>
                     </div>
 
                     <div :class="styles.dialogField">
-                        <Label for="widget_max_items">Max Cards in Group</Label>
+                        <Label for="widget_max_items">{{
+                            $t('Max Cards in Group')
+                        }}</Label>
                         <Input
                             id="widget_max_items"
                             v-model.number="form.maxItems"
@@ -412,11 +431,13 @@ const handleSubmit = (): void => {
                     </div>
 
                     <div :class="styles.dialogField">
-                        <Label for="widget_card_group">Card Group Name</Label>
+                        <Label for="widget_card_group">{{
+                            $t('Card Group Name')
+                        }}</Label>
                         <Input
                             id="widget_card_group"
                             v-model="form.cardGroup"
-                            placeholder="e.g. Overview, Security, Metrics"
+                            placeholder="Overview, Security, Metrics"
                         />
                     </div>
                 </div>
@@ -428,14 +449,14 @@ const handleSubmit = (): void => {
                     variant="outline"
                     @click="emit('update:open', false)"
                 >
-                    Cancel
+                    {{ $t('Cancel') }}
                 </Button>
                 <Button
                     type="button"
                     data-test="widget-dialog-submit"
                     @click="handleSubmit"
                 >
-                    {{ isEditMode ? 'Apply Changes' : 'Add to Layout' }}
+                    {{ isEditMode ? $t('Apply Changes') : $t('Add to Layout') }}
                 </Button>
             </DialogFooter>
         </DialogContent>

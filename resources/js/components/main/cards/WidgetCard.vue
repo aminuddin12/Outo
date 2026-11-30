@@ -52,7 +52,7 @@ const styles = computed(() =>
         <div v-if="props.draggableHandle" :class="styles.cardDragStrip">
             <span :class="styles.dragGrip">
                 <GripVertical :class="styles.gripIcon" />
-                <span>Drag card</span>
+                <span>{{ $t('Drag card') }}</span>
             </span>
         </div>
 
@@ -63,7 +63,7 @@ const styles = computed(() =>
                     v-if="props.tooltipDescription"
                     :title="props.tooltipTitle ?? props.title"
                     :description="props.tooltipDescription"
-                    :label="`About ${props.title}`"
+                    :label="$t('About :title', { title: props.title })"
                 />
             </div>
             <Badge v-if="props.badge" variant="secondary">

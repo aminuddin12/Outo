@@ -81,16 +81,20 @@ const totalValue = computed<number>(() =>
         <CardHeader :class="styles.header">
             <div :class="styles.headerText">
                 <div :class="styles.headerMeta">
-                    <CardTitle>{{ props.chart.title }}</CardTitle>
+                    <CardTitle>{{ $t(props.chart.title) }}</CardTitle>
                     <InfoTooltip
-                        :title="props.chart.title"
-                        :description="props.chart.tooltipText"
-                        :label="`About ${props.chart.title}`"
+                        :title="$t(props.chart.title)"
+                        :description="$t(props.chart.tooltipText)"
+                        :label="
+                            $t('About :title', { title: $t(props.chart.title) })
+                        "
                     />
                 </div>
-                <CardDescription>{{ props.chart.description }}</CardDescription>
+                <CardDescription>{{
+                    $t(props.chart.description)
+                }}</CardDescription>
             </div>
-            <Badge variant="outline">Trend</Badge>
+            <Badge variant="outline">{{ $t('Trend') }}</Badge>
         </CardHeader>
 
         <CardContent :class="styles.content">
@@ -98,7 +102,7 @@ const totalValue = computed<number>(() =>
                 viewBox="0 0 400 140"
                 :class="styles.trendSvg"
                 role="img"
-                :aria-label="props.chart.title"
+                :aria-label="$t(props.chart.title)"
             >
                 <polygon
                     v-if="areaPoints"
@@ -133,7 +137,7 @@ const totalValue = computed<number>(() =>
                     :key="point.label"
                     :class="styles.trendPointItem"
                 >
-                    <p :class="styles.trendPointLabel">{{ point.label }}</p>
+                    <p :class="styles.trendPointLabel">{{ $t(point.label) }}</p>
                     <p :class="styles.trendPointValue">
                         {{ point.value.toLocaleString() }}
                     </p>
@@ -142,11 +146,13 @@ const totalValue = computed<number>(() =>
         </CardContent>
 
         <CardFooter :class="styles.footer">
-            <span
-                >Trend curve across {{ props.chart.series.length }} items</span
-            >
+            <span>{{
+                $t('Trend curve across :count items', {
+                    count: props.chart.series.length,
+                })
+            }}</span>
             <span>
-                {{ totalValue.toLocaleString() }} {{ props.chart.unit }}
+                {{ totalValue.toLocaleString() }} {{ $t(props.chart.unit) }}
             </span>
         </CardFooter>
     </Card>

@@ -199,3 +199,54 @@ test('cms page section and ad slot translations update via api v1 and render in 
             ->where('page.adSlots.0.badge', 'Sponsorisé'),
         );
 });
+
+test('authenticated pages share user preferred locale across cms main settings and cp settings', function () {
+    $superadmin = User::factory()->create(['locale' => 'id']);
+    $superadmin->assignRole('superadmin');
+
+    foreach ([
+        route('cms.show', 'pages'),
+        route('main.show', 'pages'),
+        route('cp-settings.show', 'language'),
+        route('profile.edit'),
+    ] as $url) {
+        $this->actingAs($superadmin)
+            ->withoutVite()
+            ->get($url)
+            ->assertOk()
+            ->assertInertia(fn (Assert $page) => $page
+                ->where('localization.currentLocale', 'id')
+                ->where('localization.uiLocalizationEnabled', true)
+                ->where('localization.messages.Dashboard', 'Dasbor')
+                ->where('localization.messages.Site Configuration', 'Konfigurasi Situs'),
+            );
+    }
+
+    $superadmin->forceFill(['locale' => 'fr'])->save();
+
+    $this->actingAs($superadmin)
+        ->withoutVite()
+        ->get(route('cms.show', 'pages'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('localization.currentLocale', 'fr')
+            ->where('localization.messages.Dashboard', 'Tableau de bord')
+            ->where('localization.messages.Site Configuration', 'Configuration du site'),
+        );
+
+    $this->actingAs($superadmin)
+        ->patchJson('/api/v1/system/localization', [
+            'ui_localization_enabled' => false,
+        ])
+        ->assertOk();
+
+    $this->actingAs($superadmin)
+        ->withoutVite()
+        ->get(route('cp-settings.show', 'language'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('localization.currentLocale', 'en')
+            ->where('localization.uiLocalizationEnabled', false)
+            ->where('localization.messages.Dashboard', 'Dashboard'),
+        );
+});

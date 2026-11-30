@@ -1,7 +1,9 @@
 import { router } from '@inertiajs/vue3';
 import { ref } from 'vue';
+import { useI18n } from '@/composables/useI18n';
 
 export function useSiteConfigApi() {
+    const { t } = useI18n();
     const isSaving = ref(false);
     const statusMessage = ref('');
     const errorMessage = ref('');
@@ -34,17 +36,17 @@ export function useSiteConfigApi() {
 
             if (!response.ok) {
                 errorMessage.value =
-                    json.message ?? 'Unable to save configuration.';
+                    json.message ?? t('Unable to save configuration.');
 
                 return null;
             }
 
-            statusMessage.value = json.message ?? successMessage;
+            statusMessage.value = json.message ?? t(successMessage);
             router.reload();
 
             return (json.data ?? json) as T;
         } catch {
-            errorMessage.value = 'Network error while saving configuration.';
+            errorMessage.value = t('Network error while saving configuration.');
 
             return null;
         } finally {

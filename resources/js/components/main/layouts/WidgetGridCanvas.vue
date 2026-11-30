@@ -328,13 +328,13 @@ const handleDragEnd = (): void => {
                             </span>
                             <Badge variant="outline">#{{ index + 1 }}</Badge>
                             <span :class="containerStyles.widgetToolbarLabel">
-                                {{ widget.title }}
+                                {{ $t(widget.title) }}
                             </span>
                             <Badge
                                 variant="secondary"
                                 :class="containerStyles.widgetSourceBadge"
                             >
-                                {{ dataSourceLabelFor(widget) }}
+                                {{ $t(dataSourceLabelFor(widget)) }}
                             </Badge>
                         </div>
 
@@ -344,7 +344,7 @@ const handleDragEnd = (): void => {
                                 variant="ghost"
                                 size="icon"
                                 :class="containerStyles.widgetToolbarButton"
-                                aria-label="Configure widget"
+                                :aria-label="$t('Configure widget')"
                                 @click="emit('configureWidget', widget)"
                             >
                                 <Settings2 :class="containerStyles.iconSmall" />
@@ -355,7 +355,7 @@ const handleDragEnd = (): void => {
                                 size="icon"
                                 :class="containerStyles.widgetToolbarButton"
                                 :disabled="index === 0"
-                                aria-label="Move widget up"
+                                :aria-label="$t('Move widget up')"
                                 @click="emit('moveWidget', widget.id, -1)"
                             >
                                 <ArrowUp :class="containerStyles.iconSmall" />
@@ -366,7 +366,7 @@ const handleDragEnd = (): void => {
                                 size="icon"
                                 :class="containerStyles.widgetToolbarButton"
                                 :disabled="index === visibleWidgets.length - 1"
-                                aria-label="Move widget down"
+                                :aria-label="$t('Move widget down')"
                                 @click="emit('moveWidget', widget.id, 1)"
                             >
                                 <ArrowDown :class="containerStyles.iconSmall" />
@@ -376,7 +376,7 @@ const handleDragEnd = (): void => {
                                 variant="ghost"
                                 size="icon"
                                 :class="containerStyles.widgetToolbarButton"
-                                aria-label="Hide widget"
+                                :aria-label="$t('Hide widget')"
                                 @click="
                                     emit('updateWidget', widget.id, {
                                         visible: false,
@@ -448,8 +448,12 @@ const handleDragEnd = (): void => {
                         <DynamicDataEditor
                             v-else-if="widget.type === 'editor'"
                             mode="card"
-                            :title="widget.title"
-                            description="Compose formatted content or records using Quill 2.0.3."
+                            :title="$t(widget.title)"
+                            :description="
+                                $t(
+                                    'Compose formatted content or records using Quill 2.0.3.',
+                                )
+                            "
                             :fields="
                                 editorFieldsFor(asEditorPreset(widget.variant))
                             "
@@ -469,9 +473,15 @@ const handleDragEnd = (): void => {
             v-if="visibleWidgets.length === 0"
             :class="containerStyles.emptyWidgets"
         >
-            <p :class="containerStyles.customizerTitle">No active widgets</p>
+            <p :class="containerStyles.customizerTitle">
+                {{ $t('No active widgets') }}
+            </p>
             <p :class="containerStyles.customizerSubtitle">
-                Add a new widget or restore hidden blocks to populate this page.
+                {{
+                    $t(
+                        'Add a new widget or restore hidden blocks to populate this page.',
+                    )
+                }}
             </p>
             <Button
                 type="button"
@@ -480,7 +490,7 @@ const handleDragEnd = (): void => {
                 @click="emit('addWidget')"
             >
                 <Plus :class="containerStyles.iconSmall" />
-                <span>Add Widget</span>
+                <span>{{ $t('Add Widget') }}</span>
             </Button>
         </div>
     </div>

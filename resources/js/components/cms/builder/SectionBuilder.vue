@@ -26,6 +26,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
+import { useI18n } from '@/composables/useI18n';
 import builderConfig from '@/configs/cms/builder.json';
 import workspaceConfig from '@/configs/cms/workspace.json';
 import { resolveSlotClasses } from '@/lib/variantConfig';
@@ -50,6 +51,7 @@ const emit = defineEmits<{
     notify: [payload: { tone: 'success' | 'error'; message: string }];
 }>();
 
+const { t } = useI18n();
 const styles = computed(() => resolveSlotClasses(builderConfig));
 const wStyles = computed(() => resolveSlotClasses(workspaceConfig));
 
@@ -441,18 +443,18 @@ const duplicateSection = async (section: CmsSectionRecord): Promise<void> => {
             emit('update:sections', [...props.sections, json.data]);
             emit('notify', {
                 tone: 'success',
-                message: 'Section duplicated.',
+                message: t('Section duplicated.'),
             });
         } else {
             emit('notify', {
                 tone: 'error',
-                message: json.message ?? 'Unable to duplicate section.',
+                message: json.message ?? t('Unable to duplicate section.'),
             });
         }
     } catch {
         emit('notify', {
             tone: 'error',
-            message: 'Network error duplicating section.',
+            message: t('Network error duplicating section.'),
         });
     }
 };
@@ -472,13 +474,13 @@ const deleteSection = async (section: CmsSectionRecord): Promise<void> => {
             );
             emit('notify', {
                 tone: 'success',
-                message: 'Section deleted.',
+                message: t('Section deleted.'),
             });
         }
     } catch {
         emit('notify', {
             tone: 'error',
-            message: 'Unable to delete section.',
+            message: t('Unable to delete section.'),
         });
     }
 };
@@ -685,15 +687,17 @@ const handleMediaPicked = (item: CmsMediaRecord): void => {
                 <Input
                     v-model="searchTerm"
                     type="search"
-                    placeholder="Search section key, heading, page..."
+                    :placeholder="t('Search section key, heading, page...')"
                 />
 
                 <Select v-model="filterPageId">
                     <SelectTrigger :class="wStyles.mediumSelect">
-                        <SelectValue placeholder="Filter by page" />
+                        <SelectValue :placeholder="t('Filter by page')" />
                     </SelectTrigger>
                     <SelectContent>
-                        <SelectItem value="all">All Pages</SelectItem>
+                        <SelectItem value="all">{{
+                            t('All Pages')
+                        }}</SelectItem>
                         <SelectItem
                             v-for="pageItem in pages"
                             :key="pageItem.id"
@@ -706,10 +710,12 @@ const handleMediaPicked = (item: CmsMediaRecord): void => {
 
                 <Select v-model="filterType">
                     <SelectTrigger :class="wStyles.mediumSelect">
-                        <SelectValue placeholder="All section types" />
+                        <SelectValue :placeholder="t('All section types')" />
                     </SelectTrigger>
                     <SelectContent>
-                        <SelectItem value="all">All Block Types</SelectItem>
+                        <SelectItem value="all">{{
+                            t('All Block Types')
+                        }}</SelectItem>
                         <SelectItem
                             v-for="typeOption in sectionTypes"
                             :key="typeOption"
@@ -745,7 +751,7 @@ const handleMediaPicked = (item: CmsMediaRecord): void => {
                     href="/api/v1/cms/pages/export"
                 >
                     <Download :class="styles.iconXs" />
-                    <span>Export XLSX</span>
+                    <span>{{ t('Export XLSX') }}</span>
                 </Button>
                 <Button
                     type="button"
@@ -754,7 +760,7 @@ const handleMediaPicked = (item: CmsMediaRecord): void => {
                     @click="excelInputRef?.click()"
                 >
                     <Upload :class="styles.iconXs" />
-                    <span>Import XLSX</span>
+                    <span>{{ t('Import XLSX') }}</span>
                 </Button>
                 <Button
                     type="button"
@@ -763,7 +769,7 @@ const handleMediaPicked = (item: CmsMediaRecord): void => {
                     @click="exportSectionsJson"
                 >
                     <Download :class="styles.iconXs" />
-                    <span>Export JSON</span>
+                    <span>{{ t('Export JSON') }}</span>
                 </Button>
                 <Button
                     type="button"
@@ -772,19 +778,25 @@ const handleMediaPicked = (item: CmsMediaRecord): void => {
                     @click="jsonInputRef?.click()"
                 >
                     <Upload :class="styles.iconXs" />
-                    <span>Import JSON</span>
+                    <span>{{ t('Import JSON') }}</span>
                 </Button>
                 <Button type="button" size="sm" @click="openCreateSection">
                     <Plus :class="styles.iconXs" />
-                    <span>New Section</span>
+                    <span>{{ t('New Section') }}</span>
                 </Button>
             </div>
         </div>
 
         <div v-if="filteredSections.length === 0" :class="wStyles.emptyBox">
-            <p :class="styles.cardTitle">No sections match current filter</p>
+            <p :class="styles.cardTitle">
+                {{ t('No sections match current filter') }}
+            </p>
             <p :class="styles.cardMeta">
-                Create a reusable section block or clear your active filters.
+                {{
+                    t(
+                        'Create a reusable section block or clear your active filters.',
+                    )
+                }}
             </p>
         </div>
 
@@ -817,8 +829,9 @@ const handleMediaPicked = (item: CmsMediaRecord): void => {
                                 }}
                             </p>
                             <p :class="styles.cardMeta">
-                                Key: {{ section.section_key }} · Page:
-                                {{ section.page_title ?? 'Unassigned' }}
+                                {{ t('Key') }}: {{ section.section_key }} ·
+                                {{ t('Page') }}:
+                                {{ section.page_title ?? t('Unassigned') }}
                             </p>
                         </div>
                     </div>
@@ -828,7 +841,9 @@ const handleMediaPicked = (item: CmsMediaRecord): void => {
                         <Badge
                             :variant="section.is_active ? 'default' : 'outline'"
                         >
-                            {{ section.is_active ? 'Active' : 'Inactive' }}
+                            {{
+                                section.is_active ? t('Active') : t('Inactive')
+                            }}
                         </Badge>
                     </div>
                 </div>
@@ -837,7 +852,9 @@ const handleMediaPicked = (item: CmsMediaRecord): void => {
                     {{
                         String(
                             section.payload?.subheading ??
-                                'Drag card to reorder across page stack or open the section editor.',
+                                t(
+                                    'Drag card to reorder across page stack or open the section editor.',
+                                ),
                         )
                     }}
                 </div>
@@ -849,7 +866,11 @@ const handleMediaPicked = (item: CmsMediaRecord): void => {
                             @update:model-value="toggleSectionActive(section)"
                         />
                         <span :class="styles.cardMeta">
-                            Order #{{ section.sort_order }}
+                            {{
+                                t('Order #:order', {
+                                    order: section.sort_order,
+                                })
+                            }}
                         </span>
                     </div>
 
@@ -885,7 +906,7 @@ const handleMediaPicked = (item: CmsMediaRecord): void => {
                             @click="openEditSection(section)"
                         >
                             <Pencil :class="styles.iconXs" />
-                            <span>Edit</span>
+                            <span>{{ t('Edit') }}</span>
                         </Button>
                         <Button
                             type="button"
@@ -904,14 +925,19 @@ const handleMediaPicked = (item: CmsMediaRecord): void => {
             <div :class="styles.editorHeader">
                 <div>
                     <h3 :class="styles.editorTitle">
-                        Optimized Media Upload & Asset Manager
+                        {{ t('Optimized Media Upload & Asset Manager') }}
                     </h3>
                     <p :class="styles.cardMeta">
-                        Upload and convert images to WebP thumbnails ready for
-                        any CMS section or page.
+                        {{
+                            t(
+                                'Upload and convert images to WebP thumbnails ready for any CMS section or page.',
+                            )
+                        }}
                     </p>
                 </div>
-                <Badge variant="outline">{{ media.length }} assets</Badge>
+                <Badge variant="outline">
+                    {{ t(':count assets', { count: media.length }) }}
+                </Badge>
             </div>
             <MediaUploader
                 :media="media"
@@ -924,18 +950,24 @@ const handleMediaPicked = (item: CmsMediaRecord): void => {
         <GestureMotionDialog
             v-model:open="isEditorOpen"
             :title="
-                draft.id ? `Edit Section: ${draft.section_key}` : 'New Section'
+                draft.id
+                    ? t('Edit Section: :key', { key: draft.section_key })
+                    : t('New Section')
             "
-            description="Customize block layout, rich HTML text with Quill 2.0.3, structured items, and optimized media."
+            :description="
+                t(
+                    'Customize block layout, rich HTML text with Quill 2.0.3, structured items, and optimized media.',
+                )
+            "
             width="xl"
         >
             <div :class="wStyles.dialogForm">
                 <div :class="wStyles.formGrid">
                     <div :class="wStyles.formField">
-                        <Label>Assign Page</Label>
+                        <Label>{{ t('Assign Page') }}</Label>
                         <Select v-model="draft.public_page_id">
                             <SelectTrigger>
-                                <SelectValue placeholder="Choose page" />
+                                <SelectValue :placeholder="t('Choose page')" />
                             </SelectTrigger>
                             <SelectContent>
                                 <SelectItem
@@ -950,40 +982,42 @@ const handleMediaPicked = (item: CmsMediaRecord): void => {
                     </div>
 
                     <div :class="wStyles.formField">
-                        <Label>Section Type</Label>
+                        <Label>{{ t('Section Type') }}</Label>
                         <Select v-model="draft.type">
                             <SelectTrigger>
-                                <SelectValue placeholder="Select block type" />
+                                <SelectValue
+                                    :placeholder="t('Select block type')"
+                                />
                             </SelectTrigger>
                             <SelectContent>
                                 <SelectItem
-                                    v-for="t in sectionTypes"
-                                    :key="t"
-                                    :value="t"
+                                    v-for="typeItem in sectionTypes"
+                                    :key="typeItem"
+                                    :value="typeItem"
                                 >
-                                    {{ t }}
+                                    {{ typeItem }}
                                 </SelectItem>
                             </SelectContent>
                         </Select>
                     </div>
 
                     <div :class="wStyles.formField">
-                        <Label>Section Key</Label>
+                        <Label>{{ t('Section Key') }}</Label>
                         <Input v-model="draft.section_key" />
                     </div>
 
                     <div :class="wStyles.formField">
-                        <Label>Badge Label</Label>
+                        <Label>{{ t('Badge Label') }}</Label>
                         <Input v-model="draft.badge" />
                     </div>
 
                     <div :class="wStyles.formFieldFull">
-                        <Label>Heading</Label>
+                        <Label>{{ t('Heading') }}</Label>
                         <Input v-model="draft.heading" />
                     </div>
 
                     <div :class="wStyles.formFieldFull">
-                        <Label>Subheading</Label>
+                        <Label>{{ t('Subheading') }}</Label>
                         <textarea
                             v-model="draft.subheading"
                             rows="2"
@@ -992,25 +1026,31 @@ const handleMediaPicked = (item: CmsMediaRecord): void => {
                     </div>
 
                     <div :class="wStyles.formFieldFull">
-                        <Label>Rich Editorial Content (Quill 2.0.3)</Label>
+                        <Label>{{
+                            t('Rich Editorial Content (Quill 2.0.3)')
+                        }}</Label>
                         <RichTextEditor
                             v-model="draft.bodyHtml"
-                            placeholder="Write formatted section content..."
+                            :placeholder="
+                                t('Write formatted section content...')
+                            "
                         />
                     </div>
 
                     <div :class="wStyles.formField">
-                        <Label>Primary CTA Label</Label>
+                        <Label>{{ t('Primary CTA Label') }}</Label>
                         <Input v-model="draft.primaryLabel" />
                     </div>
 
                     <div :class="wStyles.formField">
-                        <Label>Primary CTA Href</Label>
+                        <Label>{{ t('Primary CTA Href') }}</Label>
                         <Input v-model="draft.primaryHref" />
                     </div>
 
                     <div :class="wStyles.formFieldFull">
-                        <Label>Media Image URL (WebP Optimized)</Label>
+                        <Label>{{
+                            t('Media Image URL (WebP Optimized)')
+                        }}</Label>
                         <div :class="styles.rowFlex">
                             <Input v-model="draft.mediaSrc" />
                             <Button
@@ -1021,8 +1061,8 @@ const handleMediaPicked = (item: CmsMediaRecord): void => {
                             >
                                 {{
                                     isMediaPickerOpen
-                                        ? 'Hide Media Picker'
-                                        : 'Pick / Upload Image'
+                                        ? t('Hide Media Picker')
+                                        : t('Pick / Upload Image')
                                 }}
                             </Button>
                         </div>
@@ -1043,7 +1083,9 @@ const handleMediaPicked = (item: CmsMediaRecord): void => {
                     </div>
 
                     <div :class="wStyles.formFieldFull">
-                        <Label>Structured Items / Highlights (JSON)</Label>
+                        <Label>{{
+                            t('Structured Items / Highlights (JSON)')
+                        }}</Label>
                         <textarea
                             v-model="draft.itemsJson"
                             rows="6"
@@ -1053,9 +1095,11 @@ const handleMediaPicked = (item: CmsMediaRecord): void => {
 
                     <div :class="wStyles.switchRow">
                         <div>
-                            <p :class="styles.cardTitle">Active Section</p>
+                            <p :class="styles.cardTitle">
+                                {{ t('Active Section') }}
+                            </p>
                             <p :class="styles.cardMeta">
-                                Render publicly when page loads.
+                                {{ t('Render publicly when page loads.') }}
                             </p>
                         </div>
                         <Checkbox
@@ -1074,12 +1118,12 @@ const handleMediaPicked = (item: CmsMediaRecord): void => {
                     variant="outline"
                     @click="isEditorOpen = false"
                 >
-                    Cancel
+                    {{ t('Cancel') }}
                 </Button>
                 <Button type="button" :disabled="isSaving" @click="saveSection">
                     <Save :class="styles.iconXs" />
                     <span>{{
-                        isSaving ? 'Saving Section...' : 'Save Section'
+                        isSaving ? t('Saving Section...') : t('Save Section')
                     }}</span>
                 </Button>
             </template>

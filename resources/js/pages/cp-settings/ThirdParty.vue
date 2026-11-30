@@ -14,6 +14,7 @@ import {
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { useI18n } from '@/composables/useI18n';
 import { useSiteConfigApi } from '@/composables/useSiteConfigApi';
 import siteConfig from '@/configs/settings/site-config.json';
 import { resolveSlotClasses } from '@/lib/variantConfig';
@@ -49,6 +50,7 @@ const styles = computed(() =>
     }),
 );
 
+const { t } = useI18n();
 const { isSaving, statusMessage, errorMessage, request } = useSiteConfigApi();
 
 const form = reactive({
@@ -68,40 +70,52 @@ const handleSave = async (): Promise<void> => {
             google_tag_manager_id: form.google_tag_manager_id || null,
             meta_pixel_id: form.meta_pixel_id || null,
         },
-        '3rd party analytics integrations updated.',
+        t('3rd party analytics integrations updated.'),
     );
 };
 </script>
 
 <template>
-    <Head title="3rd Party - Site Configuration" />
+    <Head :title="$t('3rd Party - Site Configuration')" />
 
-    <h1 :class="styles.srOnly">3rd Party Integrations and Analytics</h1>
+    <h1 :class="styles.srOnly">
+        {{ $t('3rd Party Integrations and Analytics') }}
+    </h1>
 
     <div :class="styles.page">
         <Heading
             variant="small"
-            title="3rd Party Integrations"
-            description="Connect external analytics, tag managers, and conversion tracking pixels"
+            :title="$t('3rd Party Integrations')"
+            :description="
+                $t(
+                    'Connect external analytics, tag managers, and conversion tracking pixels',
+                )
+            "
         />
 
         <Card :class="styles.card">
             <CardHeader>
-                <CardTitle>Analytics & Pixels</CardTitle>
+                <CardTitle>{{ $t('Analytics & Pixels') }}</CardTitle>
                 <CardDescription>
-                    IDs configured here apply globally to public CMS pages
-                    unless overridden per page.
+                    {{
+                        $t(
+                            'IDs configured here apply globally to public CMS pages unless overridden per page.',
+                        )
+                    }}
                 </CardDescription>
             </CardHeader>
             <CardContent :class="styles.cardBody">
                 <div :class="styles.toggleRow">
                     <div :class="styles.toggleText">
                         <p :class="styles.toggleTitle">
-                            Enable Public Tracking
+                            {{ $t('Enable Public Tracking') }}
                         </p>
                         <p :class="styles.toggleDescription">
-                            Emit tracking IDs inside public SEO metadata
-                            payloads.
+                            {{
+                                $t(
+                                    'Emit tracking IDs inside public SEO metadata payloads.',
+                                )
+                            }}
                         </p>
                     </div>
                     <Checkbox v-model="form.tracking_enabled" />
@@ -109,9 +123,9 @@ const handleSave = async (): Promise<void> => {
 
                 <div :class="styles.gridTwo">
                     <div :class="styles.field">
-                        <Label for="google_analytics_id"
-                            >Google Analytics ID (GA4)</Label
-                        >
+                        <Label for="google_analytics_id">{{
+                            $t('Google Analytics ID (GA4)')
+                        }}</Label>
                         <Input
                             id="google_analytics_id"
                             v-model="form.google_analytics_id"
@@ -119,9 +133,9 @@ const handleSave = async (): Promise<void> => {
                         />
                     </div>
                     <div :class="styles.field">
-                        <Label for="google_tag_manager_id"
-                            >Google Tag Manager ID</Label
-                        >
+                        <Label for="google_tag_manager_id">{{
+                            $t('Google Tag Manager ID')
+                        }}</Label>
                         <Input
                             id="google_tag_manager_id"
                             v-model="form.google_tag_manager_id"
@@ -129,7 +143,9 @@ const handleSave = async (): Promise<void> => {
                         />
                     </div>
                     <div :class="styles.field">
-                        <Label for="meta_pixel_id">Meta Pixel ID</Label>
+                        <Label for="meta_pixel_id">{{
+                            $t('Meta Pixel ID')
+                        }}</Label>
                         <Input
                             id="meta_pixel_id"
                             v-model="form.meta_pixel_id"
@@ -148,7 +164,7 @@ const handleSave = async (): Promise<void> => {
                     </span>
                 </div>
                 <Button :disabled="isSaving" @click="handleSave">
-                    {{ isSaving ? 'Saving...' : 'Save Integrations' }}
+                    {{ isSaving ? $t('Saving...') : $t('Save Integrations') }}
                 </Button>
             </CardFooter>
         </Card>

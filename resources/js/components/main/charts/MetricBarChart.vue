@@ -46,16 +46,20 @@ const totalValue = computed<number>(() =>
         <CardHeader :class="styles.header">
             <div :class="styles.headerText">
                 <div :class="styles.headerMeta">
-                    <CardTitle>{{ props.chart.title }}</CardTitle>
+                    <CardTitle>{{ $t(props.chart.title) }}</CardTitle>
                     <InfoTooltip
-                        :title="props.chart.title"
-                        :description="props.chart.tooltipText"
-                        :label="`About ${props.chart.title}`"
+                        :title="$t(props.chart.title)"
+                        :description="$t(props.chart.tooltipText)"
+                        :label="
+                            $t('About :title', { title: $t(props.chart.title) })
+                        "
                     />
                 </div>
-                <CardDescription>{{ props.chart.description }}</CardDescription>
+                <CardDescription>{{
+                    $t(props.chart.description)
+                }}</CardDescription>
             </div>
-            <Badge variant="outline">{{ props.chart.unit }}</Badge>
+            <Badge variant="outline">{{ $t(props.chart.unit) }}</Badge>
         </CardHeader>
 
         <CardContent :class="styles.content">
@@ -65,15 +69,16 @@ const totalValue = computed<number>(() =>
                 :class="styles.row"
             >
                 <div :class="styles.rowTop">
-                    <span :class="styles.rowLabel">{{ item.label }}</span>
+                    <span :class="styles.rowLabel">{{ $t(item.label) }}</span>
                     <span :class="styles.rowValue">
-                        {{ item.value.toLocaleString() }} {{ props.chart.unit }}
+                        {{ item.value.toLocaleString() }}
+                        {{ $t(props.chart.unit) }}
                     </span>
                 </div>
                 <div
                     :class="styles.track"
                     role="progressbar"
-                    :aria-label="item.label"
+                    :aria-label="$t(item.label)"
                     :aria-valuenow="item.percentage"
                     aria-valuemin="0"
                     aria-valuemax="100"
@@ -93,10 +98,10 @@ const totalValue = computed<number>(() =>
         </CardContent>
 
         <CardFooter :class="styles.footer">
-            <span>Total tracked volume</span>
-            <span
-                >{{ totalValue.toLocaleString() }} {{ props.chart.unit }}</span
-            >
+            <span>{{ $t('Total tracked volume') }}</span>
+            <span>
+                {{ totalValue.toLocaleString() }} {{ $t(props.chart.unit) }}
+            </span>
         </CardFooter>
     </Card>
 </template>

@@ -1,5 +1,6 @@
 import { usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
+import { useI18n } from '@/composables/useI18n';
 import { resolveNavIcon } from '@/lib/navigationIcons';
 import type {
     NavGroup,
@@ -8,23 +9,24 @@ import type {
     SubNavigationConfig,
 } from '@/types';
 
-const mapItem = (item: SharedNavigationItem): NavItem => ({
-    title: item.title,
-    href: item.href,
-    icon: resolveNavIcon(item.iconName),
-    iconName: item.iconName,
-    isExternal: item.isExternal,
-});
-
 export function useNavigation() {
     const page = usePage();
+    const { t } = useI18n();
+
+    const mapItem = (item: SharedNavigationItem): NavItem => ({
+        title: t(item.title),
+        href: item.href,
+        icon: resolveNavIcon(item.iconName),
+        iconName: item.iconName,
+        isExternal: item.isExternal,
+    });
 
     const mainGroups = computed<NavGroup[]>(() => {
         const groups = page.props.navigation?.main ?? [];
 
         return groups.map((group) => ({
-            label: group.label,
-            badge: group.badge ?? null,
+            label: t(group.label),
+            badge: group.badge ? t(group.badge) : null,
             items: group.items.map(mapItem),
         }));
     });
@@ -43,9 +45,9 @@ export function useNavigation() {
         }
 
         return {
-            title: current.title,
-            description: current.description,
-            ariaLabel: current.ariaLabel,
+            title: t(current.title),
+            description: current.description ? t(current.description) : '',
+            ariaLabel: t(current.ariaLabel),
             items: current.items.map(mapItem),
         };
     });

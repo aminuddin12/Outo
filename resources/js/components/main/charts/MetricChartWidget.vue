@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import type { Component } from 'vue';
+import { useI18n } from '@/composables/useI18n';
 import type chartsConfig from '@/configs/main/charts.json';
 import type { MainChartData, MainChartVariant } from '@/types';
 import ChartEmptyState from './ChartEmptyState.vue';
@@ -29,13 +30,19 @@ const chartComponentMap: Record<MainChartVariant, Component> = {
     stacked: MetricComparisonChart,
 };
 
+const { t } = useI18n();
+
 const isEmptyDatabase = computed<boolean>(
     () => props.chart.hasData === false || props.chart.series.length === 0,
 );
 
 const resolvedChart = computed<MainChartData>(() => {
     if (!isEmptyDatabase.value) {
-        return props.chart;
+        return {
+            ...props.chart,
+            title: t(props.chart.title),
+            description: t(props.chart.description),
+        };
     }
 
     if (!props.editing) {
@@ -44,13 +51,34 @@ const resolvedChart = computed<MainChartData>(() => {
 
     return {
         ...props.chart,
-        description: `${props.chart.description} (Dummy Customize Preview)`,
+        title: t(props.chart.title),
+        description: `${t(props.chart.description)} (${t('Dummy Customize Preview')})`,
         hasData: true,
         series: [
-            { label: 'Sample A', value: 420, percentage: 85, tone: 'chart-1' },
-            { label: 'Sample B', value: 310, percentage: 64, tone: 'chart-2' },
-            { label: 'Sample C', value: 220, percentage: 45, tone: 'chart-3' },
-            { label: 'Sample D', value: 145, percentage: 30, tone: 'chart-4' },
+            {
+                label: t('Sample A'),
+                value: 420,
+                percentage: 85,
+                tone: 'chart-1',
+            },
+            {
+                label: t('Sample B'),
+                value: 310,
+                percentage: 64,
+                tone: 'chart-2',
+            },
+            {
+                label: t('Sample C'),
+                value: 220,
+                percentage: 45,
+                tone: 'chart-3',
+            },
+            {
+                label: t('Sample D'),
+                value: 145,
+                percentage: 30,
+                tone: 'chart-4',
+            },
         ],
     };
 });

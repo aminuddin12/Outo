@@ -13,6 +13,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
+import { useI18n } from '@/composables/useI18n';
 import workspaceConfig from '@/configs/cms/workspace.json';
 import { resolveSlotClasses } from '@/lib/variantConfig';
 import type { CmsLayoutConfigData } from '@/types';
@@ -23,6 +24,7 @@ type Props = {
 
 const props = defineProps<Props>();
 
+const { t } = useI18n();
 const styles = computed(() => resolveSlotClasses(workspaceConfig));
 
 const items = ref<CmsLayoutConfigData[]>(
@@ -65,7 +67,8 @@ const saveModuleConfig = async (config: CmsLayoutConfigData): Promise<void> => {
         if (!response.ok || !json.data) {
             banner.value = {
                 tone: 'error',
-                message: json.message ?? 'Unable to update CMS layout config.',
+                message:
+                    json.message ?? t('Unable to update CMS layout config.'),
             };
 
             return;
@@ -76,12 +79,14 @@ const saveModuleConfig = async (config: CmsLayoutConfigData): Promise<void> => {
         );
         banner.value = {
             tone: 'success',
-            message: `Saved layout configuration for CMS /${config.module_key}.`,
+            message: t('Saved layout configuration for CMS /:module.', {
+                module: config.module_key,
+            }),
         };
     } catch {
         banner.value = {
             tone: 'error',
-            message: 'Network error updating CMS layout config.',
+            message: t('Network error updating CMS layout config.'),
         };
     } finally {
         savingModule.value = null;
@@ -103,24 +108,26 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-    <Head title="CMS Layout Configuration" />
+    <Head :title="t('CMS Layout Configuration')" />
 
     <div :class="styles.root">
         <div :class="styles.headerBar">
             <div :class="styles.headerMeta">
                 <div :class="styles.headerTitleRow">
                     <h1 :class="styles.headerTitle">
-                        CMS Layout Configuration
+                        {{ t('CMS Layout Configuration') }}
                     </h1>
                     <Badge variant="default">
                         <ShieldCheck :class="styles.iconXs" />
-                        <span>Superadmin Only</span>
+                        <span>{{ t('Superadmin Only') }}</span>
                     </Badge>
                 </div>
                 <p :class="styles.headerDescription">
-                    Configure workspace layout density, KPI card grid behavior,
-                    horizontal tabs visibility, and public page rhythm from one
-                    protected Superadmin route outside /cms.
+                    {{
+                        t(
+                            'Configure workspace layout density, KPI card grid behavior, horizontal tabs visibility, and public page rhythm from one protected Superadmin route outside /cms.',
+                        )
+                    }}
                 </p>
             </div>
         </div>
@@ -148,7 +155,11 @@ onBeforeUnmount(() => {
                             /cms/{{ config.module_key }}
                         </h2>
                         <p :class="styles.panelDescription">
-                            Global layout rules applied for all CMS users.
+                            {{
+                                t(
+                                    'Global layout rules applied for all CMS users.',
+                                )
+                            }}
                         </p>
                     </div>
                     <Badge variant="outline">{{
@@ -160,83 +171,83 @@ onBeforeUnmount(() => {
                     <div :class="styles.dialogForm">
                         <div :class="styles.formGrid">
                             <div :class="styles.formField">
-                                <Label>Density</Label>
+                                <Label>{{ t('Density') }}</Label>
                                 <Select v-model="config.density">
                                     <SelectTrigger>
                                         <SelectValue />
                                     </SelectTrigger>
                                     <SelectContent>
                                         <SelectItem value="compact">
-                                            Compact
+                                            {{ t('Compact') }}
                                         </SelectItem>
                                         <SelectItem value="comfortable">
-                                            Comfortable
+                                            {{ t('Comfortable') }}
                                         </SelectItem>
                                         <SelectItem value="spacious">
-                                            Spacious
+                                            {{ t('Spacious') }}
                                         </SelectItem>
                                     </SelectContent>
                                 </Select>
                             </div>
 
                             <div :class="styles.formField">
-                                <Label>Surface Style</Label>
+                                <Label>{{ t('Surface Style') }}</Label>
                                 <Select v-model="config.surface_variant">
                                     <SelectTrigger>
                                         <SelectValue />
                                     </SelectTrigger>
                                     <SelectContent>
                                         <SelectItem value="default">
-                                            Default
+                                            {{ t('Default') }}
                                         </SelectItem>
                                         <SelectItem value="elevated">
-                                            Elevated
+                                            {{ t('Elevated') }}
                                         </SelectItem>
                                         <SelectItem value="muted">
-                                            Muted
+                                            {{ t('Muted') }}
                                         </SelectItem>
                                     </SelectContent>
                                 </Select>
                             </div>
 
                             <div :class="styles.formField">
-                                <Label>View Mode</Label>
+                                <Label>{{ t('View Mode') }}</Label>
                                 <Select v-model="config.default_view_mode">
                                     <SelectTrigger>
                                         <SelectValue />
                                     </SelectTrigger>
                                     <SelectContent>
                                         <SelectItem value="table">
-                                            Table
+                                            {{ t('Table') }}
                                         </SelectItem>
                                         <SelectItem value="builder">
-                                            Builder
+                                            {{ t('Builder') }}
                                         </SelectItem>
                                         <SelectItem value="grid">
-                                            Grid
+                                            {{ t('Grid') }}
                                         </SelectItem>
                                         <SelectItem value="cards">
-                                            Cards
+                                            {{ t('Cards') }}
                                         </SelectItem>
                                     </SelectContent>
                                 </Select>
                             </div>
 
                             <div :class="styles.formField">
-                                <Label>Public Section Rhythm</Label>
+                                <Label>{{ t('Public Section Rhythm') }}</Label>
                                 <Select v-model="config.public_rhythm">
                                     <SelectTrigger>
                                         <SelectValue />
                                     </SelectTrigger>
                                     <SelectContent>
                                         <SelectItem value="compact">
-                                            Compact
+                                            {{ t('Compact') }}
                                         </SelectItem>
                                         <SelectItem value="default">
-                                            Default
+                                            {{ t('Default') }}
                                         </SelectItem>
                                         <SelectItem value="spacious">
-                                            Spacious
+                                            {{ t('Spacious') }}
                                         </SelectItem>
                                     </SelectContent>
                                 </Select>
@@ -246,10 +257,14 @@ onBeforeUnmount(() => {
                         <div :class="styles.switchRow">
                             <div>
                                 <p :class="styles.rowTitle">
-                                    Show Horizontal Tabs
+                                    {{ t('Show Horizontal Tabs') }}
                                 </p>
                                 <p :class="styles.rowSub">
-                                    Display tab bar above module content.
+                                    {{
+                                        t(
+                                            'Display tab bar above module content.',
+                                        )
+                                    }}
                                 </p>
                             </div>
                             <Checkbox
@@ -269,8 +284,10 @@ onBeforeUnmount(() => {
                             <Save :class="styles.iconXs" />
                             <span>{{
                                 savingModule === config.module_key
-                                    ? 'Saving...'
-                                    : `Save ${config.module_key}`
+                                    ? t('Saving...')
+                                    : t('Save :name', {
+                                          name: config.module_key,
+                                      })
                             }}</span>
                         </Button>
                     </div>

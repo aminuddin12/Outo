@@ -16,6 +16,7 @@ import {
 } from '@/components/cms/layouts';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { useI18n } from '@/composables/useI18n';
 import workspaceConfig from '@/configs/cms/workspace.json';
 import { resolveSlotClasses } from '@/lib/variantConfig';
 import type {
@@ -44,6 +45,7 @@ type Props = {
 const props = defineProps<Props>();
 
 const page = usePage();
+const { t } = useI18n();
 
 const styles = computed(() =>
     resolveSlotClasses(workspaceConfig, {
@@ -148,17 +150,17 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-    <Head :title="module.title" />
+    <Head :title="t(module.title)" />
 
     <div :class="styles.root">
         <div :class="styles.headerBar">
             <div :class="styles.headerMeta">
                 <div :class="styles.headerTitleRow">
-                    <h1 :class="styles.headerTitle">{{ module.title }}</h1>
-                    <Badge variant="secondary">Live Database</Badge>
+                    <h1 :class="styles.headerTitle">{{ t(module.title) }}</h1>
+                    <Badge variant="secondary">{{ t('Live Database') }}</Badge>
                 </div>
                 <p :class="styles.headerDescription">
-                    {{ module.description }}
+                    {{ t(module.description) }}
                 </p>
             </div>
 
@@ -172,7 +174,7 @@ onBeforeUnmount(() => {
                 >
                     <Link href="/cp-settings/cms-layout">
                         <SlidersHorizontal :class="styles.iconXs" />
-                        <span>Superadmin Layout Config</span>
+                        <span>{{ t('Superadmin Layout Config') }}</span>
                     </Link>
                 </Button>
             </div>
@@ -196,11 +198,11 @@ onBeforeUnmount(() => {
                 :class="styles.kpiCard"
             >
                 <div :class="styles.kpiTop">
-                    <span :class="styles.kpiTitle">{{ kpi.title }}</span>
-                    <Badge variant="outline">{{ kpi.badge }}</Badge>
+                    <span :class="styles.kpiTitle">{{ t(kpi.title) }}</span>
+                    <Badge variant="outline">{{ t(kpi.badge) }}</Badge>
                 </div>
                 <div :class="styles.kpiValue">{{ kpi.value }}</div>
-                <p :class="styles.kpiSubtitle">{{ kpi.subtitle }}</p>
+                <p :class="styles.kpiSubtitle">{{ t(kpi.subtitle) }}</p>
             </div>
         </div>
 

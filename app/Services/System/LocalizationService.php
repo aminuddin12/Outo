@@ -175,7 +175,64 @@ class LocalizationService
             'localizedRoutesEnabled' => $settings->localized_routes_enabled,
             'autoDetectLocale' => $settings->auto_detect_locale,
             'availableUrls' => $availableUrls,
+            'messages' => $this->uiMessages($uiLocale, $settings->fallback_locale),
         ];
+    }
+
+    public function uiMessages(string $locale, ?string $fallbackLocale = null): array
+    {
+        $chain = array_values(array_unique(array_filter([
+            'en',
+            $fallbackLocale,
+            $locale,
+        ])));
+
+        $messages = [];
+
+        foreach ($chain as $code) {
+            $messages = array_merge($messages, $this->readLocaleFiles($code));
+        }
+
+        return $messages;
+    }
+
+    private function readLocaleFiles(string $code): array
+    {
+        $sanitized = preg_replace('/[^a-zA-Z0-9_-]/', '', $code) ?? '';
+        if ($sanitized === '') {
+            return [];
+        }
+
+        $messages = [];
+        $jsonPath = lang_path($sanitized.'.json');
+
+        if (is_file($jsonPath)) {
+            $decoded = json_decode((string) file_get_contents($jsonPath), true);
+
+            if (is_array($decoded)) {
+                foreach ($decoded as $key => $value) {
+                    if (is_string($key) && is_string($value)) {
+                        $messages[$key] = $value;
+                    }
+                }
+            }
+        }
+
+        $uiPath = lang_path($sanitized.'/ui.php');
+
+        if (is_file($uiPath)) {
+            $uiEntries = require $uiPath;
+
+            if (is_array($uiEntries)) {
+                foreach ($uiEntries as $key => $value) {
+                    if (is_string($key) && is_string($value)) {
+                        $messages[$key] = $value;
+                    }
+                }
+            }
+        }
+
+        return $messages;
     }
 
     public function supportedLocalesCatalog(): array

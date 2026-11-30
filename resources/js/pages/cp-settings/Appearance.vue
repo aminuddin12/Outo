@@ -91,22 +91,26 @@ const handleSave = async (): Promise<void> => {
 </script>
 
 <template>
-    <Head title="Appearance - Site Configuration" />
+    <Head :title="$t('Appearance - Site Configuration')" />
 
-    <h1 :class="styles.srOnly">Appearance and Site Identity</h1>
+    <h1 :class="styles.srOnly">{{ $t('Appearance and Site Identity') }}</h1>
 
     <div :class="styles.page">
         <Heading
             variant="small"
-            title="Appearance & Public Entry"
-            description="Configure theme preferences, default root landing route, and global SEO branding"
+            :title="$t('Appearance & Public Entry')"
+            :description="
+                $t(
+                    'Configure theme preferences, default root landing route, and global SEO branding',
+                )
+            "
         />
 
         <Card :class="styles.card">
             <CardHeader>
-                <CardTitle>Workspace Theme</CardTitle>
+                <CardTitle>{{ $t('Workspace Theme') }}</CardTitle>
                 <CardDescription>
-                    Choose your default workspace color scheme.
+                    {{ $t('Choose your default workspace color scheme.') }}
                 </CardDescription>
             </CardHeader>
             <CardContent>
@@ -116,22 +120,27 @@ const handleSave = async (): Promise<void> => {
 
         <Card :class="styles.card">
             <CardHeader>
-                <CardTitle>Public Root Route & Brand Identity</CardTitle>
+                <CardTitle>{{
+                    $t('Public Root Route & Brand Identity')
+                }}</CardTitle>
                 <CardDescription>
-                    Set which published CMS slug loads first when visitors open
-                    / and customize SEO title templates.
+                    {{
+                        $t(
+                            'Set which published CMS slug loads first when visitors open / and customize SEO title templates.',
+                        )
+                    }}
                 </CardDescription>
             </CardHeader>
             <CardContent :class="styles.cardBody">
                 <div :class="styles.gridTwo">
                     <div :class="styles.field">
-                        <Label for="default_entry_slug"
-                            >Default Landing Slug (/)</Label
-                        >
+                        <Label for="default_entry_slug">{{
+                            $t('Default Landing Slug (/)')
+                        }}</Label>
                         <Select v-model="form.default_entry_slug">
                             <SelectTrigger id="default_entry_slug">
                                 <SelectValue
-                                    placeholder="Select default page"
+                                    :placeholder="$t('Select default page')"
                                 />
                             </SelectTrigger>
                             <SelectContent>
@@ -147,38 +156,40 @@ const handleSave = async (): Promise<void> => {
                     </div>
 
                     <div :class="styles.field">
-                        <Label for="default_entry_mode"
-                            >Root Resolution Mode</Label
-                        >
+                        <Label for="default_entry_mode">{{
+                            $t('Root Resolution Mode')
+                        }}</Label>
                         <Select v-model="form.default_entry_mode">
                             <SelectTrigger id="default_entry_mode">
-                                <SelectValue placeholder="Select mode" />
+                                <SelectValue :placeholder="$t('Select mode')" />
                             </SelectTrigger>
                             <SelectContent>
                                 <SelectItem value="render">
-                                    Render directly at /
+                                    {{ $t('Render directly at /') }}
                                 </SelectItem>
                                 <SelectItem value="redirect">
-                                    HTTP 302 Redirect to slug
+                                    {{ $t('HTTP 302 Redirect to slug') }}
                                 </SelectItem>
                             </SelectContent>
                         </Select>
                     </div>
 
                     <div :class="styles.field">
-                        <Label for="site_name">Site Name</Label>
+                        <Label for="site_name">{{ $t('Site Name') }}</Label>
                         <Input id="site_name" v-model="form.site_name" />
                     </div>
 
                     <div :class="styles.field">
-                        <Label for="site_tagline">Site Tagline</Label>
+                        <Label for="site_tagline">{{
+                            $t('Site Tagline')
+                        }}</Label>
                         <Input id="site_tagline" v-model="form.site_tagline" />
                     </div>
 
                     <div :class="styles.field">
-                        <Label for="seo_title_template"
-                            >SEO Title Template</Label
-                        >
+                        <Label for="seo_title_template">{{
+                            $t('SEO Title Template')
+                        }}</Label>
                         <Input
                             id="seo_title_template"
                             v-model="form.seo_title_template"
@@ -186,15 +197,17 @@ const handleSave = async (): Promise<void> => {
                     </div>
 
                     <div :class="styles.field">
-                        <Label for="seo_robots">Default Robots Directive</Label>
+                        <Label for="seo_robots">{{
+                            $t('Default Robots Directive')
+                        }}</Label>
                         <Input id="seo_robots" v-model="form.seo_robots" />
                     </div>
                 </div>
 
                 <div :class="styles.field">
-                    <Label for="seo_default_description"
-                        >Default Meta Description</Label
-                    >
+                    <Label for="seo_default_description">{{
+                        $t('Default Meta Description')
+                    }}</Label>
                     <Input
                         id="seo_default_description"
                         v-model="form.seo_default_description"
@@ -203,9 +216,15 @@ const handleSave = async (): Promise<void> => {
 
                 <div :class="styles.toggleRow">
                     <div :class="styles.toggleText">
-                        <p :class="styles.toggleTitle">Public XML Sitemap</p>
+                        <p :class="styles.toggleTitle">
+                            {{ $t('Public XML Sitemap') }}
+                        </p>
                         <p :class="styles.toggleDescription">
-                            Expose /sitemap.xml with alternate localized URLs.
+                            {{
+                                $t(
+                                    'Expose /sitemap.xml with alternate localized URLs.',
+                                )
+                            }}
                         </p>
                     </div>
                     <Checkbox v-model="form.sitemap_enabled" />
@@ -221,7 +240,7 @@ const handleSave = async (): Promise<void> => {
                     </span>
                 </div>
                 <Button :disabled="isSaving" @click="handleSave">
-                    {{ isSaving ? 'Saving...' : 'Save Appearance' }}
+                    {{ isSaving ? $t('Saving...') : $t('Save Appearance') }}
                 </Button>
             </CardFooter>
         </Card>

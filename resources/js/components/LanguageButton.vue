@@ -13,6 +13,7 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { useI18n } from '@/composables/useI18n';
 import languageButtonConfig from '@/configs/ui/language-button.json';
 import { resolveSlotClasses } from '@/lib/variantConfig';
 import type { LocalizationLocaleOption, SharedLocalization } from '@/types';
@@ -30,6 +31,7 @@ const props = withDefaults(defineProps<Props>(), {
 });
 
 const page = usePage();
+const { t } = useI18n();
 const isUpdating = ref(false);
 
 const styles = computed(() =>
@@ -96,8 +98,8 @@ const selectedModelValue = computed<string>(() => {
     return activeCode.value;
 });
 
-const triggerLabel = computed<string>(
-    () => `Language: ${activeCode.value.toUpperCase()}`,
+const triggerLabel = computed<string>(() =>
+    t('Language: :code', { code: activeCode.value.toUpperCase() }),
 );
 
 const handleLocaleChange = async (value: unknown): Promise<void> => {
@@ -164,7 +166,7 @@ const handleLocaleChange = async (value: unknown): Promise<void> => {
         </DropdownMenuTrigger>
 
         <DropdownMenuContent :align="props.align" :class="styles.content">
-            <DropdownMenuLabel>Language</DropdownMenuLabel>
+            <DropdownMenuLabel>{{ t('Language') }}</DropdownMenuLabel>
             <DropdownMenuSeparator />
             <DropdownMenuRadioGroup
                 :model-value="selectedModelValue"
@@ -176,11 +178,15 @@ const handleLocaleChange = async (value: unknown): Promise<void> => {
                     :class="styles.item"
                 >
                     <div :class="styles.itemLabelWrap">
-                        <span :class="styles.itemNative">System Default</span>
+                        <span :class="styles.itemNative">
+                            {{ t('System Default') }}
+                        </span>
                         <span :class="styles.itemEnglish">
-                            Auto ({{
-                                localization.defaultLocale.toUpperCase()
-                            }})
+                            {{
+                                t('Auto (:locale)', {
+                                    locale: localization.defaultLocale.toUpperCase(),
+                                })
+                            }}
                         </span>
                     </div>
                 </DropdownMenuRadioItem>

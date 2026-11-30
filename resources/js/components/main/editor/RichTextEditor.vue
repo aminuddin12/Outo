@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import 'quill/dist/quill.snow.css';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { useI18n } from '@/composables/useI18n';
 import editorConfig from '@/configs/main/editor.json';
 import { resolveSlotClasses } from '@/lib/variantConfig';
 import type { MainEditorPreset } from '@/types';
@@ -16,10 +17,12 @@ type Props = {
 const props = withDefaults(defineProps<Props>(), {
     modelValue: '',
     preset: 'article',
-    placeholder: 'Write content here...',
+    placeholder: '',
     size: 'normal',
     readOnly: false,
 });
+
+const { t } = useI18n();
 
 const emit = defineEmits<{
     'update:modelValue': [value: string];
@@ -82,7 +85,7 @@ const mountQuill = async (): Promise<void> => {
 
     const instance = new Quill(editorElement.value, {
         theme: 'snow',
-        placeholder: props.placeholder,
+        placeholder: t(props.placeholder || 'Write content here...'),
         readOnly: props.readOnly,
         modules: {
             toolbar: toolbarFor(props.preset),

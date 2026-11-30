@@ -430,9 +430,9 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-    <Head title="Company profile settings" />
+    <Head :title="$t('Company profile settings')" />
 
-    <h1 :class="styles.srOnly">Company profile settings</h1>
+    <h1 :class="styles.srOnly">{{ $t('Company profile settings') }}</h1>
 
     <div :class="styles.root">
         <div :class="styles.headerRow">
@@ -446,7 +446,7 @@ onBeforeUnmount(() => {
                 :variant="isConfigured ? 'secondary' : 'outline'"
                 :class="styles.statusBadge"
             >
-                {{ isConfigured ? 'Configured' : 'Draft' }}
+                {{ isConfigured ? $t('Configured') : $t('Draft') }}
             </Badge>
         </div>
 
@@ -459,9 +459,13 @@ onBeforeUnmount(() => {
         >
             <Card :class="styles.card">
                 <CardHeader :class="styles.cardHeader">
-                    <CardTitle>Brand & Identity</CardTitle>
+                    <CardTitle>{{ $t('Brand & Identity') }}</CardTitle>
                     <CardDescription>
-                        Upload your company logo and core business details.
+                        {{
+                            $t(
+                                'Upload your company logo and core business details.',
+                            )
+                        }}
                     </CardDescription>
                 </CardHeader>
 
@@ -480,10 +484,10 @@ onBeforeUnmount(() => {
 
                         <div :class="styles.logoMeta">
                             <Label for="logo" :class="styles.logoTitle">
-                                Company logo
+                                {{ $t('Company logo') }}
                             </Label>
                             <p id="logo-hint" :class="styles.hint">
-                                JPG, PNG, or WebP up to 2 MB.
+                                {{ $t('JPG, PNG, or WebP up to 2 MB.') }}
                             </p>
                             <InputError
                                 id="logo-error"
@@ -514,8 +518,8 @@ onBeforeUnmount(() => {
                             >
                                 {{
                                     activeLogoUrl
-                                        ? 'Change logo'
-                                        : 'Upload logo'
+                                        ? $t('Change logo')
+                                        : $t('Upload logo')
                                 }}
                             </Button>
                             <Button
@@ -525,7 +529,7 @@ onBeforeUnmount(() => {
                                 size="sm"
                                 @click="removeLogo"
                             >
-                                Remove
+                                {{ $t('Remove') }}
                             </Button>
                         </div>
                     </div>
@@ -537,7 +541,7 @@ onBeforeUnmount(() => {
                             :class="fieldGroupClass(field.fullWidth)"
                         >
                             <Label :for="field.key">
-                                {{ field.label }}
+                                {{ $t(field.label) }}
                                 <span
                                     v-if="
                                         field.kind !== 'select' &&
@@ -553,7 +557,7 @@ onBeforeUnmount(() => {
                                 :id="`${field.key}-hint`"
                                 :class="styles.hint"
                             >
-                                {{ field.hint }}
+                                {{ $t(field.hint) }}
                             </p>
 
                             <Input
@@ -566,7 +570,11 @@ onBeforeUnmount(() => {
                                 :autocorrect="field.autocorrect"
                                 :autocapitalize="field.autocapitalize"
                                 :spellcheck="field.spellcheck"
-                                :placeholder="field.placeholder"
+                                :placeholder="
+                                    field.placeholder
+                                        ? $t(field.placeholder)
+                                        : undefined
+                                "
                                 :required="field.required"
                                 :aria-invalid="
                                     fieldError(field.key) ? 'true' : undefined
@@ -584,7 +592,11 @@ onBeforeUnmount(() => {
                                 :name="field.key"
                                 :autocomplete="field.autocomplete"
                                 :maxlength="field.maxlength"
-                                :placeholder="field.placeholder"
+                                :placeholder="
+                                    field.placeholder
+                                        ? $t(field.placeholder)
+                                        : undefined
+                                "
                                 :class="styles.textarea"
                                 :aria-invalid="
                                     fieldError(field.key) ? 'true' : undefined
@@ -611,7 +623,11 @@ onBeforeUnmount(() => {
                                     "
                                 >
                                     <SelectValue
-                                        :placeholder="field.placeholder"
+                                        :placeholder="
+                                            field.placeholder
+                                                ? $t(field.placeholder)
+                                                : undefined
+                                        "
                                     />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -620,7 +636,7 @@ onBeforeUnmount(() => {
                                         :key="item.value"
                                         :value="item.value"
                                     >
-                                        {{ item.label }}
+                                        {{ $t(item.label) }}
                                     </SelectItem>
                                 </SelectContent>
                             </Select>
@@ -636,10 +652,13 @@ onBeforeUnmount(() => {
 
             <Card :class="styles.card">
                 <CardHeader :class="styles.cardHeader">
-                    <CardTitle>Contact & Address</CardTitle>
+                    <CardTitle>{{ $t('Contact & Address') }}</CardTitle>
                     <CardDescription>
-                        Primary business contact channels and headquarters
-                        location.
+                        {{
+                            $t(
+                                'Primary business contact channels and headquarters location.',
+                            )
+                        }}
                     </CardDescription>
                 </CardHeader>
 
@@ -650,7 +669,9 @@ onBeforeUnmount(() => {
                             :key="field.key"
                             :class="fieldGroupClass(field.fullWidth)"
                         >
-                            <Label :for="field.key">{{ field.label }}</Label>
+                            <Label :for="field.key">{{
+                                $t(field.label)
+                            }}</Label>
 
                             <Input
                                 v-if="field.kind === 'input'"
@@ -662,7 +683,11 @@ onBeforeUnmount(() => {
                                 :autocorrect="field.autocorrect"
                                 :autocapitalize="field.autocapitalize"
                                 :spellcheck="field.spellcheck"
-                                :placeholder="field.placeholder"
+                                :placeholder="
+                                    field.placeholder
+                                        ? $t(field.placeholder)
+                                        : undefined
+                                "
                                 :aria-invalid="
                                     fieldError(field.key) ? 'true' : undefined
                                 "
@@ -679,7 +704,11 @@ onBeforeUnmount(() => {
                                 :name="field.key"
                                 :autocomplete="field.autocomplete"
                                 :maxlength="field.maxlength"
-                                :placeholder="field.placeholder"
+                                :placeholder="
+                                    field.placeholder
+                                        ? $t(field.placeholder)
+                                        : undefined
+                                "
                                 :class="styles.textarea"
                                 :aria-invalid="
                                     fieldError(field.key) ? 'true' : undefined
@@ -701,10 +730,13 @@ onBeforeUnmount(() => {
 
             <Card :class="styles.card">
                 <CardHeader :class="styles.cardHeader">
-                    <CardTitle>Regional Preferences</CardTitle>
+                    <CardTitle>{{ $t('Regional Preferences') }}</CardTitle>
                     <CardDescription>
-                        Default timezone and reporting currency for your
-                        company.
+                        {{
+                            $t(
+                                'Default timezone and reporting currency for your company.',
+                            )
+                        }}
                     </CardDescription>
                 </CardHeader>
 
@@ -715,7 +747,9 @@ onBeforeUnmount(() => {
                             :key="field.key"
                             :class="fieldGroupClass(field.fullWidth)"
                         >
-                            <Label :for="field.key">{{ field.label }}</Label>
+                            <Label :for="field.key">{{
+                                $t(field.label)
+                            }}</Label>
 
                             <Select
                                 v-if="field.kind === 'select'"
@@ -733,7 +767,11 @@ onBeforeUnmount(() => {
                                     "
                                 >
                                     <SelectValue
-                                        :placeholder="field.placeholder"
+                                        :placeholder="
+                                            field.placeholder
+                                                ? $t(field.placeholder)
+                                                : undefined
+                                        "
                                     />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -742,7 +780,7 @@ onBeforeUnmount(() => {
                                         :key="item.value"
                                         :value="item.value"
                                     >
-                                        {{ item.label }}
+                                        {{ $t(item.label) }}
                                     </SelectItem>
                                 </SelectContent>
                             </Select>
@@ -762,7 +800,7 @@ onBeforeUnmount(() => {
                             :disabled="form.processing"
                             data-test="update-company-profile-button"
                         >
-                            Save company profile
+                            {{ $t('Save company profile') }}
                         </Button>
                         <Button
                             type="button"
@@ -770,7 +808,7 @@ onBeforeUnmount(() => {
                             :disabled="form.processing || !form.isDirty"
                             @click="resetForm"
                         >
-                            Reset changes
+                            {{ $t('Reset changes') }}
                         </Button>
                     </div>
 
@@ -780,7 +818,7 @@ onBeforeUnmount(() => {
                         :class="styles.statusRegion"
                     >
                         <span v-if="form.recentlySuccessful">
-                            Company profile saved.
+                            {{ $t('Company profile saved.') }}
                         </span>
                     </p>
                 </CardFooter>

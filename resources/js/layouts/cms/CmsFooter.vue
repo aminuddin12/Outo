@@ -3,6 +3,7 @@ import { Link, usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import AppLogoIcon from '@/components/AppLogoIcon.vue';
 import { Badge } from '@/components/ui/badge';
+import { useI18n } from '@/composables/useI18n';
 import cmsLayoutConfig from '@/configs/cms/layout.json';
 import { resolveSlotClasses } from '@/lib/variantConfig';
 import type { PublicSiteMetadata } from '@/types';
@@ -14,6 +15,7 @@ type Props = {
 const props = defineProps<Props>();
 
 const page = usePage();
+const { t } = useI18n();
 const styles = computed(() => resolveSlotClasses(cmsLayoutConfig));
 
 const siteMeta = computed<PublicSiteMetadata>(() => {
@@ -55,14 +57,16 @@ const siteMeta = computed<PublicSiteMetadata>(() => {
                         :key="column.title"
                         :class="styles.footerCol"
                     >
-                        <p :class="styles.footerColTitle">{{ column.title }}</p>
+                        <p :class="styles.footerColTitle">
+                            {{ t(column.title) }}
+                        </p>
                         <ul :class="styles.footerLinkList">
                             <li v-for="link in column.links" :key="link.href">
                                 <Link
                                     :href="link.href"
                                     :class="styles.footerLink"
                                 >
-                                    {{ link.title }}
+                                    {{ t(link.title) }}
                                 </Link>
                             </li>
                         </ul>
@@ -72,7 +76,7 @@ const siteMeta = computed<PublicSiteMetadata>(() => {
 
             <div :class="styles.footerBottom">
                 <span>{{ siteMeta.copyright }}</span>
-                <Badge variant="outline">Public CMS</Badge>
+                <Badge variant="outline">{{ t('Public CMS') }}</Badge>
             </div>
         </div>
     </footer>

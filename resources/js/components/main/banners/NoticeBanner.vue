@@ -11,6 +11,7 @@ import { computed } from 'vue';
 import type { Component } from 'vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { useI18n } from '@/composables/useI18n';
 import bannersConfig from '@/configs/main/banners.json';
 import { resolveSlotClasses } from '@/lib/variantConfig';
 import type { MainBannerTone, MainSystemBanner } from '@/types';
@@ -27,6 +28,8 @@ const props = withDefaults(defineProps<Props>(), {
 const emit = defineEmits<{
     dismiss: [id: string];
 }>();
+
+const { t } = useI18n();
 
 const styles = computed(() =>
     resolveSlotClasses(bannersConfig, {
@@ -55,13 +58,13 @@ const activeIcon = computed<Component>(
                 </div>
                 <div :class="styles.body">
                     <div :class="styles.titleRow">
-                        <p :class="styles.title">{{ props.banner.title }}</p>
+                        <p :class="styles.title">{{ t(props.banner.title) }}</p>
                         <Badge variant="outline">{{
-                            props.banner.badge
+                            t(props.banner.badge)
                         }}</Badge>
                     </div>
                     <p :class="styles.message">
-                        {{ props.banner.message }}
+                        {{ t(props.banner.message) }}
                     </p>
                 </div>
             </div>
@@ -74,7 +77,7 @@ const activeIcon = computed<Component>(
                     size="sm"
                 >
                     <Link :href="props.banner.actionHref">
-                        {{ props.banner.actionLabel }}
+                        {{ t(props.banner.actionLabel) }}
                     </Link>
                 </Button>
                 <Button
@@ -83,7 +86,7 @@ const activeIcon = computed<Component>(
                     variant="ghost"
                     size="icon"
                     :class="styles.dismissButton"
-                    aria-label="Dismiss system banner"
+                    :aria-label="t('Dismiss system banner')"
                     @click="emit('dismiss', props.banner.id)"
                 >
                     <X :class="styles.icon" />

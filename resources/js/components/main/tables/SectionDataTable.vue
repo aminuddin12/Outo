@@ -358,7 +358,7 @@ const handleBulkDelete = (): void => {
         <CardHeader :class="styles.header">
             <div :class="styles.headerTop">
                 <div :class="styles.headerTitleRow">
-                    <CardTitle>{{ props.table.caption }}</CardTitle>
+                    <CardTitle>{{ $t(props.table.caption) }}</CardTitle>
                     <Badge variant="secondary">{{ filteredRows.length }}</Badge>
                 </div>
 
@@ -366,8 +366,8 @@ const handleBulkDelete = (): void => {
                     <Input
                         v-model="searchQuery"
                         type="search"
-                        aria-label="Filter table rows"
-                        placeholder="Search all columns..."
+                        :aria-label="$t('Filter table rows')"
+                        :placeholder="$t('Search all columns...')"
                         :class="styles.searchInput"
                         @update:model-value="currentPage = 1"
                     />
@@ -376,19 +376,21 @@ const handleBulkDelete = (): void => {
                         @update:model-value="currentPage = 1"
                     >
                         <SelectTrigger
-                            aria-label="Filter by status"
+                            :aria-label="$t('Filter by status')"
                             :class="styles.statusSelect"
                         >
-                            <SelectValue placeholder="All statuses" />
+                            <SelectValue :placeholder="$t('All statuses')" />
                         </SelectTrigger>
                         <SelectContent>
-                            <SelectItem value="all">All statuses</SelectItem>
+                            <SelectItem value="all">{{
+                                $t('All statuses')
+                            }}</SelectItem>
                             <SelectItem
                                 v-for="status in availableStatuses"
                                 :key="status"
                                 :value="status"
                             >
-                                {{ status }}
+                                {{ $t(status) }}
                             </SelectItem>
                         </SelectContent>
                     </Select>
@@ -397,11 +399,11 @@ const handleBulkDelete = (): void => {
                         type="button"
                         :variant="showColumnFilters ? 'default' : 'outline'"
                         size="sm"
-                        aria-label="Toggle per-column filters"
+                        :aria-label="$t('Toggle per-column filters')"
                         @click="showColumnFilters = !showColumnFilters"
                     >
                         <Filter :class="styles.iconSmall" />
-                        <span>Columns Filter</span>
+                        <span>{{ $t('Columns Filter') }}</span>
                     </Button>
 
                     <DropdownMenu>
@@ -410,16 +412,16 @@ const handleBulkDelete = (): void => {
                                 type="button"
                                 variant="outline"
                                 size="sm"
-                                aria-label="Toggle visible columns"
+                                :aria-label="$t('Toggle visible columns')"
                             >
                                 <Columns3 :class="styles.iconSmall" />
-                                <span>Columns</span>
+                                <span>{{ $t('Columns') }}</span>
                             </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end">
-                            <DropdownMenuLabel
-                                >Visible Columns</DropdownMenuLabel
-                            >
+                            <DropdownMenuLabel>{{
+                                $t('Visible Columns')
+                            }}</DropdownMenuLabel>
                             <DropdownMenuSeparator />
                             <DropdownMenuCheckboxItem
                                 v-for="col in columnDefs"
@@ -429,7 +431,7 @@ const handleBulkDelete = (): void => {
                                     toggleColumnVisibility(col.key)
                                 "
                             >
-                                {{ col.label }}
+                                {{ $t(col.label) }}
                             </DropdownMenuCheckboxItem>
                         </DropdownMenuContent>
                     </DropdownMenu>
@@ -438,7 +440,11 @@ const handleBulkDelete = (): void => {
 
             <div v-if="selectedIds.length > 0" :class="styles.bulkBar">
                 <span :class="styles.bulkText">
-                    {{ selectedIds.length }} record(s) selected
+                    {{
+                        $t(':count record(s) selected', {
+                            count: selectedIds.length,
+                        })
+                    }}
                 </span>
                 <div :class="styles.bulkActions">
                     <Button
@@ -448,7 +454,7 @@ const handleBulkDelete = (): void => {
                         @click="openBulkEditor"
                     >
                         <Pencil :class="styles.iconSmall" />
-                        <span>Bulk Edit</span>
+                        <span>{{ $t('Bulk Edit') }}</span>
                     </Button>
                     <Button
                         type="button"
@@ -457,7 +463,7 @@ const handleBulkDelete = (): void => {
                         @click="handleBulkDelete"
                     >
                         <Trash2 :class="styles.iconSmall" />
-                        <span>Bulk Delete</span>
+                        <span>{{ $t('Bulk Delete') }}</span>
                     </Button>
                 </div>
             </div>
@@ -490,10 +496,10 @@ const handleBulkDelete = (): void => {
                                 scope="col"
                                 :class="styles.th"
                             >
-                                {{ col.label }}
+                                {{ $t(col.label) }}
                             </th>
                             <th scope="col" :class="styles.thActions">
-                                Actions
+                                {{ $t('Actions') }}
                             </th>
                         </tr>
                         <tr v-if="showColumnFilters">
@@ -506,7 +512,7 @@ const handleBulkDelete = (): void => {
                             >
                                 <Input
                                     v-model="columnFilters[col.key]"
-                                    :placeholder="`Filter ${col.label}...`"
+                                    :placeholder="`${$t('Filter')} ${$t(col.label)}...`"
                                     :class="styles.filterInput"
                                     @update:model-value="currentPage = 1"
                                 />
@@ -520,7 +526,7 @@ const handleBulkDelete = (): void => {
                                 :colspan="visibleColumns.length + 2"
                                 :class="styles.emptyCell"
                             >
-                                No matching records found.
+                                {{ $t('No matching records found.') }}
                             </td>
                         </tr>
                         <tr
@@ -550,7 +556,11 @@ const handleBulkDelete = (): void => {
                                     <InfoTooltip
                                         :title="row.name"
                                         :description="row.hint"
-                                        :label="`Details for ${row.name}`"
+                                        :label="
+                                            $t('Details for :name', {
+                                                name: row.name,
+                                            })
+                                        "
                                     />
                                 </div>
                             </th>
@@ -566,28 +576,30 @@ const handleBulkDelete = (): void => {
                                 v-show="isColumnVisible('category')"
                                 :class="styles.td"
                             >
-                                {{ row.category }}
+                                {{ $t(row.category) }}
                             </td>
                             <td
                                 v-show="isColumnVisible('status')"
                                 :class="styles.td"
                             >
                                 <Badge :variant="row.statusTone">
-                                    {{ row.status }}
+                                    {{ $t(row.status) }}
                                 </Badge>
                             </td>
                             <td
                                 v-show="isColumnVisible('updated')"
                                 :class="styles.td"
                             >
-                                {{ row.updated }}
+                                {{ $t(row.updated) }}
                             </td>
                             <td :class="styles.tdActions">
                                 <Button
                                     type="button"
                                     variant="ghost"
                                     size="icon"
-                                    :aria-label="`Edit ${row.name}`"
+                                    :aria-label="
+                                        $t('Edit :name', { name: row.name })
+                                    "
                                     @click="openRowEditor(row)"
                                 >
                                     <Pencil :class="styles.iconSmall" />
@@ -601,7 +613,7 @@ const handleBulkDelete = (): void => {
 
         <CardFooter :class="styles.footer">
             <div :class="styles.paginationRow">
-                <span>Rows:</span>
+                <span>{{ $t('Rows:') }}</span>
                 <Select
                     :model-value="String(pageSize)"
                     @update:model-value="handlePageSizeChange"
@@ -628,21 +640,25 @@ const handleBulkDelete = (): void => {
                     size="sm"
                     @click="clearFilters"
                 >
-                    Reset filters
+                    {{ $t('Reset filters') }}
                 </Button>
             </div>
 
             <div :class="styles.paginationRow">
                 <span>
-                    Page {{ Math.min(currentPage, totalPages) }} of
-                    {{ totalPages }}
+                    {{
+                        $t('Page :current of :total', {
+                            current: Math.min(currentPage, totalPages),
+                            total: totalPages,
+                        })
+                    }}
                 </span>
                 <Button
                     type="button"
                     variant="outline"
                     size="icon"
                     :disabled="currentPage <= 1"
-                    aria-label="Previous page"
+                    :aria-label="$t('Previous page')"
                     @click="currentPage = Math.max(1, currentPage - 1)"
                 >
                     <ChevronLeft :class="styles.iconSmall" />
@@ -652,7 +668,7 @@ const handleBulkDelete = (): void => {
                     variant="outline"
                     size="icon"
                     :disabled="currentPage >= totalPages"
-                    aria-label="Next page"
+                    :aria-label="$t('Next page')"
                     @click="currentPage = Math.min(totalPages, currentPage + 1)"
                 >
                     <ChevronRight :class="styles.iconSmall" />
@@ -665,13 +681,19 @@ const handleBulkDelete = (): void => {
             mode="dialog"
             :title="
                 editMode === 'single'
-                    ? 'Edit Record Details'
-                    : `Bulk Edit ${selectedIds.length} Selected Records`
+                    ? $t('Edit Record Details')
+                    : $t('Bulk Edit :count Selected Records', {
+                          count: selectedIds.length,
+                      })
             "
-            description="Modify fields dynamically or draft formatted notes via Quill."
+            :description="
+                $t(
+                    'Modify fields dynamically or draft formatted notes via Quill.',
+                )
+            "
             :fields="editMode === 'single' ? rowEditorFields : bulkEditorFields"
             :model-value="editingDraft"
-            submit-label="Apply Update"
+            :submit-label="$t('Apply Update')"
             @submit="handleEditorSubmit"
         />
     </Card>

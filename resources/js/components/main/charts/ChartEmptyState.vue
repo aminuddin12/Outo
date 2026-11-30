@@ -11,6 +11,7 @@ import {
     CardHeader,
     CardTitle,
 } from '@/components/ui/card';
+import { useI18n } from '@/composables/useI18n';
 import chartsConfig from '@/configs/main/charts.json';
 import { resolveSlotClasses } from '@/lib/variantConfig';
 import type { MainChartData } from '@/types';
@@ -24,6 +25,8 @@ const props = withDefaults(defineProps<Props>(), {
     density: 'comfortable',
 });
 
+const { t } = useI18n();
+
 const styles = computed(() =>
     resolveSlotClasses(chartsConfig, {
         density: props.density,
@@ -36,16 +39,18 @@ const styles = computed(() =>
         <CardHeader :class="styles.header">
             <div :class="styles.headerText">
                 <div :class="styles.headerMeta">
-                    <CardTitle>{{ props.chart.title }}</CardTitle>
+                    <CardTitle>{{ t(props.chart.title) }}</CardTitle>
                     <InfoTooltip
-                        :title="props.chart.title"
-                        :description="props.chart.tooltipText"
+                        :title="t(props.chart.title)"
+                        :description="t(props.chart.tooltipText)"
                         :label="`About ${props.chart.title}`"
                     />
                 </div>
-                <CardDescription>{{ props.chart.description }}</CardDescription>
+                <CardDescription>{{
+                    t(props.chart.description)
+                }}</CardDescription>
             </div>
-            <Badge variant="outline">Empty</Badge>
+            <Badge variant="outline">{{ t('Empty') }}</Badge>
         </CardHeader>
 
         <CardContent :class="styles.content">
@@ -53,18 +58,22 @@ const styles = computed(() =>
                 <div :class="styles.emptyIconWrap">
                     <BarChart3 :class="styles.emptyIcon" />
                 </div>
-                <p :class="styles.emptyTitle">No database data yet</p>
+                <p :class="styles.emptyTitle">
+                    {{ t('No database data yet') }}
+                </p>
                 <p :class="styles.emptyMessage">
                     {{
-                        props.chart.emptyMessage ??
-                        'Metrics will populate automatically once database activity is recorded.'
+                        t(
+                            props.chart.emptyMessage ??
+                                'Metrics will populate automatically once database activity is recorded.',
+                        )
                     }}
                 </p>
             </div>
         </CardContent>
 
         <CardFooter :class="styles.footer">
-            <span>Live database binding</span>
+            <span>{{ t('Live database binding') }}</span>
             <span>0 {{ props.chart.unit }}</span>
         </CardFooter>
     </Card>

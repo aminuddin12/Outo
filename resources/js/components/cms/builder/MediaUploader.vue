@@ -11,6 +11,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
+import { useI18n } from '@/composables/useI18n';
 import builderConfig from '@/configs/cms/builder.json';
 import { resolveSlotClasses } from '@/lib/variantConfig';
 import type { CmsMediaRecord, CmsPageRecord } from '@/types';
@@ -33,6 +34,7 @@ const emit = defineEmits<{
     select: [item: CmsMediaRecord];
 }>();
 
+const { t } = useI18n();
 const styles = computed(() => resolveSlotClasses(builderConfig));
 
 const fileInputRef = ref<HTMLInputElement | null>(null);
@@ -82,14 +84,15 @@ const uploadFile = async (file: File): Promise<void> => {
         };
 
         if (!response.ok || !json.data) {
-            errorMessage.value = json.message ?? 'Unable to upload media file.';
+            errorMessage.value =
+                json.message ?? t('Unable to upload media file.');
 
             return;
         }
 
         emit('uploaded', json.data);
     } catch {
-        errorMessage.value = 'Network error while uploading media.';
+        errorMessage.value = t('Network error while uploading media.');
     } finally {
         isUploading.value = false;
         if (fileInputRef.value) {
@@ -127,7 +130,7 @@ const handleDelete = async (id: number): Promise<void> => {
             emit('deleted', id);
         }
     } catch {
-        errorMessage.value = 'Unable to delete media asset.';
+        errorMessage.value = t('Unable to delete media asset.');
     }
 };
 
@@ -147,10 +150,10 @@ const copyOptimizedUrl = async (item: CmsMediaRecord): Promise<void> => {
     <div :class="styles.stackCol">
         <div :class="styles.twoCols">
             <div :class="styles.fieldGroup">
-                <Label>Target Page</Label>
+                <Label>{{ t('Target Page') }}</Label>
                 <Select v-model="selectedPageId">
                     <SelectTrigger>
-                        <SelectValue placeholder="Select page" />
+                        <SelectValue :placeholder="t('Select page')" />
                     </SelectTrigger>
                     <SelectContent>
                         <SelectItem
@@ -165,17 +168,21 @@ const copyOptimizedUrl = async (item: CmsMediaRecord): Promise<void> => {
             </div>
 
             <div :class="styles.fieldGroup">
-                <Label>Collection</Label>
+                <Label>{{ t('Collection') }}</Label>
                 <Select v-model="collectionName">
                     <SelectTrigger>
-                        <SelectValue placeholder="Collection" />
+                        <SelectValue :placeholder="t('Collection')" />
                     </SelectTrigger>
                     <SelectContent>
-                        <SelectItem value="gallery">Gallery (WebP)</SelectItem>
-                        <SelectItem value="og_image"
-                            >OpenGraph Image</SelectItem
-                        >
-                        <SelectItem value="creative">Ad Creative</SelectItem>
+                        <SelectItem value="gallery">{{
+                            t('Gallery (WebP)')
+                        }}</SelectItem>
+                        <SelectItem value="og_image">{{
+                            t('OpenGraph Image')
+                        }}</SelectItem>
+                        <SelectItem value="creative">{{
+                            t('Ad Creative')
+                        }}</SelectItem>
                     </SelectContent>
                 </Select>
             </div>
@@ -188,11 +195,18 @@ const copyOptimizedUrl = async (item: CmsMediaRecord): Promise<void> => {
         >
             <UploadCloud :class="styles.iconSm" />
             <p :class="styles.cardTitle">
-                Drop image here or upload for automatic WebP & thumb
-                optimization
+                {{
+                    t(
+                        'Drop image here or upload for automatic WebP & thumb optimization',
+                    )
+                }}
             </p>
             <p :class="styles.cardMeta">
-                JPG, PNG, WEBP, SVG, GIF up to 5 MB via Spatie MediaLibrary
+                {{
+                    t(
+                        'JPG, PNG, WEBP, SVG, GIF up to 5 MB via Spatie MediaLibrary',
+                    )
+                }}
             </p>
             <input
                 ref="fileInputRef"
@@ -210,7 +224,9 @@ const copyOptimizedUrl = async (item: CmsMediaRecord): Promise<void> => {
             >
                 <ImagePlus :class="styles.iconXs" />
                 <span>{{
-                    isUploading ? 'Optimizing & Uploading...' : 'Choose Image'
+                    isUploading
+                        ? t('Optimizing & Uploading...')
+                        : t('Choose Image')
                 }}</span>
             </Button>
             <p v-if="errorMessage" :class="styles.cardMeta">
@@ -247,7 +263,7 @@ const copyOptimizedUrl = async (item: CmsMediaRecord): Promise<void> => {
                             variant="secondary"
                             @click="emit('select', item)"
                         >
-                            Use
+                            {{ t('Use') }}
                         </Button>
                         <Button
                             type="button"

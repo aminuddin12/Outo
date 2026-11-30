@@ -3,6 +3,7 @@ import { Trash2 } from '@lucide/vue';
 import { computed } from 'vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { useI18n } from '@/composables/useI18n';
 import workspaceConfig from '@/configs/cms/workspace.json';
 import { resolveSlotClasses } from '@/lib/variantConfig';
 import type {
@@ -31,6 +32,8 @@ const emit = defineEmits<{
     notify: [payload: { tone: 'success' | 'error'; message: string }];
 }>();
 
+const { t } = useI18n();
+
 const styles = computed(() =>
     resolveSlotClasses(workspaceConfig, {
         density: props.layoutConfig.density,
@@ -58,7 +61,7 @@ const handleMediaUploaded = (item: CmsMediaRecord): void => {
     emit('update:media', [item, ...props.media]);
     emit('notify', {
         tone: 'success',
-        message: 'Media uploaded with WebP optimization.',
+        message: t('Media uploaded with WebP optimization.'),
     });
 };
 
@@ -67,7 +70,7 @@ const handleMediaDeleted = (id: number): void => {
         'update:media',
         props.media.filter((m) => m.id !== id),
     );
-    emit('notify', { tone: 'success', message: 'Media deleted.' });
+    emit('notify', { tone: 'success', message: t('Media deleted.') });
 };
 
 const deleteTag = async (tagId: number): Promise<void> => {
@@ -82,7 +85,7 @@ const deleteTag = async (tagId: number): Promise<void> => {
             'update:tags',
             props.tags.filter((t) => t.id !== tagId),
         );
-        emit('notify', { tone: 'success', message: 'Tag deleted.' });
+        emit('notify', { tone: 'success', message: t('Tag deleted.') });
     }
 };
 </script>
@@ -92,10 +95,13 @@ const deleteTag = async (tagId: number): Promise<void> => {
         <div v-if="moduleSlug === 'media'" :class="styles.panelCard">
             <div :class="styles.panelHeader">
                 <div :class="styles.panelTitleWrap">
-                    <h2 :class="styles.panelTitle">Media Library</h2>
+                    <h2 :class="styles.panelTitle">{{ t('Media Library') }}</h2>
                     <p :class="styles.panelDescription">
-                        Upload and organize optimized public CMS images stored
-                        via Spatie MediaLibrary.
+                        {{
+                            t(
+                                'Upload and organize optimized public CMS images stored via Spatie MediaLibrary.',
+                            )
+                        }}
                     </p>
                 </div>
             </div>
@@ -112,10 +118,15 @@ const deleteTag = async (tagId: number): Promise<void> => {
         <div v-else-if="moduleSlug === 'taxonomies'" :class="styles.panelCard">
             <div :class="styles.panelHeader">
                 <div :class="styles.panelTitleWrap">
-                    <h2 :class="styles.panelTitle">Public Tags & Taxonomies</h2>
+                    <h2 :class="styles.panelTitle">
+                        {{ t('Public Tags & Taxonomies') }}
+                    </h2>
                     <p :class="styles.panelDescription">
-                        Tags stored in Spatie Tags across all published and
-                        draft pages.
+                        {{
+                            t(
+                                'Tags stored in Spatie Tags across all published and draft pages.',
+                            )
+                        }}
                     </p>
                 </div>
             </div>
@@ -123,11 +134,13 @@ const deleteTag = async (tagId: number): Promise<void> => {
                 <table :class="styles.table">
                     <thead>
                         <tr :class="styles.tableHeadRow">
-                            <th :class="styles.tableTh">Name</th>
-                            <th :class="styles.tableTh">Slug</th>
-                            <th :class="styles.tableTh">Type</th>
-                            <th :class="styles.tableTh">Assigned Pages</th>
-                            <th :class="styles.tableTh">Actions</th>
+                            <th :class="styles.tableTh">{{ t('Name') }}</th>
+                            <th :class="styles.tableTh">{{ t('Slug') }}</th>
+                            <th :class="styles.tableTh">{{ t('Type') }}</th>
+                            <th :class="styles.tableTh">
+                                {{ t('Assigned Pages') }}
+                            </th>
+                            <th :class="styles.tableTh">{{ t('Actions') }}</th>
                         </tr>
                     </thead>
                     <tbody>

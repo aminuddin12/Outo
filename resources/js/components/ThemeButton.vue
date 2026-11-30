@@ -13,6 +13,7 @@ import {
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { useAppearance } from '@/composables/useAppearance';
+import { useI18n } from '@/composables/useI18n';
 import themeButtonConfig from '@/configs/ui/theme-button.json';
 import { resolveSlotClasses } from '@/lib/variantConfig';
 import type { Appearance } from '@/types';
@@ -41,23 +42,26 @@ const styles = computed(() =>
 );
 
 const { appearance, resolvedAppearance, updateAppearance } = useAppearance();
+const { t } = useI18n();
 
-const themeOptions: ThemeOption[] = [
-    { value: 'light', label: 'Light', icon: Sun },
-    { value: 'dark', label: 'Dark', icon: Moon },
-    { value: 'system', label: 'System', icon: Monitor },
-];
+const themeOptions = computed<ThemeOption[]>(() => [
+    { value: 'light', label: t('Light'), icon: Sun },
+    { value: 'dark', label: t('Dark'), icon: Moon },
+    { value: 'system', label: t('System'), icon: Monitor },
+]);
 
 const triggerIcon = computed<Component>(() =>
     resolvedAppearance.value === 'dark' ? Moon : Sun,
 );
 
 const triggerLabel = computed<string>(() => {
-    const active = themeOptions.find(
+    const active = themeOptions.value.find(
         (option) => option.value === appearance.value,
     );
 
-    return active ? `Theme: ${active.label}` : 'Toggle theme';
+    return active
+        ? t('Theme: :label', { label: active.label })
+        : t('Toggle theme');
 });
 
 const handleThemeChange = (value: unknown): void => {
@@ -84,7 +88,7 @@ const handleThemeChange = (value: unknown): void => {
         </DropdownMenuTrigger>
 
         <DropdownMenuContent :align="props.align" :class="styles.content">
-            <DropdownMenuLabel>Appearance</DropdownMenuLabel>
+            <DropdownMenuLabel>{{ t('Appearance') }}</DropdownMenuLabel>
             <DropdownMenuSeparator />
             <DropdownMenuRadioGroup
                 :model-value="appearance"

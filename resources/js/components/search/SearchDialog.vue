@@ -20,6 +20,7 @@ import {
     DialogTrigger,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
+import { useI18n } from '@/composables/useI18n';
 import { useNavigation } from '@/composables/useNavigation';
 import searchDialogConfig from '@/configs/ui/search-dialog.json';
 import { cn, toUrl } from '@/lib/utils';
@@ -61,28 +62,29 @@ const query = ref('');
 const activeIndex = ref(0);
 const searchInputContainerRef = ref<HTMLElement | null>(null);
 
+const { t } = useI18n();
 const { mainGroups, subNavigation } = useNavigation();
 
-const defaultAccountEntries: SearchEntry[] = [
+const defaultAccountEntries = computed<SearchEntry[]>(() => [
     {
         id: 'settings-profile',
-        title: 'Profile Settings',
+        title: t('Profile settings'),
         href: '/settings/profile',
-        group: 'Account Settings',
+        group: t('Account Settings'),
     },
     {
         id: 'settings-security',
-        title: 'Security Settings',
+        title: t('Security settings'),
         href: '/settings/security',
-        group: 'Account Settings',
+        group: t('Account Settings'),
     },
     {
         id: 'settings-appearance',
-        title: 'Appearance Settings',
+        title: t('Appearance settings'),
         href: '/settings/appearance',
-        group: 'Account Settings',
+        group: t('Account Settings'),
     },
-];
+]);
 
 const allEntries = computed<SearchEntry[]>(() => {
     if (props.items) {
@@ -122,7 +124,7 @@ const allEntries = computed<SearchEntry[]>(() => {
         }
     }
 
-    for (const entry of defaultAccountEntries) {
+    for (const entry of defaultAccountEntries.value) {
         if (!seenUrls.has(entry.href)) {
             seenUrls.add(entry.href);
             entries.push(entry);
@@ -275,7 +277,7 @@ onBeforeUnmount(() => {
                     variant="outline"
                     size="sm"
                     :class="styles.trigger"
-                    aria-label="Search"
+                    :aria-label="t('Search')"
                     data-test="header-search-trigger"
                 >
                     <span :class="styles.triggerInner">
@@ -283,16 +285,20 @@ onBeforeUnmount(() => {
                             :class="styles.triggerIcon"
                             aria-hidden="true"
                         />
-                        <span :class="styles.triggerLabel">Search...</span>
+                        <span :class="styles.triggerLabel">{{
+                            t('Search...')
+                        }}</span>
                     </span>
                     <kbd :class="styles.shortcutKbd">⌘K</kbd>
                 </Button>
             </DialogTrigger>
 
             <DialogContent :class="styles.dialogContent">
-                <DialogTitle :class="styles.srOnly">Search</DialogTitle>
+                <DialogTitle :class="styles.srOnly">{{
+                    t('Search')
+                }}</DialogTitle>
                 <DialogDescription :class="styles.srOnly">
-                    Search pages, CMS modules, and settings
+                    {{ t('Search pages, CMS modules, and settings') }}
                 </DialogDescription>
 
                 <motion.div
@@ -328,7 +334,9 @@ onBeforeUnmount(() => {
                                 autocorrect="off"
                                 autocapitalize="none"
                                 spellcheck="false"
-                                placeholder="Search pages, CMS, or settings..."
+                                :placeholder="
+                                    t('Search pages, CMS, or settings...')
+                                "
                                 :class="styles.searchInput"
                             />
                             <Button
@@ -364,7 +372,11 @@ onBeforeUnmount(() => {
                                 :transition="{ duration: 0.15 }"
                                 :class="styles.emptyState"
                             >
-                                No results found for "{{ query }}".
+                                {{
+                                    t('No results found for ":query".', {
+                                        query,
+                                    })
+                                }}
                             </motion.div>
 
                             <div v-else key="groups">
@@ -434,16 +446,16 @@ onBeforeUnmount(() => {
                             <span :class="styles.footerHintItem">
                                 <kbd :class="styles.footerKbd">↑</kbd>
                                 <kbd :class="styles.footerKbd">↓</kbd>
-                                <span>Navigate</span>
+                                <span>{{ t('Navigate') }}</span>
                             </span>
                             <span :class="styles.footerHintItem">
                                 <kbd :class="styles.footerKbd">↵</kbd>
-                                <span>Open</span>
+                                <span>{{ t('Open') }}</span>
                             </span>
                         </div>
                         <span :class="styles.footerHintItem">
                             <kbd :class="styles.footerKbd">Esc</kbd>
-                            <span>Close</span>
+                            <span>{{ t('Close') }}</span>
                         </span>
                     </div>
                 </motion.div>
