@@ -10,7 +10,7 @@ class AssignRoleRequest extends FormRequest
     {
         $user = $this->user();
 
-        return $user !== null && ($user->can('users.manage') || $user->hasRole('admin'));
+        return $user !== null && ($user->can('users.manage') || $user->hasAnyRole(['admin', 'superadmin']));
     }
 
     public function rules(): array

@@ -1,0 +1,81 @@
+{
+    "base": {
+        "root": "space-y-4",
+        "topBar": "flex flex-wrap items-center justify-between gap-3",
+        "topLeft": "flex flex-1 flex-wrap items-center gap-2 min-w-[240px]",
+        "searchWrap": "relative flex-1 min-w-[220px] max-w-sm",
+        "searchIcon": "pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground",
+        "searchInput": "pl-9",
+        "topRight": "flex flex-wrap items-center gap-2",
+        "perPageWrap": "flex items-center gap-2",
+        "perPageLabel": "text-xs font-medium text-muted-foreground whitespace-nowrap",
+        "perPageTrigger": "w-24",
+        "activeFilterBar": "flex flex-wrap items-center gap-2 rounded-lg border border-border/70 bg-muted/30 px-3 py-2",
+        "activeFilterText": "text-xs font-medium text-muted-foreground",
+        "activeFilterChip": "inline-flex items-center gap-1 rounded-md border border-border bg-background px-2 py-0.5 text-xs text-foreground",
+        "tableCard": "overflow-hidden rounded-xl border border-border/70 bg-card",
+        "tableScroll": "overflow-x-auto",
+        "table": "w-full border-collapse text-left text-sm",
+        "thead": "border-b border-border/70 bg-muted/35 text-xs tracking-wider text-muted-foreground uppercase",
+        "th": "px-3 py-2.5 align-middle font-semibold whitespace-nowrap",
+        "thActions": "px-3 py-2.5 align-middle font-semibold whitespace-nowrap text-right",
+        "thCheckbox": "w-10 px-3 py-2.5 align-middle",
+        "thButton": "inline-flex items-center gap-1.5 rounded-md px-1.5 py-1 text-left text-xs font-semibold uppercase tracking-wider transition-colors hover:bg-muted hover:text-foreground",
+        "thActiveIndicator": "size-1.5 rounded-full bg-primary",
+        "filterPopover": "z-50 w-64 rounded-lg border border-border bg-popover p-2.5 text-popover-foreground shadow-lg space-y-2",
+        "filterSearchWrap": "relative",
+        "filterSearchIcon": "pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground",
+        "filterSearchInput": "h-8 pl-8 text-xs",
+        "filterOptionsList": "max-h-52 space-y-1 overflow-y-auto pr-1",
+        "filterOptionItem": "flex w-full cursor-pointer items-center justify-between gap-2 rounded-md px-2 py-1.5 text-xs transition-colors hover:bg-accent",
+        "filterOptionLeft": "flex items-center gap-2 min-w-0",
+        "filterOptionLabel": "truncate text-foreground",
+        "filterOptionCount": "text-[11px] text-muted-foreground shrink-0",
+        "filterEmpty": "px-2 py-3 text-center text-xs text-muted-foreground",
+        "filterFooter": "flex items-center justify-between border-t border-border/70 pt-2",
+        "colTogglePopover": "z-50 w-60 rounded-lg border border-border bg-popover p-2.5 text-popover-foreground shadow-lg space-y-1.5",
+        "colToggleTitle": "px-2 pb-1 text-xs font-semibold text-foreground border-b border-border/60",
+        "colToggleItem": "flex w-full cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-xs hover:bg-accent",
+        "tbody": "divide-y divide-border/60",
+        "tr": "transition-colors hover:bg-muted/25",
+        "td": "px-3 py-3 align-middle",
+        "tdMuted": "px-3 py-3 align-middle text-xs text-muted-foreground",
+        "titleCell": "flex items-start gap-2 min-w-[200px]",
+        "titleMeta": "space-y-0.5 min-w-0",
+        "titleText": "font-medium text-foreground truncate",
+        "descText": "text-xs text-muted-foreground line-clamp-1",
+        "noticeButton": "mt-0.5 inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400",
+        "noticeIcon": "size-3.5",
+        "noticeTooltip": "max-w-xs space-y-1 p-1 text-xs",
+        "noticeTooltipTitle": "font-semibold",
+        "noticeTooltipList": "list-disc pl-4 space-y-0.5",
+        "badgeRow": "flex flex-wrap items-center gap-1",
+        "monoSlug": "rounded bg-muted px-2 py-0.5 font-mono text-xs text-foreground",
+        "actionsRow": "flex items-center justify-end gap-1",
+        "emptyCell": "px-4 py-10 text-center text-sm text-muted-foreground",
+        "paginationRow": "flex flex-wrap items-center justify-between gap-3 pt-1",
+        "paginationInfo": "text-xs text-muted-foreground",
+        "paginationControls": "flex items-center gap-2",
+        "iconSm": "size-4",
+        "iconXs": "size-3.5",
+        "actionLink": "inline-flex size-8 items-center justify-center rounded-md border border-transparent text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+    },
+    "variants": {
+        "density": {
+            "compact": {
+                "th": "px-2.5 py-2",
+                "td": "px-2.5 py-2",
+                "tdMuted": "px-2.5 py-2 text-xs text-muted-foreground"
+            },
+            "comfortable": {
+                "th": "px-3 py-2.5",
+                "td": "px-3 py-3",
+                "tdMuted": "px-3 py-3 text-xs text-muted-foreground"
+            }
+        }
+    },
+    "compoundVariants": [],
+    "defaultVariants": {
+        "density": "comfortable"
+    }
+}

@@ -17,6 +17,7 @@ Route::prefix('user')->name('user.')->middleware('auth')->group(function (): voi
     Route::patch('settings', [SettingsController::class, 'update'])->name('settings.update');
 
     Route::get('roles', [RolePermissionController::class, 'roles'])->name('roles.index');
+    Route::delete('roles/{role}', [RolePermissionController::class, 'destroyRole'])->name('roles.destroy');
     Route::get('permissions', [RolePermissionController::class, 'permissions'])->name('permissions.index');
     Route::put('{targetUser}/roles', [RolePermissionController::class, 'assignRoles'])->name('roles.assign');
 });

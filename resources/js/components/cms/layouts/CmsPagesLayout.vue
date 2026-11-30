@@ -1,31 +1,24 @@
 <script setup lang="ts">
 import {
-    ChevronLeft,
-    ChevronRight,
-    Columns3,
-    Download,
+    Activity,
+    AlertTriangle,
+    ArchiveRestore,
+    BarChart3,
     ExternalLink,
+    FileSpreadsheet,
+    FolderOpen,
     Pencil,
     Plus,
-    Save,
-    Search,
     Trash2,
-    Upload,
 } from '@lucide/vue';
-import { computed, reactive, ref } from 'vue';
+import { computed, ref } from 'vue';
+import { CmsTrackerPanel } from '@/components/cms/analytics';
+import { CmsBackupRestorePanel } from '@/components/cms/backup';
+import { CmsInsightPanel } from '@/components/cms/charts';
+import { CmsPageEditorDialog } from '@/components/cms/dialog';
+import { CmsDataTable, type CmsDataColumnDef } from '@/components/cms/tables';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Checkbox } from '@/components/ui/checkbox';
-import {
-    DropdownMenu,
-    DropdownMenuCheckboxItem,
-    DropdownMenuContent,
-    DropdownMenuLabel,
-    DropdownMenuSeparator,
-    DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import {
     Select,
     SelectContent,
@@ -33,6 +26,12 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
+import {
+    Tooltip,
+    TooltipContent,
+    TooltipProvider,
+    TooltipTrigger,
+} from '@/components/ui/tooltip';
 import { useI18n } from '@/composables/useI18n';
 import workspaceConfig from '@/configs/cms/workspace.json';
 import { resolveSlotClasses } from '@/lib/variantConfig';
@@ -40,20 +39,30 @@ import type {
     CmsLayoutConfigData,
     CmsMediaRecord,
     CmsNavigationRecord,
+    CmsPageInsightsData,
     CmsPageRecord,
+    CmsPageTrackerData,
+    CmsSectionRecord,
 } from '@/types';
-import MediaUploader from '../builder/MediaUploader.vue';
-import GestureMotionDialog from './GestureMotionDialog.vue';
+
+type TabKey = 'all' | 'insight' | 'tracker' | 'import_export';
 
 type Props = {
     pages: CmsPageRecord[];
+    sections?: CmsSectionRecord[];
     navigations: CmsNavigationRecord[];
     media: CmsMediaRecord[];
     locales: string[];
     layoutConfig: CmsLayoutConfigData;
+    pageInsights?: CmsPageInsightsData;
+    pageTracker?: CmsPageTrackerData;
 };
 
-const props = defineProps<Props>();
+const props = withDefaults(defineProps<Props>(), {
+    sections: () => [],
+    pageInsights: undefined,
+    pageTracker: undefined,
+});
 
 const emit = defineEmits<{
     'update:pages': [pages: CmsPageRecord[]];
@@ -62,7 +71,6 @@ const emit = defineEmits<{
 }>();
 
 const { t } = useI18n();
-
 const styles = computed(() =>
     resolveSlotClasses(workspaceConfig, {
         density: props.layoutConfig.density,
@@ -70,275 +78,192 @@ const styles = computed(() =>
     }),
 );
 
-type TabKey = 'all' | 'published' | 'drafts' | 'seo' | 'transfer';
-type ColKey =
-    | 'title'
-    | 'slug'
-    | 'navigation'
-    | 'seo'
-    | 'status'
-    | 'sections'
-    | 'updated_at';
-
-const tabs = computed<{ key: TabKey; label: string }[]>(() => [
-    { key: 'all', label: t('All Pages') },
-    { key: 'published', label: t('Published Live') },
-    { key: 'drafts', label: t('Drafts & Hidden') },
-    { key: 'seo', label: t('SEO & Translations') },
-    { key: 'transfer', label: t('Import / Export') },
-]);
-
-const allColumns = computed<{ key: ColKey; label: string }[]>(() => [
-    { key: 'title', label: t('Page Title') },
-    { key: 'slug', label: t('Slug') },
-    { key: 'navigation', label: t('Navigation Preset') },
-    { key: 'seo', label: t('SEO Meta') },
-    { key: 'status', label: t('Status') },
-    { key: 'sections', label: t('Sections') },
-    { key: 'updated_at', label: t('Updated') },
-]);
-
 const activeTab = ref<TabKey>('all');
-const searchQuery = ref('');
-const filterStatus = ref<'all' | 'published' | 'draft'>('all');
-const filterNavVisibility = ref<'all' | 'visible' | 'hidden'>('all');
-const filterPresetId = ref<string>('all');
-const filterTag = ref<string>('all');
-const currentPage = ref(1);
-const perPage = ref('10');
-const selectedIds = ref<number[]>([]);
-const focusedPageId = ref<number | null>(props.pages[0]?.id ?? null);
-const excelImportInput = ref<HTMLInputElement | null>(null);
-const isDialogOpen = ref(false);
-const isSaving = ref(false);
-const dialogSection = ref<'general' | 'seo' | 'translations' | 'media'>(
-    'general',
-);
-const translationLocale = ref<string>(props.locales[0] ?? 'en');
+const selectedIds = ref<(number | string)[]>([]);
+const bulkPresetId = ref<string>('none');
+const isEditorOpen = ref(false);
+const editingPage = ref<CmsPageRecord | null>(null);
+const focusedPageId = ref<number | null>(null);
 
-const visibleCols = reactive<Record<ColKey, boolean>>({
-    title: true,
-    slug: true,
-    navigation: true,
-    seo: true,
-    status: true,
-    sections: true,
-    updated_at: true,
-});
-
-const editDraft = reactive<{
-    id: number | null;
-    title: string;
-    slug: string;
-    description: string;
-    meta_title: string;
-    meta_description: string;
-    meta_keywords: string;
-    canonical_url: string;
-    robots: string;
-    og_title: string;
-    og_description: string;
-    og_image: string;
-    is_published: boolean;
-    is_nav_visible: boolean;
-    sort_order: number;
-    header_navigation_id: string;
-    footer_navigation_id: string;
-    tagsInput: string;
-    localizedTitle: string;
-    localizedDescription: string;
-    localizedMetaTitle: string;
-    localizedMetaDescription: string;
-}>({
-    id: null,
-    title: '',
-    slug: '',
-    description: '',
-    meta_title: '',
-    meta_description: '',
-    meta_keywords: '',
-    canonical_url: '',
-    robots: 'index,follow',
-    og_title: '',
-    og_description: '',
-    og_image: '',
-    is_published: true,
-    is_nav_visible: true,
-    sort_order: 1,
-    header_navigation_id: 'none',
-    footer_navigation_id: 'none',
-    tagsInput: '',
-    localizedTitle: '',
-    localizedDescription: '',
-    localizedMetaTitle: '',
-    localizedMetaDescription: '',
-});
-
-const availableTags = computed(() => {
-    const tagSet = new Set<string>();
-    props.pages.forEach((p) => p.tags?.forEach((t) => tagSet.add(t)));
-
-    return Array.from(tagSet).sort();
-});
-
-const filteredPages = computed(() => {
-    const query = searchQuery.value.trim().toLowerCase();
-
-    return props.pages.filter((pageItem) => {
-        if (activeTab.value === 'published' && !pageItem.is_published) {
-            return false;
-        }
-        if (
-            activeTab.value === 'drafts' &&
-            pageItem.is_published &&
-            pageItem.is_nav_visible
-        ) {
-            return false;
-        }
-        if (filterStatus.value === 'published' && !pageItem.is_published) {
-            return false;
-        }
-        if (filterStatus.value === 'draft' && pageItem.is_published) {
-            return false;
-        }
-        if (
-            filterNavVisibility.value === 'visible' &&
-            !pageItem.is_nav_visible
-        ) {
-            return false;
-        }
-        if (filterNavVisibility.value === 'hidden' && pageItem.is_nav_visible) {
-            return false;
-        }
-        if (
-            filterPresetId.value !== 'all' &&
-            String(pageItem.header_navigation_id ?? 'none') !==
-                filterPresetId.value
-        ) {
-            return false;
-        }
-        if (
-            filterTag.value !== 'all' &&
-            !(pageItem.tags ?? []).includes(filterTag.value)
-        ) {
-            return false;
-        }
-        if (query !== '') {
-            return (
-                pageItem.title.toLowerCase().includes(query) ||
-                pageItem.slug.toLowerCase().includes(query) ||
-                (pageItem.meta_title ?? '').toLowerCase().includes(query)
-            );
-        }
-
-        return true;
-    });
-});
-
-const pageSize = computed(() => Math.max(Number(perPage.value) || 10, 1));
-const totalPages = computed(() =>
-    Math.max(Math.ceil(filteredPages.value.length / pageSize.value), 1),
+const selectedNumericIds = computed<number[]>(() =>
+    selectedIds.value
+        .map((id) => Number(id))
+        .filter((num) => Number.isFinite(num)),
 );
 
-const paginatedPages = computed(() => {
-    const safePage = Math.min(currentPage.value, totalPages.value);
-    const start = (safePage - 1) * pageSize.value;
+const noticeLabels = computed<Record<string, string>>(() => ({
+    missing_seo_meta: t('Missing Meta Title or Meta Description'),
+    missing_og_media: t('No OpenGraph image or video attached'),
+    empty_sections: t('No section blocks assigned to this page'),
+    incomplete_translations: t('Additional language translations incomplete'),
+    pending_review: t('Status is waiting for editorial review'),
+    unpublished_draft: t('Page is currently stored as an unpublished draft'),
+    soft_deleted: t('Page is soft-deleted and hidden from visitors'),
+}));
 
-    return filteredPages.value.slice(start, start + pageSize.value);
-});
+const statusBadgeVariant = (
+    status?: string,
+): 'default' | 'secondary' | 'outline' | 'destructive' => {
+    if (status === 'published') {
+        return 'default';
+    }
+    if (status === 'deleted') {
+        return 'destructive';
+    }
+    if (status === 'need_review') {
+        return 'secondary';
+    }
+
+    return 'outline';
+};
+
+const statusLabel = (status?: string): string => {
+    if (status === 'published') {
+        return t('Published');
+    }
+    if (status === 'need_review') {
+        return t('Need Review');
+    }
+    if (status === 'deleted') {
+        return t('Deleted');
+    }
+
+    return t('Draft');
+};
+
+const tableColumns = computed<CmsDataColumnDef<CmsPageRecord>[]>(() => [
+    {
+        key: 'title',
+        label: t('Title'),
+        filterable: false,
+        hideable: false,
+    },
+    {
+        key: 'slug',
+        label: t('Slug'),
+        filterable: true,
+        hideable: true,
+        defaultVisible: true,
+        filterValue: (row) => `/${row.slug}`,
+    },
+    {
+        key: 'status',
+        label: t('Status'),
+        filterable: true,
+        hideable: true,
+        defaultVisible: true,
+        predefinedOptions: ['published', 'need_review', 'draft', 'deleted'],
+        filterValue: (row) =>
+            row.status ?? (row.is_published ? 'published' : 'draft'),
+        filterOptionLabel: (val) => statusLabel(val),
+    },
+    {
+        key: 'views',
+        label: t('Page Views'),
+        filterable: true,
+        hideable: true,
+        defaultVisible: true,
+        filterValue: (row) => String(row.views_count ?? 0),
+    },
+    {
+        key: 'languages',
+        label: t('Languages'),
+        filterable: true,
+        hideable: true,
+        defaultVisible: true,
+        predefinedOptions: props.locales.filter(
+            (loc): loc is string =>
+                typeof loc === 'string' && loc.trim().length > 0,
+        ),
+        filterValue: (row) =>
+            row.available_locales && row.available_locales.length > 0
+                ? row.available_locales
+                : ['-'],
+        filterOptionLabel: (val) => String(val).toUpperCase(),
+    },
+    {
+        key: 'categories',
+        label: t('Page Categories'),
+        filterable: true,
+        hideable: true,
+        defaultVisible: true,
+        filterValue: (row) =>
+            row.tags && row.tags.length > 0 ? row.tags : ['-'],
+    },
+    {
+        key: 'navigation',
+        label: t('Navigation'),
+        filterable: true,
+        hideable: true,
+        defaultVisible: true,
+        filterValue: (row) => row.header_navigation_name || t('Default'),
+    },
+    {
+        key: 'seo',
+        label: t('SEO Meta'),
+        filterable: true,
+        hideable: true,
+        defaultVisible: false,
+        filterValue: (row) =>
+            row.meta_title ? t('Configured') : t('Missing SEO'),
+    },
+    {
+        key: 'sections',
+        label: t('Sections'),
+        filterable: true,
+        hideable: true,
+        defaultVisible: false,
+        filterValue: (row) => String(row.sections?.length ?? 0),
+    },
+    {
+        key: 'created_by',
+        label: t('Created By'),
+        filterable: true,
+        hideable: true,
+        defaultVisible: true,
+        filterValue: (row) => row.created_by_name || t('System'),
+    },
+    {
+        key: 'updated_by',
+        label: t('Updated By'),
+        filterable: true,
+        hideable: true,
+        defaultVisible: true,
+        filterValue: (row) => row.updated_by_name || t('System'),
+    },
+    {
+        key: 'updated_at',
+        label: t('Updated'),
+        filterable: true,
+        hideable: true,
+        defaultVisible: false,
+        filterValue: (row) =>
+            row.updated_at
+                ? new Date(row.updated_at).toLocaleDateString()
+                : '-',
+    },
+    {
+        key: 'actions',
+        label: t('Actions'),
+        filterable: false,
+        hideable: false,
+        alignRight: true,
+    },
+]);
 
 const activeTargetPage = computed<CmsPageRecord | undefined>(() => {
-    if (selectedIds.value.length > 0) {
-        return props.pages.find((p) => p.id === selectedIds.value[0]);
+    if (selectedNumericIds.value.length > 0) {
+        return props.pages.find((p) => p.id === selectedNumericIds.value[0]);
     }
 
     return (
-        props.pages.find((p) => p.id === focusedPageId.value) ??
-        paginatedPages.value[0]
+        props.pages.find((p) => p.id === focusedPageId.value) ?? props.pages[0]
     );
 });
 
-const allVisibleSelected = computed(
-    () =>
-        paginatedPages.value.length > 0 &&
-        paginatedPages.value.every((p) => selectedIds.value.includes(p.id)),
-);
-
-const toggleAllVisible = (checked: boolean | 'indeterminate'): void => {
-    if (checked === true) {
-        selectedIds.value = Array.from(
-            new Set([
-                ...selectedIds.value,
-                ...paginatedPages.value.map((p) => p.id),
-            ]),
-        );
-    } else {
-        const visibleSet = new Set(paginatedPages.value.map((p) => p.id));
-        selectedIds.value = selectedIds.value.filter(
-            (id) => !visibleSet.has(id),
-        );
-    }
-};
-
-const toggleRowSelection = (
-    id: number,
-    checked: boolean | 'indeterminate',
-): void => {
-    if (checked === true && !selectedIds.value.includes(id)) {
-        selectedIds.value.push(id);
-    } else if (checked !== true) {
-        selectedIds.value = selectedIds.value.filter((item) => item !== id);
-    }
-};
-
-const loadLocaleTranslations = (
-    pageItem: CmsPageRecord,
-    locale: string,
-): void => {
-    translationLocale.value = locale;
-    editDraft.localizedTitle =
-        pageItem.translations?.title?.[locale] ?? pageItem.title ?? '';
-    editDraft.localizedDescription =
-        pageItem.translations?.description?.[locale] ??
-        pageItem.description ??
-        '';
-    editDraft.localizedMetaTitle =
-        pageItem.translations?.meta_title?.[locale] ??
-        pageItem.meta_title ??
-        '';
-    editDraft.localizedMetaDescription =
-        pageItem.translations?.meta_description?.[locale] ??
-        pageItem.meta_description ??
-        '';
-};
-
 const openCreateDialog = (): void => {
-    dialogSection.value = 'general';
-    Object.assign(editDraft, {
-        id: null,
-        title: '',
-        slug: '',
-        description: '',
-        meta_title: '',
-        meta_description: '',
-        meta_keywords: '',
-        canonical_url: '',
-        robots: 'index,follow',
-        og_title: '',
-        og_description: '',
-        og_image: '',
-        is_published: true,
-        is_nav_visible: true,
-        sort_order: props.pages.length + 1,
-        header_navigation_id: 'none',
-        footer_navigation_id: 'none',
-        tagsInput: '',
-        localizedTitle: '',
-        localizedDescription: '',
-        localizedMetaTitle: '',
-        localizedMetaDescription: '',
-    });
-    isDialogOpen.value = true;
+    editingPage.value = null;
+    isEditorOpen.value = true;
 };
 
 const openEditDialog = (pageItem?: CmsPageRecord): void => {
@@ -346,169 +271,29 @@ const openEditDialog = (pageItem?: CmsPageRecord): void => {
     if (!target) {
         return;
     }
-
     focusedPageId.value = target.id;
-    dialogSection.value = 'general';
-    Object.assign(editDraft, {
-        id: target.id,
-        title: target.title,
-        slug: target.slug,
-        description: target.description ?? '',
-        meta_title: target.meta_title ?? '',
-        meta_description: target.meta_description ?? '',
-        meta_keywords: target.meta_keywords ?? '',
-        canonical_url: target.canonical_url ?? '',
-        robots: target.robots ?? 'index,follow',
-        og_title: target.og_title ?? '',
-        og_description: target.og_description ?? '',
-        og_image: target.og_image ?? '',
-        is_published: target.is_published,
-        is_nav_visible: target.is_nav_visible,
-        sort_order: target.sort_order,
-        header_navigation_id: target.header_navigation_id
-            ? String(target.header_navigation_id)
-            : 'none',
-        footer_navigation_id: target.footer_navigation_id
-            ? String(target.footer_navigation_id)
-            : 'none',
-        tagsInput: (target.tags ?? []).join(', '),
-    });
-    loadLocaleTranslations(target, translationLocale.value);
-    isDialogOpen.value = true;
+    editingPage.value = target;
+    isEditorOpen.value = true;
 };
 
-const savePage = async (): Promise<void> => {
-    isSaving.value = true;
-    const isUpdate = editDraft.id !== null;
-    const url = isUpdate
-        ? `/api/v1/cms/pages/${editDraft.id}`
-        : '/api/v1/cms/pages';
-    const method = isUpdate ? 'PATCH' : 'POST';
-
-    const tags = editDraft.tagsInput
-        .split(',')
-        .map((t) => t.trim())
-        .filter((t) => t.length > 0);
-
-    try {
-        const response = await fetch(url, {
-            method,
-            credentials: 'same-origin',
-            headers: {
-                'Content-Type': 'application/json',
-                Accept: 'application/json',
-            },
-            body: JSON.stringify({
-                title: editDraft.title,
-                slug: editDraft.slug,
-                description: editDraft.description || null,
-                meta_title: editDraft.meta_title || null,
-                meta_description: editDraft.meta_description || null,
-                meta_keywords: editDraft.meta_keywords || null,
-                canonical_url: editDraft.canonical_url || null,
-                robots: editDraft.robots || 'index,follow',
-                og_title: editDraft.og_title || null,
-                og_description: editDraft.og_description || null,
-                og_image: editDraft.og_image || null,
-                is_published: editDraft.is_published,
-                is_nav_visible: editDraft.is_nav_visible,
-                sort_order: Number(editDraft.sort_order) || 0,
-                header_navigation_id:
-                    editDraft.header_navigation_id !== 'none'
-                        ? Number(editDraft.header_navigation_id)
-                        : null,
-                footer_navigation_id:
-                    editDraft.footer_navigation_id !== 'none'
-                        ? Number(editDraft.footer_navigation_id)
-                        : null,
-                tags,
-            }),
-        });
-
-        const json = (await response.json().catch(() => ({}))) as {
-            data?: CmsPageRecord;
-            message?: string;
-        };
-
-        if (!response.ok || !json.data) {
-            emit('notify', {
-                tone: 'error',
-                message: json.message ?? 'Unable to save public page.',
-            });
-
-            return;
-        }
-
-        const nextPages = isUpdate
-            ? props.pages.map((p) => (p.id === json.data?.id ? json.data : p))
-            : [...props.pages, json.data];
-
-        emit('update:pages', nextPages);
-        emit('notify', {
-            tone: 'success',
-            message: isUpdate
-                ? `Updated "/${json.data.slug}".`
-                : `Created "/${json.data.slug}".`,
-        });
-        isDialogOpen.value = false;
-    } catch {
-        emit('notify', {
-            tone: 'error',
-            message: 'Network error saving page.',
-        });
-    } finally {
-        isSaving.value = false;
-    }
+const handleEditorSaved = ({
+    page,
+    isUpdate,
+}: {
+    page: CmsPageRecord;
+    isUpdate: boolean;
+}): void => {
+    const nextPages = isUpdate
+        ? props.pages.map((p) => (p.id === page.id ? page : p))
+        : [...props.pages, page];
+    emit('update:pages', nextPages);
 };
 
-const saveTranslation = async (): Promise<void> => {
-    if (!editDraft.id) {
-        return;
-    }
-    isSaving.value = true;
-    try {
-        const response = await fetch(
-            `/api/v1/cms/pages/${editDraft.id}/translations/${translationLocale.value}`,
-            {
-                method: 'PUT',
-                credentials: 'same-origin',
-                headers: {
-                    'Content-Type': 'application/json',
-                    Accept: 'application/json',
-                },
-                body: JSON.stringify({
-                    title: editDraft.localizedTitle,
-                    description: editDraft.localizedDescription,
-                    meta_title: editDraft.localizedMetaTitle,
-                    meta_description: editDraft.localizedMetaDescription,
-                }),
-            },
-        );
-        const json = (await response.json().catch(() => ({}))) as {
-            data?: CmsPageRecord;
-            message?: string;
-        };
-
-        if (response.ok && json.data) {
-            emit(
-                'update:pages',
-                props.pages.map((p) =>
-                    p.id === json.data?.id ? json.data : p,
-                ),
-            );
-            emit('notify', {
-                tone: 'success',
-                message: `Saved ${translationLocale.value.toUpperCase()} translation.`,
-            });
-        } else {
-            emit('notify', {
-                tone: 'error',
-                message: json.message ?? 'Unable to save translation.',
-            });
-        }
-    } finally {
-        isSaving.value = false;
-    }
+const handleRestoredBackup = (restoredPages: CmsPageRecord[]): void => {
+    const map = new Map<number, CmsPageRecord>();
+    props.pages.forEach((p) => map.set(p.id, p));
+    restoredPages.forEach((p) => map.set(p.id, p));
+    emit('update:pages', Array.from(map.values()));
 };
 
 const deletePage = async (pageItem?: CmsPageRecord): Promise<void> => {
@@ -520,32 +305,94 @@ const deletePage = async (pageItem?: CmsPageRecord): Promise<void> => {
     const response = await fetch(`/api/v1/cms/pages/${target.id}`, {
         method: 'DELETE',
         credentials: 'same-origin',
-        headers: { Accept: 'application/json' },
+        headers: {
+            Accept: 'application/json',
+        },
     });
 
     if (response.ok) {
         emit(
             'update:pages',
-            props.pages.filter((p) => p.id !== target.id),
+            props.pages.map((p) =>
+                p.id === target.id
+                    ? {
+                          ...p,
+                          status: 'deleted',
+                          is_published: false,
+                          deleted_at: new Date().toISOString(),
+                      }
+                    : p,
+            ),
         );
-        selectedIds.value = selectedIds.value.filter((id) => id !== target.id);
+        selectedIds.value = selectedIds.value.filter(
+            (id) => Number(id) !== target.id,
+        );
         emit('notify', {
             tone: 'success',
-            message: `Deleted page "/${target.slug}".`,
+            message: `${t('Deleted')} "/${target.slug}".`,
         });
     } else {
         emit('notify', {
             tone: 'error',
-            message: 'Unable to delete page.',
+            message: t('Unable to delete page.'),
+        });
+    }
+};
+
+const restoreSinglePage = async (pageItem: CmsPageRecord): Promise<void> => {
+    const response = await fetch(`/api/v1/cms/pages/${pageItem.id}/restore`, {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: {
+            Accept: 'application/json',
+        },
+    });
+
+    const json = (await response.json().catch(() => ({}))) as {
+        data?: CmsPageRecord;
+    };
+
+    if (response.ok && json.data) {
+        emit(
+            'update:pages',
+            props.pages.map((p) => (p.id === pageItem.id ? json.data! : p)),
+        );
+        emit('notify', {
+            tone: 'success',
+            message: `${t('Restored')} "/${pageItem.slug}".`,
+        });
+    } else {
+        emit('notify', {
+            tone: 'error',
+            message: t('Unable to restore page.'),
         });
     }
 };
 
 const runBulkAction = async (
-    action: 'publish' | 'unpublish' | 'delete',
+    action:
+        | 'publish'
+        | 'unpublish'
+        | 'need_review'
+        | 'draft'
+        | 'delete'
+        | 'restore'
+        | 'assign_navigation',
 ): Promise<void> => {
-    if (selectedIds.value.length === 0) {
+    if (selectedNumericIds.value.length === 0) {
         return;
+    }
+
+    const payload: Record<string, unknown> = {
+        action,
+        ids: selectedNumericIds.value,
+    };
+
+    if (action === 'assign_navigation') {
+        const navId =
+            bulkPresetId.value !== 'none' ? Number(bulkPresetId.value) : null;
+        payload.header_navigation_id = navId;
+        payload.footer_navigation_id = navId;
     }
 
     const response = await fetch('/api/v1/cms/pages/bulk', {
@@ -555,915 +402,498 @@ const runBulkAction = async (
             'Content-Type': 'application/json',
             Accept: 'application/json',
         },
-        body: JSON.stringify({
-            action,
-            ids: selectedIds.value,
-        }),
+        body: JSON.stringify(payload),
     });
 
     if (response.ok) {
-        if (action === 'delete') {
-            const deletedSet = new Set(selectedIds.value);
-            emit(
-                'update:pages',
-                props.pages.filter((p) => !deletedSet.has(p.id)),
-            );
-        } else {
-            const nextPublished = action === 'publish';
-            const selectedSet = new Set(selectedIds.value);
-            emit(
-                'update:pages',
-                props.pages.map((p) =>
-                    selectedSet.has(p.id)
-                        ? { ...p, is_published: nextPublished }
-                        : p,
-                ),
-            );
-        }
-        selectedIds.value = [];
+        const selectedSet = new Set(selectedNumericIds.value);
+        emit(
+            'update:pages',
+            props.pages.map((p) => {
+                if (!selectedSet.has(p.id)) {
+                    return p;
+                }
+                if (action === 'delete') {
+                    return {
+                        ...p,
+                        status: 'deleted',
+                        is_published: false,
+                        deleted_at: new Date().toISOString(),
+                    };
+                }
+                if (action === 'restore') {
+                    return {
+                        ...p,
+                        status: p.is_published ? 'published' : 'draft',
+                        deleted_at: null,
+                    };
+                }
+                if (action === 'publish') {
+                    return { ...p, status: 'published', is_published: true };
+                }
+                if (action === 'need_review') {
+                    return { ...p, status: 'need_review', is_published: false };
+                }
+                if (action === 'draft' || action === 'unpublish') {
+                    return { ...p, status: 'draft', is_published: false };
+                }
+                if (action === 'assign_navigation') {
+                    const navId =
+                        bulkPresetId.value !== 'none'
+                            ? Number(bulkPresetId.value)
+                            : null;
+                    const navObj = props.navigations.find(
+                        (n) => n.id === navId,
+                    );
+
+                    return {
+                        ...p,
+                        header_navigation_id: navId,
+                        footer_navigation_id: navId,
+                        header_navigation_name: navObj?.name ?? null,
+                        footer_navigation_name: navObj?.name ?? null,
+                    };
+                }
+
+                return p;
+            }),
+        );
         emit('notify', {
             tone: 'success',
-            message: `Bulk action (${action}) completed.`,
+            message: `${t('Applied action')} "${action}".`,
+        });
+    } else {
+        emit('notify', {
+            tone: 'error',
+            message: t('Bulk operation failed.'),
         });
     }
 };
 
-const handleExcelImport = async (event: Event): Promise<void> => {
-    const input = event.target as HTMLInputElement;
-    const file = input.files?.[0];
-    if (!file) {
-        return;
-    }
-    const formData = new FormData();
-    formData.append('file', file);
-
-    const response = await fetch('/api/v1/cms/pages/import', {
-        method: 'POST',
-        credentials: 'same-origin',
-        headers: { Accept: 'application/json' },
-        body: formData,
-    });
-    const json = (await response.json().catch(() => ({}))) as {
-        message?: string;
-    };
-    emit('notify', {
-        tone: response.ok ? 'success' : 'error',
-        message: json.message ?? 'Import processed.',
-    });
-    input.value = '';
-};
-
-const handleMediaUploaded = (item: CmsMediaRecord): void => {
-    emit('update:media', [item, ...props.media]);
-    editDraft.og_image = item.optimized_url || item.url;
-};
-
-const handleMediaDeleted = (id: number): void => {
-    emit(
-        'update:media',
-        props.media.filter((m) => m.id !== id),
-    );
-};
+defineExpose({ openCreateDialog, openEditDialog });
 </script>
 
 <template>
-    <div :class="styles.dialogForm">
-        <div v-if="layoutConfig.show_tabs" :class="styles.tabBar">
+    <div :class="styles.panelCard">
+        <div v-if="props.layoutConfig.show_tabs" :class="styles.tabBar">
             <button
-                v-for="tab in tabs"
-                :key="tab.key"
                 type="button"
                 :class="[
                     styles.tabButton,
-                    activeTab === tab.key
+                    activeTab === 'all'
                         ? styles.tabButtonActive
                         : styles.tabButtonInactive,
                 ]"
-                @click="
-                    activeTab = tab.key;
-                    currentPage = 1;
-                "
+                @click="activeTab = 'all'"
             >
-                {{ tab.label }}
+                <FolderOpen :class="styles.iconXs" />
+                <span>{{ t('All Pages') }}</span>
+                <Badge variant="secondary">{{ props.pages.length }}</Badge>
+            </button>
+
+            <button
+                type="button"
+                :class="[
+                    styles.tabButton,
+                    activeTab === 'insight'
+                        ? styles.tabButtonActive
+                        : styles.tabButtonInactive,
+                ]"
+                @click="activeTab = 'insight'"
+            >
+                <BarChart3 :class="styles.iconXs" />
+                <span>{{ t('Insight') }}</span>
+            </button>
+
+            <button
+                type="button"
+                :class="[
+                    styles.tabButton,
+                    activeTab === 'tracker'
+                        ? styles.tabButtonActive
+                        : styles.tabButtonInactive,
+                ]"
+                @click="activeTab = 'tracker'"
+            >
+                <Activity :class="styles.iconXs" />
+                <span>{{ t('Tracker & Performance') }}</span>
+            </button>
+
+            <button
+                type="button"
+                :class="[
+                    styles.tabButton,
+                    activeTab === 'import_export'
+                        ? styles.tabButtonActive
+                        : styles.tabButtonInactive,
+                ]"
+                @click="activeTab = 'import_export'"
+            >
+                <FileSpreadsheet :class="styles.iconXs" />
+                <span>{{ t('Import/Export') }}</span>
             </button>
         </div>
 
-        <div v-if="activeTab === 'transfer'" :class="styles.panelCard">
-            <div :class="styles.panelHeader">
-                <div :class="styles.panelTitleWrap">
-                    <h2 :class="styles.panelTitle">
-                        {{ t('Excel Import & Export') }}
-                    </h2>
-                    <p :class="styles.panelDescription">
-                        {{
-                            t(
-                                'Export live public pages via Maatwebsite Excel or bulk import spreadsheets.',
-                            )
-                        }}
-                    </p>
-                </div>
-            </div>
-            <div :class="styles.panelBody">
-                <div :class="styles.footerActions">
-                    <input
-                        ref="excelImportInput"
-                        type="file"
-                        accept=".xlsx,.xls,.csv"
-                        :class="styles.hiddenInput"
-                        @change="handleExcelImport"
-                    />
-                    <Button
-                        type="button"
-                        variant="outline"
-                        as="a"
-                        href="/api/v1/cms/pages/export"
-                    >
-                        <Download :class="styles.iconXs" />
-                        <span>{{ t('Download public-pages.xlsx') }}</span>
-                    </Button>
-                    <Button type="button" @click="excelImportInput?.click()">
-                        <Upload :class="styles.iconXs" />
-                        <span>{{ t('Import Excel / CSV') }}</span>
-                    </Button>
-                </div>
-            </div>
-        </div>
-
-        <div :class="styles.panelCard">
-            <div :class="styles.panelHeader">
-                <div :class="styles.panelTitleWrap">
-                    <h2 :class="styles.panelTitle">
-                        {{ t('Public Pages Data Table') }}
-                    </h2>
-                    <p :class="styles.panelDescription">
-                        {{
-                            t(
-                                'Live records from public_pages with SEO, per-page navigations, bulk operations, and gesture editor.',
-                            )
-                        }}
-                    </p>
-                </div>
-
-                <Button type="button" size="sm" @click="openCreateDialog">
-                    <Plus :class="styles.iconXs" />
-                    <span>{{ t('New Page') }}</span>
-                </Button>
-            </div>
-
-            <div :class="styles.toolbarRow">
-                <div :class="styles.searchWrap">
-                    <Search :class="styles.searchIcon" />
-                    <Input
-                        v-model="searchQuery"
-                        type="search"
-                        :placeholder="t('Search title, slug, meta...')"
-                        :class="styles.searchInput"
-                    />
-                </div>
-
-                <div :class="styles.footerActions">
-                    <DropdownMenu>
-                        <DropdownMenuTrigger as-child>
-                            <Button type="button" variant="outline" size="sm">
-                                <Columns3 :class="styles.iconXs" />
-                                <span>{{ t('Columns') }}</span>
-                            </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                            <DropdownMenuLabel>
-                                {{ t('Visible Columns') }}
-                            </DropdownMenuLabel>
-                            <DropdownMenuSeparator />
-                            <DropdownMenuCheckboxItem
-                                v-for="col in allColumns"
-                                :key="col.key"
-                                :model-value="visibleCols[col.key]"
-                                @update:model-value="
-                                    (val) =>
-                                        (visibleCols[col.key] = Boolean(val))
-                                "
-                            >
-                                {{ col.label }}
-                            </DropdownMenuCheckboxItem>
-                        </DropdownMenuContent>
-                    </DropdownMenu>
-
-                    <Select v-model="perPage">
-                        <SelectTrigger :class="styles.smallSelect">
-                            <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                            <SelectItem value="5">{{
-                                t(':count rows', { count: 5 })
-                            }}</SelectItem>
-                            <SelectItem value="10">{{
-                                t(':count rows', { count: 10 })
-                            }}</SelectItem>
-                            <SelectItem value="25">{{
-                                t(':count rows', { count: 25 })
-                            }}</SelectItem>
-                            <SelectItem value="50">{{
-                                t(':count rows', { count: 50 })
-                            }}</SelectItem>
-                        </SelectContent>
-                    </Select>
-                </div>
-            </div>
-
-            <div :class="styles.filterGrid">
-                <Select v-model="filterStatus">
-                    <SelectTrigger>
-                        <SelectValue :placeholder="t('Publish status')" />
-                    </SelectTrigger>
-                    <SelectContent>
-                        <SelectItem value="all">{{
-                            t('All Statuses')
-                        }}</SelectItem>
-                        <SelectItem value="published">{{
-                            t('Published Only')
-                        }}</SelectItem>
-                        <SelectItem value="draft">{{
-                            t('Drafts Only')
-                        }}</SelectItem>
-                    </SelectContent>
-                </Select>
-
-                <Select v-model="filterNavVisibility">
-                    <SelectTrigger>
-                        <SelectValue :placeholder="t('Nav visibility')" />
-                    </SelectTrigger>
-                    <SelectContent>
-                        <SelectItem value="all">{{
-                            t('All Menu Visibility')
-                        }}</SelectItem>
-                        <SelectItem value="visible">{{
-                            t('Shown in Nav')
-                        }}</SelectItem>
-                        <SelectItem value="hidden">{{
-                            t('Hidden from Nav')
-                        }}</SelectItem>
-                    </SelectContent>
-                </Select>
-
-                <Select v-model="filterPresetId">
-                    <SelectTrigger>
-                        <SelectValue :placeholder="t('Navigation preset')" />
-                    </SelectTrigger>
-                    <SelectContent>
-                        <SelectItem value="all">{{
-                            t('All Nav Presets')
-                        }}</SelectItem>
-                        <SelectItem value="none">{{
-                            t('System Auto Menu')
-                        }}</SelectItem>
-                        <SelectItem
-                            v-for="nav in navigations"
-                            :key="nav.id"
-                            :value="String(nav.id)"
-                        >
-                            {{ nav.name }}
-                        </SelectItem>
-                    </SelectContent>
-                </Select>
-
-                <Select v-model="filterTag">
-                    <SelectTrigger>
-                        <SelectValue :placeholder="t('Filter tag')" />
-                    </SelectTrigger>
-                    <SelectContent>
-                        <SelectItem value="all">{{ t('All Tags') }}</SelectItem>
-                        <SelectItem
-                            v-for="tag in availableTags"
-                            :key="tag"
-                            :value="tag"
-                        >
-                            {{ tag }}
-                        </SelectItem>
-                    </SelectContent>
-                </Select>
-            </div>
-
-            <div v-if="selectedIds.length > 0" :class="styles.bulkBar">
-                <span :class="styles.rowTitle">
-                    {{
-                        t(':count page(s) selected', {
-                            count: selectedIds.length,
-                        })
-                    }}
-                </span>
-                <div :class="styles.bulkActions">
-                    <Button
-                        type="button"
-                        size="sm"
-                        variant="outline"
-                        @click="runBulkAction('publish')"
-                    >
-                        {{ t('Publish Selected') }}
-                    </Button>
-                    <Button
-                        type="button"
-                        size="sm"
-                        variant="outline"
-                        @click="runBulkAction('unpublish')"
-                    >
-                        {{ t('Set Draft') }}
-                    </Button>
-                    <Button
-                        type="button"
-                        size="sm"
-                        variant="destructive"
-                        @click="runBulkAction('delete')"
-                    >
-                        {{ t('Bulk Delete') }}
-                    </Button>
-                </div>
-            </div>
-
-            <div :class="styles.tableWrap">
-                <table :class="styles.table">
-                    <thead>
-                        <tr :class="styles.tableHeadRow">
-                            <th :class="styles.tableTh">
-                                <Checkbox
-                                    :model-value="allVisibleSelected"
-                                    @update:model-value="toggleAllVisible"
-                                />
-                            </th>
-                            <th
-                                v-if="visibleCols.title"
-                                :class="styles.tableTh"
-                            >
-                                {{ t('Page Title') }}
-                            </th>
-                            <th v-if="visibleCols.slug" :class="styles.tableTh">
-                                {{ t('URL Slug') }}
-                            </th>
-                            <th
-                                v-if="visibleCols.navigation"
-                                :class="styles.tableTh"
-                            >
-                                {{ t('Navigation Preset') }}
-                            </th>
-                            <th v-if="visibleCols.seo" :class="styles.tableTh">
-                                {{ t('SEO & Locales') }}
-                            </th>
-                            <th
-                                v-if="visibleCols.status"
-                                :class="styles.tableTh"
-                            >
-                                {{ t('Status') }}
-                            </th>
-                            <th
-                                v-if="visibleCols.sections"
-                                :class="styles.tableTh"
-                            >
-                                {{ t('Blocks') }}
-                            </th>
-                            <th
-                                v-if="visibleCols.updated_at"
-                                :class="styles.tableTh"
-                            >
-                                {{ t('Updated') }}
-                            </th>
-                            <th :class="styles.tableTh">{{ t('Actions') }}</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr
-                            v-for="pageItem in paginatedPages"
-                            :key="pageItem.id"
-                            :class="styles.tableRow"
-                            @click="focusedPageId = pageItem.id"
-                        >
-                            <td :class="styles.tableTd" @click.stop>
-                                <Checkbox
-                                    :model-value="
-                                        selectedIds.includes(pageItem.id)
-                                    "
-                                    @update:model-value="
-                                        (val) =>
-                                            toggleRowSelection(pageItem.id, val)
-                                    "
-                                />
-                            </td>
-                            <td
-                                v-if="visibleCols.title"
-                                :class="styles.tableTd"
-                            >
-                                <div :class="styles.rowTitle">
-                                    {{ pageItem.title }}
-                                </div>
-                                <div :class="styles.rowSub">
-                                    {{
-                                        pageItem.description ||
-                                        t('No summary set')
-                                    }}
-                                </div>
-                            </td>
-                            <td v-if="visibleCols.slug" :class="styles.tableTd">
-                                <Badge variant="outline">
-                                    /{{ pageItem.slug }}
-                                </Badge>
-                            </td>
-                            <td
-                                v-if="visibleCols.navigation"
-                                :class="styles.tableTd"
-                            >
-                                <span :class="styles.rowSub">
-                                    {{
-                                        pageItem.header_navigation_name ||
-                                        t('Auto Menu')
-                                    }}
-                                </span>
-                            </td>
-                            <td v-if="visibleCols.seo" :class="styles.tableTd">
-                                <div :class="styles.badgeGroup">
-                                    <Badge variant="secondary">
-                                        {{ pageItem.robots || 'index,follow' }}
-                                    </Badge>
-                                    <Badge
-                                        v-for="tag in pageItem.tags ?? []"
-                                        :key="tag"
-                                        variant="outline"
-                                    >
-                                        {{ tag }}
-                                    </Badge>
-                                </div>
-                            </td>
-                            <td
-                                v-if="visibleCols.status"
-                                :class="styles.tableTd"
-                            >
-                                <Badge
-                                    :variant="
-                                        pageItem.is_published
-                                            ? 'default'
-                                            : 'secondary'
-                                    "
-                                >
-                                    {{
-                                        pageItem.is_published
-                                            ? t('Published')
-                                            : t('Draft')
-                                    }}
-                                </Badge>
-                            </td>
-                            <td
-                                v-if="visibleCols.sections"
-                                :class="styles.tableTd"
-                            >
-                                <Badge variant="outline">
-                                    {{
-                                        t(':count blocks', {
-                                            count:
-                                                pageItem.sections?.length ?? 0,
-                                        })
-                                    }}
-                                </Badge>
-                            </td>
-                            <td
-                                v-if="visibleCols.updated_at"
-                                :class="styles.tableTd"
-                            >
-                                <span :class="styles.rowSub">
-                                    {{
-                                        pageItem.updated_at
-                                            ? pageItem.updated_at.slice(0, 10)
-                                            : t('Synced')
-                                    }}
-                                </span>
-                            </td>
-                            <td :class="styles.tableTd" @click.stop>
-                                <div :class="styles.rowActions">
-                                    <Button
-                                        type="button"
-                                        size="icon"
-                                        variant="ghost"
-                                        as="a"
-                                        :href="
-                                            pageItem.slug === 'home'
-                                                ? '/'
-                                                : `/${pageItem.slug}`
-                                        "
-                                        target="_blank"
-                                    >
-                                        <ExternalLink :class="styles.iconXs" />
-                                    </Button>
-                                    <Button
-                                        type="button"
-                                        size="sm"
-                                        variant="outline"
-                                        @click="openEditDialog(pageItem)"
-                                    >
-                                        <Pencil :class="styles.iconXs" />
-                                        <span>{{ t('Edit') }}</span>
-                                    </Button>
-                                    <Button
-                                        type="button"
-                                        size="icon"
-                                        variant="destructive"
-                                        @click="deletePage(pageItem)"
-                                    >
-                                        <Trash2 :class="styles.iconXs" />
-                                    </Button>
-                                </div>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-
-            <div :class="styles.paginationBar">
-                <span :class="styles.rowSub">
-                    {{
-                        t('Showing :count of :total pages', {
-                            count: paginatedPages.length,
-                            total: filteredPages.length,
-                        })
-                    }}
-                </span>
-                <div :class="styles.footerActions">
-                    <Button
-                        type="button"
-                        size="sm"
-                        variant="outline"
-                        :disabled="currentPage <= 1"
-                        @click="currentPage -= 1"
-                    >
-                        <ChevronLeft :class="styles.iconXs" />
-                        <span>{{ t('Prev') }}</span>
-                    </Button>
-                    <span :class="styles.pageTitle">
-                        {{
-                            t('Page :current / :total', {
-                                current: currentPage,
-                                total: totalPages,
-                            })
-                        }}
-                    </span>
-                    <Button
-                        type="button"
-                        size="sm"
-                        variant="outline"
-                        :disabled="currentPage >= totalPages"
-                        @click="currentPage += 1"
-                    >
-                        <span>{{ t('Next') }}</span>
-                        <ChevronRight :class="styles.iconXs" />
-                    </Button>
-                </div>
-            </div>
-        </div>
-
-        <div :class="styles.footerBar">
-            <div :class="styles.panelTitleWrap">
-                <p :class="styles.rowTitle">
-                    {{ t('Selected Page Actions') }}
-                    <span v-if="activeTargetPage">
-                        — {{ activeTargetPage.title }} (/{{
-                            activeTargetPage.slug
-                        }})
-                    </span>
-                </p>
-                <p :class="styles.rowSub">
-                    {{
-                        t(
-                            'Open the gesture-driven editor sheet or remove the selected public page.',
-                        )
-                    }}
-                </p>
-            </div>
-
-            <div :class="styles.footerActions">
-                <Button
-                    type="button"
-                    variant="outline"
-                    :disabled="!activeTargetPage"
-                    @click="openEditDialog(activeTargetPage)"
-                >
-                    <Pencil :class="styles.iconXs" />
-                    <span>{{ t('Edit Page') }}</span>
-                </Button>
-                <Button
-                    type="button"
-                    variant="destructive"
-                    :disabled="!activeTargetPage"
-                    @click="deletePage(activeTargetPage)"
-                >
-                    <Trash2 :class="styles.iconXs" />
-                    <span>{{ t('Delete Page') }}</span>
-                </Button>
-            </div>
-        </div>
-
-        <GestureMotionDialog
-            v-model:open="isDialogOpen"
-            :title="
-                editDraft.id
-                    ? t('Edit Page: :title', { title: editDraft.title })
-                    : t('Create Public Page')
-            "
-            :description="
-                t(
-                    'Gesture-driven editor sheet — drag handle down to dismiss, or update routing, navigation presets, SEO, translations, and media.',
-                )
-            "
-            width="xl"
-        >
-            <div :class="styles.dialogForm">
-                <div :class="styles.tabBar">
-                    <button
-                        type="button"
-                        :class="[
-                            styles.tabButton,
-                            dialogSection === 'general'
-                                ? styles.tabButtonActive
-                                : styles.tabButtonInactive,
-                        ]"
-                        @click="dialogSection = 'general'"
-                    >
-                        {{ t('General & Navigation') }}
-                    </button>
-                    <button
-                        type="button"
-                        :class="[
-                            styles.tabButton,
-                            dialogSection === 'seo'
-                                ? styles.tabButtonActive
-                                : styles.tabButtonInactive,
-                        ]"
-                        @click="dialogSection = 'seo'"
-                    >
-                        {{ t('SEO & OpenGraph') }}
-                    </button>
-                    <button
-                        v-if="editDraft.id"
-                        type="button"
-                        :class="[
-                            styles.tabButton,
-                            dialogSection === 'translations'
-                                ? styles.tabButtonActive
-                                : styles.tabButtonInactive,
-                        ]"
-                        @click="dialogSection = 'translations'"
-                    >
-                        {{ t('Translations') }}
-                    </button>
-                    <button
-                        v-if="editDraft.id"
-                        type="button"
-                        :class="[
-                            styles.tabButton,
-                            dialogSection === 'media'
-                                ? styles.tabButtonActive
-                                : styles.tabButtonInactive,
-                        ]"
-                        @click="dialogSection = 'media'"
-                    >
-                        {{ t('Media Upload') }}
-                    </button>
-                </div>
-
+        <div :class="styles.panelBody">
+            <template v-if="activeTab === 'all'">
                 <div
-                    v-if="dialogSection === 'general'"
-                    :class="styles.formGrid"
+                    v-if="selectedNumericIds.length > 0"
+                    :class="styles.bulkBar"
                 >
-                    <div :class="styles.formField">
-                        <Label>{{ t('Page Title') }}</Label>
-                        <Input v-model="editDraft.title" />
-                    </div>
-                    <div :class="styles.formField">
-                        <Label>{{ t('URL Slug') }}</Label>
-                        <Input v-model="editDraft.slug" />
-                    </div>
-                    <div :class="styles.formFieldFull">
-                        <Label>{{ t('Description') }}</Label>
-                        <textarea
-                            v-model="editDraft.description"
-                            rows="2"
-                            :class="styles.textarea"
-                        />
-                    </div>
-                    <div :class="styles.formField">
-                        <Label>{{
-                            t('Custom Header Navigation Preset')
-                        }}</Label>
-                        <Select v-model="editDraft.header_navigation_id">
-                            <SelectTrigger>
-                                <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value="none">
-                                    {{ t('System Default Menu') }}
-                                </SelectItem>
-                                <SelectItem
-                                    v-for="nav in navigations"
-                                    :key="nav.id"
-                                    :value="String(nav.id)"
-                                >
-                                    {{ nav.name }}
-                                </SelectItem>
-                            </SelectContent>
-                        </Select>
-                    </div>
-                    <div :class="styles.formField">
-                        <Label>{{ t('Custom Footer Preset') }}</Label>
-                        <Select v-model="editDraft.footer_navigation_id">
-                            <SelectTrigger>
-                                <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value="none">
-                                    {{ t('Inherit Header / Default') }}
-                                </SelectItem>
-                                <SelectItem
-                                    v-for="nav in navigations"
-                                    :key="nav.id"
-                                    :value="String(nav.id)"
-                                >
-                                    {{ nav.name }}
-                                </SelectItem>
-                            </SelectContent>
-                        </Select>
-                    </div>
-                    <div :class="styles.formField">
-                        <Label>{{ t('Tags (comma separated)') }}</Label>
-                        <Input
-                            v-model="editDraft.tagsInput"
-                            placeholder="promo, campaign, launch"
-                        />
-                    </div>
-                    <div :class="styles.formField">
-                        <Label>{{ t('Sort Order') }}</Label>
-                        <Input
-                            v-model.number="editDraft.sort_order"
-                            type="number"
-                        />
-                    </div>
-                    <div :class="styles.switchRow">
-                        <div>
-                            <p :class="styles.rowTitle">{{ t('Published') }}</p>
-                            <p :class="styles.rowSub">
-                                {{
-                                    t(
-                                        'Allow public visitors to access this page.',
-                                    )
-                                }}
-                            </p>
-                        </div>
-                        <Checkbox
-                            :model-value="editDraft.is_published"
-                            @update:model-value="
-                                (val) => (editDraft.is_published = Boolean(val))
-                            "
-                        />
-                    </div>
-                    <div :class="styles.switchRow">
-                        <div>
-                            <p :class="styles.rowTitle">
-                                {{ t('Show in Nav Menu') }}
-                            </p>
-                            <p :class="styles.rowSub">
-                                {{
-                                    t('Include in automatic navigation menus.')
-                                }}
-                            </p>
-                        </div>
-                        <Checkbox
-                            :model-value="editDraft.is_nav_visible"
-                            @update:model-value="
-                                (val) =>
-                                    (editDraft.is_nav_visible = Boolean(val))
-                            "
-                        />
-                    </div>
-                </div>
-
-                <div v-if="dialogSection === 'seo'" :class="styles.formGrid">
-                    <div :class="styles.formField">
-                        <Label>{{ t('Meta Title') }}</Label>
-                        <Input v-model="editDraft.meta_title" />
-                    </div>
-                    <div :class="styles.formField">
-                        <Label>{{ t('Robots Directive') }}</Label>
-                        <Input v-model="editDraft.robots" />
-                    </div>
-                    <div :class="styles.formFieldFull">
-                        <Label>{{ t('Meta Description') }}</Label>
-                        <textarea
-                            v-model="editDraft.meta_description"
-                            rows="2"
-                            :class="styles.textarea"
-                        />
-                    </div>
-                    <div :class="styles.formField">
-                        <Label>{{ t('Meta Keywords') }}</Label>
-                        <Input v-model="editDraft.meta_keywords" />
-                    </div>
-                    <div :class="styles.formField">
-                        <Label>{{ t('Canonical URL') }}</Label>
-                        <Input v-model="editDraft.canonical_url" />
-                    </div>
-                    <div :class="styles.formField">
-                        <Label>{{ t('OpenGraph Title') }}</Label>
-                        <Input v-model="editDraft.og_title" />
-                    </div>
-                    <div :class="styles.formField">
-                        <Label>{{ t('OpenGraph Image URL') }}</Label>
-                        <Input v-model="editDraft.og_image" />
-                    </div>
-                </div>
-
-                <div
-                    v-if="dialogSection === 'translations' && editDraft.id"
-                    :class="styles.formGrid"
-                >
-                    <div :class="styles.formFieldFull">
-                        <Label>{{ t('Target Locale') }}</Label>
-                        <Select
-                            :model-value="translationLocale"
-                            @update:model-value="
-                                (val) => {
-                                    const current = pages.find(
-                                        (p) => p.id === editDraft.id,
-                                    );
-                                    if (current && typeof val === 'string') {
-                                        loadLocaleTranslations(current, val);
-                                    }
-                                }
-                            "
-                        >
-                            <SelectTrigger>
-                                <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectItem
-                                    v-for="locale in locales"
-                                    :key="locale"
-                                    :value="locale"
-                                >
-                                    {{ locale.toUpperCase() }}
-                                </SelectItem>
-                            </SelectContent>
-                        </Select>
-                    </div>
-                    <div :class="styles.formField">
-                        <Label>{{ t('Translated Title') }}</Label>
-                        <Input v-model="editDraft.localizedTitle" />
-                    </div>
-                    <div :class="styles.formField">
-                        <Label>{{ t('Translated Meta Title') }}</Label>
-                        <Input v-model="editDraft.localizedMetaTitle" />
-                    </div>
-                    <div :class="styles.formFieldFull">
-                        <Label>{{ t('Translated Description') }}</Label>
-                        <textarea
-                            v-model="editDraft.localizedDescription"
-                            rows="2"
-                            :class="styles.textarea"
-                        />
-                    </div>
-                    <div :class="styles.formFieldFull">
+                    <span :class="styles.rowTitle">
+                        {{ selectedNumericIds.length }} {{ t('selected') }}
+                    </span>
+                    <div :class="styles.bulkActions">
                         <Button
-                            type="button"
-                            variant="secondary"
-                            :disabled="isSaving"
-                            @click="saveTranslation"
+                            variant="outline"
+                            size="sm"
+                            @click="runBulkAction('publish')"
                         >
-                            {{
-                                t('Save :locale Translation', {
-                                    locale: translationLocale.toUpperCase(),
-                                })
-                            }}
+                            {{ t('Publish') }}
+                        </Button>
+                        <Button
+                            variant="outline"
+                            size="sm"
+                            @click="runBulkAction('need_review')"
+                        >
+                            {{ t('Need Review') }}
+                        </Button>
+                        <Button
+                            variant="outline"
+                            size="sm"
+                            @click="runBulkAction('draft')"
+                        >
+                            {{ t('Draft') }}
+                        </Button>
+                        <Button
+                            variant="outline"
+                            size="sm"
+                            @click="runBulkAction('restore')"
+                        >
+                            {{ t('Restore') }}
+                        </Button>
+                        <Button
+                            variant="destructive"
+                            size="sm"
+                            @click="runBulkAction('delete')"
+                        >
+                            {{ t('Delete') }}
+                        </Button>
+                        <Select v-model="bulkPresetId">
+                            <SelectTrigger :class="styles.mediumSelect">
+                                <SelectValue
+                                    :placeholder="t('Assign Nav Preset')"
+                                />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="none">
+                                    {{ t('Default Preset') }}
+                                </SelectItem>
+                                <SelectItem
+                                    v-for="nav in props.navigations"
+                                    :key="nav.id"
+                                    :value="String(nav.id)"
+                                >
+                                    {{ nav.name }}
+                                </SelectItem>
+                            </SelectContent>
+                        </Select>
+                        <Button
+                            variant="secondary"
+                            size="sm"
+                            @click="runBulkAction('assign_navigation')"
+                        >
+                            {{ t('Apply Nav') }}
                         </Button>
                     </div>
                 </div>
 
-                <MediaUploader
-                    v-if="dialogSection === 'media' && editDraft.id"
-                    :media="media"
-                    :pages="pages"
-                    :default-page-id="editDraft.id"
-                    @uploaded="handleMediaUploaded"
-                    @deleted="handleMediaDeleted"
-                />
-            </div>
-
-            <template #footer>
-                <Button
-                    type="button"
-                    variant="outline"
-                    @click="isDialogOpen = false"
+                <CmsDataTable
+                    v-model:selected-ids="selectedIds"
+                    :rows="props.pages"
+                    :columns="tableColumns"
+                    :search-fields="[
+                        'title',
+                        'slug',
+                        'meta_title',
+                        'created_by_name',
+                        'updated_by_name',
+                    ]"
+                    :density="
+                        props.layoutConfig.density === 'compact'
+                            ? 'compact'
+                            : 'comfortable'
+                    "
+                    :initial-per-page="25"
+                    :page-size-options="[25, 50, 100, 250]"
+                    :search-placeholder="
+                        t('Search pages by title, slug, meta, or author...')
+                    "
                 >
-                    {{ t('Close') }}
-                </Button>
-                <Button type="button" :disabled="isSaving" @click="savePage">
-                    <Save :class="styles.iconXs" />
-                    <span>{{
-                        isSaving ? t('Saving...') : t('Save Page')
-                    }}</span>
-                </Button>
+                    <template #toolbar>
+                        <Button size="sm" @click="openCreateDialog">
+                            <Plus :class="styles.iconXs" />
+                            <span>{{ t('New Page') }}</span>
+                        </Button>
+                    </template>
+
+                    <template #cell-title="{ row, styles: tStyles }">
+                        <div :class="tStyles.titleCell">
+                            <TooltipProvider
+                                v-if="(row.system_notices ?? []).length > 0"
+                            >
+                                <Tooltip>
+                                    <TooltipTrigger as-child>
+                                        <button
+                                            type="button"
+                                            :class="tStyles.noticeButton"
+                                        >
+                                            <AlertTriangle
+                                                :class="tStyles.noticeIcon"
+                                            />
+                                        </button>
+                                    </TooltipTrigger>
+                                    <TooltipContent
+                                        :class="tStyles.noticeTooltip"
+                                    >
+                                        <div
+                                            :class="tStyles.noticeTooltipTitle"
+                                        >
+                                            {{ t('System Suggestions') }}
+                                        </div>
+                                        <ul :class="tStyles.noticeTooltipList">
+                                            <li
+                                                v-for="code in row.system_notices"
+                                                :key="code"
+                                            >
+                                                {{ noticeLabels[code] ?? code }}
+                                            </li>
+                                        </ul>
+                                    </TooltipContent>
+                                </Tooltip>
+                            </TooltipProvider>
+
+                            <div :class="tStyles.titleMeta">
+                                <div :class="tStyles.titleText">
+                                    {{ row.title }}
+                                </div>
+                                <div
+                                    v-if="row.description"
+                                    :class="tStyles.descText"
+                                >
+                                    {{ row.description }}
+                                </div>
+                            </div>
+                        </div>
+                    </template>
+
+                    <template #cell-slug="{ row, styles: tStyles }">
+                        <span :class="tStyles.monoSlug">/{{ row.slug }}</span>
+                    </template>
+
+                    <template #cell-status="{ row }">
+                        <Badge :variant="statusBadgeVariant(row.status)">
+                            {{ statusLabel(row.status) }}
+                        </Badge>
+                    </template>
+
+                    <template #cell-views="{ row, styles: tStyles }">
+                        <span :class="tStyles.tdMuted">
+                            {{ row.views_count ?? 0 }}
+                        </span>
+                    </template>
+
+                    <template #cell-languages="{ row, styles: tStyles }">
+                        <div :class="tStyles.badgeRow">
+                            <Badge
+                                v-for="loc in row.available_locales ?? []"
+                                :key="loc"
+                                variant="secondary"
+                            >
+                                {{ loc.toUpperCase() }}
+                            </Badge>
+                            <span
+                                v-if="
+                                    (row.available_locales ?? []).length === 0
+                                "
+                                :class="tStyles.tdMuted"
+                            >
+                                -
+                            </span>
+                        </div>
+                    </template>
+
+                    <template #cell-categories="{ row, styles: tStyles }">
+                        <div :class="tStyles.badgeRow">
+                            <Badge
+                                v-for="tag in row.tags ?? []"
+                                :key="tag"
+                                variant="outline"
+                            >
+                                {{ tag }}
+                            </Badge>
+                            <span
+                                v-if="(row.tags ?? []).length === 0"
+                                :class="tStyles.tdMuted"
+                            >
+                                -
+                            </span>
+                        </div>
+                    </template>
+
+                    <template #cell-navigation="{ row, styles: tStyles }">
+                        <span :class="tStyles.tdMuted">
+                            {{ row.header_navigation_name || t('Default') }}
+                        </span>
+                    </template>
+
+                    <template #cell-seo="{ row, styles: tStyles }">
+                        <Badge
+                            :variant="row.meta_title ? 'secondary' : 'outline'"
+                        >
+                            {{
+                                row.meta_title
+                                    ? t('Configured')
+                                    : t('Missing SEO')
+                            }}
+                        </Badge>
+                        <span
+                            v-if="row.og_media_type === 'video'"
+                            :class="tStyles.tdMuted"
+                        >
+                            (Video)
+                        </span>
+                    </template>
+
+                    <template #cell-sections="{ row }">
+                        <Badge variant="outline">
+                            {{ row.sections?.length ?? 0 }}
+                        </Badge>
+                    </template>
+
+                    <template #cell-created_by="{ row, styles: tStyles }">
+                        <span :class="tStyles.tdMuted">
+                            {{ row.created_by_name || t('System') }}
+                        </span>
+                    </template>
+
+                    <template #cell-updated_by="{ row, styles: tStyles }">
+                        <span :class="tStyles.tdMuted">
+                            {{ row.updated_by_name || t('System') }}
+                        </span>
+                    </template>
+
+                    <template #cell-updated_at="{ row, styles: tStyles }">
+                        <span :class="tStyles.tdMuted">
+                            {{
+                                row.updated_at
+                                    ? new Date(
+                                          row.updated_at,
+                                      ).toLocaleDateString()
+                                    : '-'
+                            }}
+                        </span>
+                    </template>
+
+                    <template #cell-actions="{ row, styles: tStyles }">
+                        <div :class="tStyles.actionsRow">
+                            <a
+                                v-if="row.status !== 'deleted'"
+                                :href="`/${row.slug}`"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                :class="tStyles.actionLink"
+                            >
+                                <ExternalLink :class="tStyles.iconXs" />
+                            </a>
+                            <Button
+                                variant="ghost"
+                                size="icon-sm"
+                                @click="openEditDialog(row)"
+                            >
+                                <Pencil :class="tStyles.iconXs" />
+                            </Button>
+                            <Button
+                                v-if="row.status === 'deleted'"
+                                variant="ghost"
+                                size="icon-sm"
+                                @click="restoreSinglePage(row)"
+                            >
+                                <ArchiveRestore :class="tStyles.iconXs" />
+                            </Button>
+                            <Button
+                                v-else
+                                variant="ghost"
+                                size="icon-sm"
+                                @click="deletePage(row)"
+                            >
+                                <Trash2 :class="tStyles.iconXs" />
+                            </Button>
+                        </div>
+                    </template>
+                </CmsDataTable>
             </template>
-        </GestureMotionDialog>
+
+            <CmsInsightPanel
+                v-else-if="activeTab === 'insight'"
+                :insights="props.pageInsights"
+            />
+
+            <CmsTrackerPanel
+                v-else-if="activeTab === 'tracker'"
+                :tracker="props.pageTracker"
+            />
+
+            <CmsBackupRestorePanel
+                v-else-if="activeTab === 'import_export'"
+                :pages="props.pages"
+                :table-selected-ids="selectedNumericIds"
+                @restored="handleRestoredBackup"
+                @notify="emit('notify', $event)"
+            />
+        </div>
+
+        <div :class="styles.footerBar">
+            <span :class="styles.rowSub">
+                {{
+                    activeTargetPage
+                        ? `${t('Active target')}: ${activeTargetPage.title} (/${activeTargetPage.slug})`
+                        : t('Select a page to inspect or edit.')
+                }}
+            </span>
+            <div :class="styles.footerActions">
+                <Button
+                    variant="outline"
+                    size="sm"
+                    :disabled="!activeTargetPage"
+                    @click="openEditDialog()"
+                >
+                    <Pencil :class="styles.iconXs" />
+                    {{ t('Edit') }}
+                </Button>
+                <Button
+                    variant="destructive"
+                    size="sm"
+                    :disabled="!activeTargetPage"
+                    @click="deletePage()"
+                >
+                    <Trash2 :class="styles.iconXs" />
+                    {{ t('Delete Page') }}
+                </Button>
+            </div>
+        </div>
+
+        <CmsPageEditorDialog
+            v-model:open="isEditorOpen"
+            :page="editingPage"
+            :sections-catalog="props.sections"
+            :navigations="props.navigations"
+            :media="props.media"
+            :locales="props.locales"
+            :default-sort-order="props.pages.length + 1"
+            @saved="handleEditorSaved"
+            @update:media="emit('update:media', $event)"
+            @notify="emit('notify', $event)"
+        />
     </div>
 </template>

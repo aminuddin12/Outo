@@ -39,7 +39,10 @@ test('automatically detects french visitor via accept-language and serves french
 test('automatically detects french visitor via geo country header when accept-language is absent', function () {
     $this
         ->withoutVite()
-        ->withHeaders(['CF-IPCountry' => 'FR'])
+        ->withHeaders([
+            'Accept-Language' => '',
+            'CF-IPCountry' => 'FR',
+        ])
         ->get(route('home'))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
@@ -249,4 +252,146 @@ test('authenticated pages share user preferred locale across cms main settings a
             ->where('localization.uiLocalizationEnabled', false)
             ->where('localization.messages.Dashboard', 'Dashboard'),
         );
+});
+
+test('english locale messages and browser accept-language are preserved even when fallback locale is id or country header is id', function () {
+    $superadmin = User::factory()->create(['locale' => 'id']);
+    $superadmin->assignRole('superadmin');
+
+    $this->actingAs($superadmin)
+        ->patchJson('/api/v1/system/localization', [
+            'default_locale' => 'en',
+            'fallback_locale' => 'id',
+            'supported_locales' => ['en', 'id'],
+            'ui_localization_enabled' => true,
+            'auto_detect_locale' => true,
+        ])
+        ->assertOk();
+
+    $this->actingAs($superadmin)
+        ->patchJson('/api/v1/user/localization', [
+            'locale' => 'en',
+        ])
+        ->assertOk();
+
+    $this->actingAs($superadmin)
+        ->withoutVite()
+        ->withHeaders([
+            'Accept-Language' => 'en-US,en;q=0.9',
+            'CF-IPCountry' => 'ID',
+        ])
+        ->get(route('dashboard'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('localization.currentLocale', 'en')
+            ->where('localization.messages.Dashboard', 'Dashboard')
+            ->where('localization.messages.Site Configuration', 'Site Configuration'),
+        );
+
+    $this->actingAs($superadmin)
+        ->patchJson('/api/v1/user/localization', [
+            'locale' => null,
+        ])
+        ->assertOk();
+
+    $this->actingAs($superadmin)
+        ->withoutVite()
+        ->withHeaders([
+            'Accept-Language' => 'en-US,en;q=0.9',
+            'CF-IPCountry' => 'ID',
+        ])
+        ->get(route('dashboard'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('localization.currentLocale', 'en')
+            ->where('localization.messages.Dashboard', 'Dashboard')
+            ->where('localization.messages.Site Configuration', 'Site Configuration'),
+        );
+});
+
+test('html lang attribute reflects active locale and device default respects indonesian and japanese device languages', function () {
+    $superadmin = User::factory()->create(['locale' => 'id']);
+    $superadmin->assignRole('superadmin');
+
+    $this->actingAs($superadmin)
+        ->patchJson('/api/v1/system/localization', [
+            'default_locale' => 'en',
+            'fallback_locale' => 'id',
+            'supported_locales' => ['en', 'id'],
+            'ui_localization_enabled' => true,
+            'auto_detect_locale' => true,
+        ])
+        ->assertOk();
+
+    $idResponse = $this->actingAs($superadmin)
+        ->withoutVite()
+        ->get(route('dashboard'))
+        ->assertOk();
+
+    expect($idResponse->getContent())->toContain('<html lang="id"');
+
+    $this->actingAs($superadmin)
+        ->patchJson('/api/v1/user/localization', [
+            'locale' => null,
+        ])
+        ->assertOk();
+
+    $deviceIdResponse = $this->actingAs($superadmin)
+        ->withoutVite()
+        ->withHeaders([
+            'Accept-Language' => 'id-ID,id;q=0.9,en-US;q=0.8',
+        ])
+        ->get(route('dashboard'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('localization.currentLocale', 'id')
+            ->where('localization.messages.Dashboard', 'Dasbor'),
+        );
+
+    expect($deviceIdResponse->getContent())->toContain('<html lang="id"');
+
+    $deviceJaResponse = $this->actingAs($superadmin)
+        ->withoutVite()
+        ->withHeaders([
+            'Accept-Language' => 'ja-JP,ja;q=0.9,en-US;q=0.8',
+        ])
+        ->get(route('dashboard'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('localization.currentLocale', 'ja')
+            ->where('localization.messages.Dashboard', 'ダッシュボード')
+            ->where('localization.messages.Site Configuration', 'サイト設定')
+            ->where('localization.messages.Security', 'セキュリティ'),
+        );
+
+    expect($deviceJaResponse->getContent())->toContain('<html lang="ja"');
+
+    $this->actingAs($superadmin)
+        ->patchJson('/api/v1/system/localization', [
+            'default_locale' => 'en',
+            'fallback_locale' => 'id',
+            'supported_locales' => ['en', 'id', 'ja'],
+        ])
+        ->assertOk();
+
+    $this->actingAs($superadmin)
+        ->patchJson('/api/v1/user/localization', [
+            'locale' => 'ja',
+        ])
+        ->assertOk();
+
+    $explicitJaResponse = $this->actingAs($superadmin)
+        ->withoutVite()
+        ->withHeaders([
+            'Accept-Language' => 'en-US,en;q=0.9',
+        ])
+        ->get(route('dashboard'))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('localization.currentLocale', 'ja')
+            ->where('localization.messages.Dashboard', 'ダッシュボード')
+            ->where('localization.messages.Language', '言語'),
+        );
+
+    expect($explicitJaResponse->getContent())->toContain('<html lang="ja"');
 });

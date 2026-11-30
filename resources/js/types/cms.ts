@@ -88,6 +88,8 @@ export type CmsMediaRecord = {
     created_at?: string | null;
 };
 
+export type CmsPageStatus = 'published' | 'need_review' | 'draft' | 'deleted';
+
 export type CmsPageRecord = {
     id: number;
     slug: string;
@@ -101,21 +103,86 @@ export type CmsPageRecord = {
     og_title?: string | null;
     og_description?: string | null;
     og_image?: string | null;
+    og_media_type?: 'image' | 'video';
+    og_video_url?: string | null;
     structured_data?: Record<string, unknown> | null;
     tracking_config?: Record<string, unknown> | null;
     is_published: boolean;
+    status?: CmsPageStatus;
     is_nav_visible: boolean;
     sort_order: number;
     header_navigation_id?: number | null;
     footer_navigation_id?: number | null;
     header_navigation_name?: string | null;
     footer_navigation_name?: string | null;
+    created_by?: number | null;
+    updated_by?: number | null;
+    created_by_name?: string | null;
+    updated_by_name?: string | null;
+    views_count?: number;
+    available_locales?: string[];
+    system_notices?: string[];
     published_at?: string | null;
+    deleted_at?: string | null;
     tags: string[];
     sections: CmsSectionRecord[];
     media: CmsMediaRecord[];
     translations: Record<string, Record<string, string | null>>;
     updated_at?: string | null;
+};
+
+export type CmsPageInsightItem = {
+    id: number;
+    slug: string;
+    title: string;
+    status: CmsPageStatus;
+    views: number;
+    events_count: number;
+    avg_duration_ms: number;
+    avg_scroll_depth: number;
+    sections_count: number;
+    locales_count: number;
+};
+
+export type CmsPageInsightsData = {
+    perPage: CmsPageInsightItem[];
+    statusDistribution: {
+        published: number;
+        need_review: number;
+        draft: number;
+        deleted: number;
+    };
+    totalViews: number;
+};
+
+export type CmsTrackerEventItem = {
+    id: number;
+    slug: string;
+    event_type: 'scroll' | 'click' | 'search' | 'navigation';
+    scroll_depth?: number | null;
+    target_label?: string | null;
+    from_slug?: string | null;
+    to_slug?: string | null;
+    search_query?: string | null;
+    duration_ms: number;
+    device_type: string;
+    locale: string;
+    created_at?: string | null;
+};
+
+export type CmsPageTrackerData = {
+    summary: {
+        scroll: number;
+        click: number;
+        search: number;
+        navigation: number;
+        avg_scroll_depth: number;
+        avg_duration_ms: number;
+    };
+    topClicks: { slug: string; target_label: string; count: number }[];
+    topSearches: { query: string; count: number }[];
+    topTransitions: { from_slug: string; to_slug: string; count: number }[];
+    events: CmsTrackerEventItem[];
 };
 
 export type CmsNavigationRecord = {

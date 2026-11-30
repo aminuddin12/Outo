@@ -7,6 +7,7 @@ use App\Models\Cms\PublicPage;
 use App\Settings\PublicCmsSettings;
 use App\Settings\SecuritySettings;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
 class PublicPageManagerService
@@ -16,16 +17,28 @@ class PublicPageManagerService
         private readonly SecuritySettings $securitySettings,
     ) {}
 
-    public function createPage(array $validated): PublicPage
+    public function createPage(array $validated, ?int $actorId = null): PublicPage
     {
-        return DB::transaction(function () use ($validated): PublicPage {
-            $pageData = Arr::except($validated, ['sections', 'tags']);
+        return DB::transaction(function () use ($validated, $actorId): PublicPage {
+            $resolvedActorId = $actorId ?? Auth::id();
+            $pageData = Arr::except($validated, ['sections', 'tags', 'translations']);
+            $pageData = $this->normalizeStatusAndPublishState($pageData, true);
+
+            if ($resolvedActorId !== null) {
+                $pageData['created_by'] = $resolvedActorId;
+                $pageData['updated_by'] = $resolvedActorId;
+            }
 
             if (($pageData['is_published'] ?? true) && ! isset($pageData['published_at'])) {
                 $pageData['published_at'] = now();
             }
 
             $page = PublicPage::query()->create($pageData);
+
+            if (isset($validated['translations']) && is_array($validated['translations'])) {
+                $this->applyTranslations($page, $validated['translations']);
+                $page->save();
+            }
 
             if (isset($validated['tags']) && is_array($validated['tags'])) {
                 $page->syncTags($validated['tags']);
@@ -35,15 +48,27 @@ class PublicPageManagerService
                 $this->syncSections($page, $validated['sections']);
             }
 
-            return $page->load(['sections', 'tags', 'media']);
+            return $page->load(['sections', 'tags', 'media', 'creator:id,name', 'updater:id,name', 'headerNavigation:id,name', 'footerNavigation:id,name']);
         });
     }
 
-    public function updatePage(PublicPage $page, array $validated): PublicPage
+    public function updatePage(PublicPage $page, array $validated, ?int $actorId = null): PublicPage
     {
-        return DB::transaction(function () use ($page, $validated): PublicPage {
-            $pageData = Arr::except($validated, ['sections', 'tags']);
+        return DB::transaction(function () use ($page, $validated, $actorId): PublicPage {
+            $resolvedActorId = $actorId ?? Auth::id();
+            $pageData = Arr::except($validated, ['sections', 'tags', 'translations']);
+            $pageData = $this->normalizeStatusAndPublishState($pageData, false, $page);
+
+            if ($resolvedActorId !== null) {
+                $pageData['updated_by'] = $resolvedActorId;
+            }
+
             $page->update($pageData);
+
+            if (isset($validated['translations']) && is_array($validated['translations'])) {
+                $this->applyTranslations($page, $validated['translations']);
+                $page->save();
+            }
 
             if (array_key_exists('tags', $validated) && is_array($validated['tags'])) {
                 $page->syncTags($validated['tags']);
@@ -54,7 +79,7 @@ class PublicPageManagerService
                 $this->syncSections($page, $validated['sections']);
             }
 
-            return $page->refresh()->load(['sections', 'tags', 'media']);
+            return $page->refresh()->load(['sections', 'tags', 'media', 'creator:id,name', 'updater:id,name', 'headerNavigation:id,name', 'footerNavigation:id,name']);
         });
     }
 
@@ -76,6 +101,48 @@ class PublicPageManagerService
         PublicSettingsUpdated::dispatch('security', $userId, $validated);
 
         return $this->securitySettings;
+    }
+
+    private function normalizeStatusAndPublishState(array $pageData, bool $isCreate, ?PublicPage $existing = null): array
+    {
+        if (isset($pageData['status']) && is_string($pageData['status'])) {
+            $pageData['is_published'] = $pageData['status'] === 'published';
+            if ($pageData['is_published'] && ($existing?->published_at === null)) {
+                $pageData['published_at'] = $pageData['published_at'] ?? now();
+            }
+
+            return $pageData;
+        }
+
+        if (array_key_exists('is_published', $pageData)) {
+            $pageData['status'] = $pageData['is_published'] ? 'published' : 'draft';
+        } elseif ($isCreate) {
+            $pageData['is_published'] = $pageData['is_published'] ?? true;
+            $pageData['status'] = $pageData['is_published'] ? 'published' : 'draft';
+        }
+
+        return $pageData;
+    }
+
+    private function applyTranslations(PublicPage $page, array $translations): void
+    {
+        foreach ($translations as $attribute => $localeMap) {
+            if (! in_array($attribute, $page->translatable, true) || ! is_array($localeMap)) {
+                continue;
+            }
+
+            foreach ($localeMap as $locale => $value) {
+                if (! is_string($locale) || $locale === '') {
+                    continue;
+                }
+
+                if ($value === null || $value === '') {
+                    $page->forgetTranslation($attribute, $locale);
+                } elseif (is_string($value)) {
+                    $page->setTranslation($attribute, $locale, $value);
+                }
+            }
+        }
     }
 
     private function syncSections(PublicPage $page, array $sections): void

@@ -12,7 +12,9 @@ use App\Models\Cms\CmsLayoutConfig;
 use App\Models\Cms\CmsNavigation;
 use App\Models\Cms\PublicAdSlot;
 use App\Models\Cms\PublicPage;
+use App\Models\Cms\PublicPageEvent;
 use App\Models\Cms\PublicSection;
+use App\Models\System\PublicVisitLog;
 use App\Services\System\LocalizationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -35,10 +37,22 @@ class CmsWorkspaceService
         }
 
         $layoutConfig = $this->resolveLayoutConfig($module, $request);
-        $pages = PublicPage::query()
-            ->with(['sections', 'tags', 'media', 'headerNavigation:id,name', 'footerNavigation:id,name'])
+        $pages = PublicPage::withTrashed()
+            ->with(['sections', 'tags', 'media', 'creator:id,name', 'updater:id,name', 'headerNavigation:id,name', 'footerNavigation:id,name'])
             ->ordered()
             ->get();
+
+        $viewsBySlug = PublicVisitLog::query()
+            ->selectRaw('resolved_slug, count(*) as total')
+            ->whereNotNull('resolved_slug')
+            ->groupBy('resolved_slug')
+            ->pluck('total', 'resolved_slug');
+
+        $pages->each(function (PublicPage $page) use ($viewsBySlug): void {
+            $page->setAttribute('views_count', (int) ($viewsBySlug[$page->slug] ?? 0));
+        });
+
+        $activePages = $pages->filter(fn (PublicPage $page): bool => ! $page->trashed());
         $sections = PublicSection::query()
             ->with('page:id,title,slug')
             ->ordered()
@@ -53,7 +67,7 @@ class CmsWorkspaceService
         $tags = Tag::query()->orderBy('order_column')->orderBy('name')->get();
 
         $definition = $definitions[$module];
-        $kpis = $this->buildKpis($module, $pages->count(), $pages->where('is_published', true)->count(), $pages->where('is_nav_visible', true)->count(), $sections, $navigations, $media, $adSlots, $tags);
+        $kpis = $this->buildKpis($module, $activePages->count(), $activePages->where('is_published', true)->count(), $activePages->where('is_nav_visible', true)->count(), $sections, $navigations, $media, $adSlots, $tags);
 
         return [
             'module' => $definition,
@@ -75,7 +89,9 @@ class CmsWorkspaceService
                     'usage_count' => $usageCount,
                 ];
             })->values()->all(),
-            'locales' => array_keys($this->localizationService->supportedLocalesCatalog()),
+            'locales' => $this->localizationService->supportedLocaleCodes(),
+            'pageInsights' => $this->buildPageInsights($pages, $viewsBySlug),
+            'pageTracker' => $this->buildPageTracker(),
         ];
     }
 
@@ -215,6 +231,139 @@ class CmsWorkspaceService
                 'summaryCards' => [],
                 'workspace' => ['title' => 'Public Taxonomy Registry', 'description' => 'All tags linked to CMS pages.', 'layoutType' => 'table', 'columns' => [], 'rowCount' => 0],
             ],
+        ];
+    }
+
+    private function buildPageInsights(Collection $pages, Collection $viewsBySlug): array
+    {
+        $eventsBySlug = PublicPageEvent::query()
+            ->selectRaw('slug, count(*) as events_count, avg(duration_ms) as avg_duration_ms, avg(scroll_depth) as avg_scroll_depth')
+            ->groupBy('slug')
+            ->get()
+            ->keyBy('slug');
+
+        $perPage = $pages->map(function (PublicPage $page) use ($viewsBySlug, $eventsBySlug): array {
+            $eventStats = $eventsBySlug->get($page->slug);
+            $status = $page->trashed() ? 'deleted' : ($page->status ?: ($page->is_published ? 'published' : 'draft'));
+            $localesCount = count(array_filter($page->getTranslations('title'), fn (mixed $v): bool => filled($v)));
+
+            return [
+                'id' => $page->id,
+                'slug' => $page->slug,
+                'title' => $page->title,
+                'status' => $status,
+                'views' => (int) ($viewsBySlug[$page->slug] ?? 0),
+                'events_count' => (int) ($eventStats?->events_count ?? 0),
+                'avg_duration_ms' => (int) round((float) ($eventStats?->avg_duration_ms ?? 0)),
+                'avg_scroll_depth' => (int) round((float) ($eventStats?->avg_scroll_depth ?? 0)),
+                'sections_count' => $page->sections->count(),
+                'locales_count' => $localesCount,
+            ];
+        })->values()->all();
+
+        $statusDistribution = [
+            'published' => $pages->filter(fn (PublicPage $p): bool => ! $p->trashed() && ($p->status === 'published' || ($p->status === null && $p->is_published)))->count(),
+            'need_review' => $pages->filter(fn (PublicPage $p): bool => ! $p->trashed() && $p->status === 'need_review')->count(),
+            'draft' => $pages->filter(fn (PublicPage $p): bool => ! $p->trashed() && ($p->status === 'draft' || ($p->status === null && ! $p->is_published)))->count(),
+            'deleted' => $pages->filter(fn (PublicPage $p): bool => $p->trashed())->count(),
+        ];
+
+        return [
+            'perPage' => $perPage,
+            'statusDistribution' => $statusDistribution,
+            'totalViews' => (int) $viewsBySlug->sum(),
+        ];
+    }
+
+    private function buildPageTracker(): array
+    {
+        $events = PublicPageEvent::query()
+            ->latest('id')
+            ->limit(60)
+            ->get();
+
+        $byType = PublicPageEvent::query()
+            ->selectRaw('event_type, count(*) as total')
+            ->groupBy('event_type')
+            ->pluck('total', 'event_type');
+
+        $avgScrollDepth = (int) round((float) PublicPageEvent::query()
+            ->where('event_type', 'scroll')
+            ->whereNotNull('scroll_depth')
+            ->avg('scroll_depth'));
+
+        $avgDurationMs = (int) round((float) PublicPageEvent::query()
+            ->where('duration_ms', '>', 0)
+            ->avg('duration_ms'));
+
+        $topSearches = PublicPageEvent::query()
+            ->selectRaw('search_query, count(*) as total')
+            ->where('event_type', 'search')
+            ->whereNotNull('search_query')
+            ->groupBy('search_query')
+            ->orderByDesc('total')
+            ->limit(8)
+            ->get()
+            ->map(fn (PublicPageEvent $row): array => [
+                'query' => (string) $row->search_query,
+                'count' => (int) $row->getAttribute('total'),
+            ])->values()->all();
+
+        $topTransitions = PublicPageEvent::query()
+            ->selectRaw('from_slug, to_slug, count(*) as total')
+            ->where('event_type', 'navigation')
+            ->whereNotNull('from_slug')
+            ->whereNotNull('to_slug')
+            ->groupBy('from_slug', 'to_slug')
+            ->orderByDesc('total')
+            ->limit(8)
+            ->get()
+            ->map(fn (PublicPageEvent $row): array => [
+                'from_slug' => (string) $row->from_slug,
+                'to_slug' => (string) $row->to_slug,
+                'count' => (int) $row->getAttribute('total'),
+            ])->values()->all();
+
+        $topClicks = PublicPageEvent::query()
+            ->selectRaw('slug, target_label, count(*) as total')
+            ->where('event_type', 'click')
+            ->whereNotNull('target_label')
+            ->groupBy('slug', 'target_label')
+            ->orderByDesc('total')
+            ->limit(8)
+            ->get()
+            ->map(fn (PublicPageEvent $row): array => [
+                'slug' => (string) $row->slug,
+                'target_label' => (string) $row->target_label,
+                'count' => (int) $row->getAttribute('total'),
+            ])->values()->all();
+
+        return [
+            'summary' => [
+                'scroll' => (int) ($byType['scroll'] ?? 0),
+                'click' => (int) ($byType['click'] ?? 0),
+                'search' => (int) ($byType['search'] ?? 0),
+                'navigation' => (int) ($byType['navigation'] ?? 0),
+                'avg_scroll_depth' => $avgScrollDepth,
+                'avg_duration_ms' => $avgDurationMs,
+            ],
+            'topClicks' => $topClicks,
+            'topSearches' => $topSearches,
+            'topTransitions' => $topTransitions,
+            'events' => $events->map(fn (PublicPageEvent $event): array => [
+                'id' => $event->id,
+                'slug' => $event->slug,
+                'event_type' => $event->event_type,
+                'scroll_depth' => $event->scroll_depth,
+                'target_label' => $event->target_label,
+                'from_slug' => $event->from_slug,
+                'to_slug' => $event->to_slug,
+                'search_query' => $event->search_query,
+                'duration_ms' => $event->duration_ms,
+                'device_type' => $event->device_type,
+                'locale' => $event->locale,
+                'created_at' => $event->created_at?->toISOString(),
+            ])->values()->all(),
         ];
     }
 }

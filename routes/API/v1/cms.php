@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\v1\Cms\AdSlotTranslationController;
 use App\Http\Controllers\Api\v1\Cms\BulkPublicPageController;
 use App\Http\Controllers\Api\v1\Cms\CmsNavigationController;
 use App\Http\Controllers\Api\v1\Cms\MediaController;
+use App\Http\Controllers\Api\v1\Cms\PageBackupController;
 use App\Http\Controllers\Api\v1\Cms\PageExcelController;
 use App\Http\Controllers\Api\v1\Cms\PageTranslationController;
 use App\Http\Controllers\Api\v1\Cms\PublicAdSlotController;
@@ -15,12 +16,15 @@ use Illuminate\Support\Facades\Route;
 Route::prefix('cms')->name('cms.')->middleware('auth')->group(function (): void {
     Route::get('pages/export', [PageExcelController::class, 'export'])->name('pages.export');
     Route::post('pages/import', [PageExcelController::class, 'import'])->name('pages.import');
+    Route::get('pages/backup', [PageBackupController::class, 'export'])->name('pages.backup');
+    Route::post('pages/restore', [PageBackupController::class, 'restore'])->name('pages.restore');
     Route::post('pages/bulk', BulkPublicPageController::class)->name('pages.bulk');
 
     Route::get('pages', [PublicPageController::class, 'index'])->name('pages.index');
     Route::post('pages', [PublicPageController::class, 'store'])->name('pages.store');
-    Route::get('pages/{publicPage}', [PublicPageController::class, 'show'])->name('pages.show');
-    Route::patch('pages/{publicPage}', [PublicPageController::class, 'update'])->name('pages.update');
+    Route::get('pages/{publicPage}', [PublicPageController::class, 'show'])->withTrashed()->name('pages.show');
+    Route::patch('pages/{publicPage}', [PublicPageController::class, 'update'])->withTrashed()->name('pages.update');
+    Route::post('pages/{publicPage}/restore', [PublicPageController::class, 'restore'])->withTrashed()->name('pages.restore.single');
     Route::delete('pages/{publicPage}', [PublicPageController::class, 'destroy'])->name('pages.destroy');
     Route::put('pages/{publicPage}/translations/{locale}', [PageTranslationController::class, 'update'])->name('pages.translations.update');
 

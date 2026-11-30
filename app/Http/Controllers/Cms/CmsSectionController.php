@@ -23,7 +23,7 @@ class CmsSectionController extends Controller
             abort(404);
         }
 
-        return Inertia::render('cms/Workspace', [
+        return Inertia::render('cms/main', [
             'module' => CmsModuleResource::make($payload['module'])->resolve($request),
             'layoutConfig' => $payload['layoutConfig'],
             'kpis' => $payload['kpis'],
@@ -34,6 +34,8 @@ class CmsSectionController extends Controller
             'adSlots' => $payload['adSlots'],
             'tags' => $payload['tags'],
             'locales' => $payload['locales'],
+            'pageInsights' => $payload['pageInsights'],
+            'pageTracker' => $payload['pageTracker'],
         ]);
     }
 }

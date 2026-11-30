@@ -90,6 +90,17 @@ const activeCode = computed<string>(
     () => localization.value.currentLocale || localization.value.defaultLocale,
 );
 
+const deviceLocale = computed<string>(() => {
+    if (typeof navigator === 'undefined') {
+        return localization.value.defaultLocale || 'en';
+    }
+
+    const preferred = navigator.languages?.[0] || navigator.language || '';
+    const base = preferred.toLowerCase().split(/[-_]/)[0];
+
+    return base || localization.value.defaultLocale || 'en';
+});
+
 const selectedModelValue = computed<string>(() => {
     if (effectiveMode.value === 'user') {
         return page.props.auth?.user?.locale ?? '__system__';
@@ -123,6 +134,32 @@ const handleLocaleChange = async (value: unknown): Promise<void> => {
             });
 
             if (response.ok) {
+                const payload = (await response.json().catch(() => ({}))) as {
+                    localization?: { currentLocale?: string };
+                };
+                const nextActiveCode =
+                    nextLocale ??
+                    payload.localization?.currentLocale ??
+                    localization.value.defaultLocale;
+                const currentSegment =
+                    window.location.pathname.split('/').filter(Boolean)[0] ??
+                    '';
+                const isPrefixedPublicPath = supportedLocales.value.some(
+                    (item) => item.code === currentSegment,
+                );
+                const localizedUrl =
+                    localization.value.availableUrls[nextActiveCode];
+
+                if (
+                    isPrefixedPublicPath &&
+                    localization.value.localizedRoutesEnabled &&
+                    localizedUrl
+                ) {
+                    router.visit(localizedUrl, { preserveScroll: true });
+
+                    return;
+                }
+
                 router.reload();
             }
         } finally {
@@ -179,12 +216,12 @@ const handleLocaleChange = async (value: unknown): Promise<void> => {
                 >
                     <div :class="styles.itemLabelWrap">
                         <span :class="styles.itemNative">
-                            {{ t('System Default') }}
+                            {{ t('Device Default') }}
                         </span>
                         <span :class="styles.itemEnglish">
                             {{
                                 t('Auto (:locale)', {
-                                    locale: localization.defaultLocale.toUpperCase(),
+                                    locale: deviceLocale.toUpperCase(),
                                 })
                             }}
                         </span>

@@ -1,5 +1,5 @@
 import { usePage } from '@inertiajs/vue3';
-import { computed } from 'vue';
+import { computed, watch } from 'vue';
 
 export type TranslationParams = Record<string, string | number>;
 
@@ -37,6 +37,16 @@ export function useI18n() {
 
         return loc.currentLocale || loc.defaultLocale || 'en';
     });
+
+    watch(
+        locale,
+        (nextLocale) => {
+            if (typeof document !== 'undefined' && nextLocale) {
+                document.documentElement.lang = nextLocale.replaceAll('_', '-');
+            }
+        },
+        { immediate: true },
+    );
 
     const fallbackLocale = computed<string>(
         () => page.props.localization?.fallbackLocale || 'en',

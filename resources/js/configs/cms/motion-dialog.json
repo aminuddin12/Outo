@@ -2,10 +2,10 @@
     "base": {
         "triggerButton": "inline-flex items-center gap-2 rounded-lg border border-border bg-background px-3 py-2 text-sm font-medium text-foreground shadow-xs transition-colors hover:bg-accent",
         "overlay": "fixed inset-0 z-40 bg-background/70 backdrop-blur-xs",
-        "sheet": "fixed inset-x-0 bottom-0 z-50 mx-auto w-full rounded-t-2xl border-t border-border bg-card shadow-2xl will-change-transform focus:outline-none",
+        "sheet": "fixed inset-x-0 bottom-0 z-50 mx-auto w-full border-t border-border bg-card shadow-2xl will-change-transform focus:outline-none",
         "handleWrap": "flex w-full cursor-grab items-center justify-center pt-3 pb-2 active:cursor-grabbing",
         "handleBar": "h-1.5 w-12 rounded-full bg-muted-foreground/35",
-        "innerContainer": "mx-auto flex max-h-[calc(100vh-5rem)] w-full flex-col overflow-hidden px-4 pb-6 sm:px-6",
+        "innerContainer": "mx-auto flex w-full flex-col overflow-hidden px-4 pb-6 sm:px-6",
         "headerRow": "flex items-start justify-between gap-4 border-b border-border/70 pb-4",
         "titleWrap": "space-y-1 pr-4",
         "title": "text-xl font-semibold tracking-tight text-foreground sm:text-2xl",
@@ -28,11 +28,25 @@
             },
             "full": {
                 "innerContainer": "max-w-6xl"
+            },
+            "screen": {
+                "innerContainer": "max-w-none"
+            }
+        },
+        "size": {
+            "default": {
+                "sheet": "rounded-t-2xl",
+                "innerContainer": "max-h-[calc(100vh-5rem)]"
+            },
+            "fullscreen": {
+                "sheet": "top-0 left-0 right-0 bottom-0 h-screen w-screen rounded-none border-t-0",
+                "innerContainer": "h-full max-h-screen max-w-none px-5 py-4 sm:px-8"
             }
         }
     },
     "compoundVariants": [],
     "defaultVariants": {
-        "width": "xl"
+        "width": "xl",
+        "size": "default"
     }
 }

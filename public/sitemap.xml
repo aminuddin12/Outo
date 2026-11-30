@@ -4,8 +4,8 @@
     <loc>http://localhost:8000</loc>
     <xhtml:link rel="alternate" hreflang="en" href="http://localhost:8000" />
     <xhtml:link rel="alternate" hreflang="id" href="http://localhost:8000/id" />
-    <xhtml:link rel="alternate" hreflang="fr" href="http://localhost:8000/fr" />
-    <lastmod>2026-11-30T16:45:25+00:00</lastmod>
+    <xhtml:link rel="alternate" hreflang="ja" href="http://localhost:8000/ja" />
+    <lastmod>2026-11-30T19:41:50+00:00</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
             </url>
@@ -13,8 +13,8 @@
     <loc>http://localhost:8000/promo</loc>
     <xhtml:link rel="alternate" hreflang="en" href="http://localhost:8000/promo" />
     <xhtml:link rel="alternate" hreflang="id" href="http://localhost:8000/id/promo" />
-    <xhtml:link rel="alternate" hreflang="fr" href="http://localhost:8000/fr/promo" />
-    <lastmod>2026-11-30T16:45:25+00:00</lastmod>
+    <xhtml:link rel="alternate" hreflang="ja" href="http://localhost:8000/ja/promo" />
+    <lastmod>2026-11-30T19:41:50+00:00</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
             </url>
@@ -22,8 +22,8 @@
     <loc>http://localhost:8000/services</loc>
     <xhtml:link rel="alternate" hreflang="en" href="http://localhost:8000/services" />
     <xhtml:link rel="alternate" hreflang="id" href="http://localhost:8000/id/services" />
-    <xhtml:link rel="alternate" hreflang="fr" href="http://localhost:8000/fr/services" />
-    <lastmod>2026-11-30T16:45:25+00:00</lastmod>
+    <xhtml:link rel="alternate" hreflang="ja" href="http://localhost:8000/ja/services" />
+    <lastmod>2026-11-30T19:41:50+00:00</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
             </url>
@@ -31,8 +31,8 @@
     <loc>http://localhost:8000/articles</loc>
     <xhtml:link rel="alternate" hreflang="en" href="http://localhost:8000/articles" />
     <xhtml:link rel="alternate" hreflang="id" href="http://localhost:8000/id/articles" />
-    <xhtml:link rel="alternate" hreflang="fr" href="http://localhost:8000/fr/articles" />
-    <lastmod>2026-11-30T16:45:25+00:00</lastmod>
+    <xhtml:link rel="alternate" hreflang="ja" href="http://localhost:8000/ja/articles" />
+    <lastmod>2026-11-30T19:41:50+00:00</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
             </url>
@@ -40,8 +40,8 @@
     <loc>http://localhost:8000/about</loc>
     <xhtml:link rel="alternate" hreflang="en" href="http://localhost:8000/about" />
     <xhtml:link rel="alternate" hreflang="id" href="http://localhost:8000/id/about" />
-    <xhtml:link rel="alternate" hreflang="fr" href="http://localhost:8000/fr/about" />
-    <lastmod>2026-11-30T16:45:25+00:00</lastmod>
+    <xhtml:link rel="alternate" hreflang="ja" href="http://localhost:8000/ja/about" />
+    <lastmod>2026-11-30T19:41:50+00:00</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
             </url>
@@ -49,8 +49,8 @@
     <loc>http://localhost:8000/contact</loc>
     <xhtml:link rel="alternate" hreflang="en" href="http://localhost:8000/contact" />
     <xhtml:link rel="alternate" hreflang="id" href="http://localhost:8000/id/contact" />
-    <xhtml:link rel="alternate" hreflang="fr" href="http://localhost:8000/fr/contact" />
-    <lastmod>2026-11-30T16:45:25+00:00</lastmod>
+    <xhtml:link rel="alternate" hreflang="ja" href="http://localhost:8000/ja/contact" />
+    <lastmod>2026-11-30T19:41:50+00:00</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
             </url>

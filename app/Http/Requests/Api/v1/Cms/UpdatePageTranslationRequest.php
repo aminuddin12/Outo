@@ -10,7 +10,7 @@ class UpdatePageTranslationRequest extends FormRequest
     {
         $user = $this->user();
 
-        return $user !== null && ($user->can('cms.manage') || $user->hasRole('admin'));
+        return $user !== null && ($user->can('cms.manage') || $user->hasAnyRole(['admin', 'superadmin']));
     }
 
     public function rules(): array

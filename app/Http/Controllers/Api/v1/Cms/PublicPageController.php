@@ -52,7 +52,7 @@ class PublicPageController extends Controller
     {
         abort_unless($request->user()?->can('cms.view') || $request->user()?->hasAnyRole(['admin', 'superadmin']), 403);
 
-        $publicPage->load(['sections', 'tags', 'media', 'headerNavigation:id,name', 'footerNavigation:id,name']);
+        $publicPage->load(['sections', 'tags', 'media', 'creator:id,name', 'updater:id,name', 'headerNavigation:id,name', 'footerNavigation:id,name']);
 
         return PublicPageResource::make($publicPage)->response();
     }
@@ -62,6 +62,19 @@ class PublicPageController extends Controller
         $page = $this->managerService->updatePage($publicPage, $request->validated());
 
         return PublicPageResource::make($page)->response();
+    }
+
+    public function restore(Request $request, PublicPage $publicPage): JsonResponse
+    {
+        abort_unless($request->user()?->can('cms.manage') || $request->user()?->hasAnyRole(['admin', 'superadmin']), 403);
+
+        if ($publicPage->trashed()) {
+            $publicPage->restore();
+        }
+
+        $publicPage->load(['sections', 'tags', 'media', 'creator:id,name', 'updater:id,name', 'headerNavigation:id,name', 'footerNavigation:id,name']);
+
+        return PublicPageResource::make($publicPage)->response();
     }
 
     public function destroy(Request $request, PublicPage $publicPage): JsonResponse

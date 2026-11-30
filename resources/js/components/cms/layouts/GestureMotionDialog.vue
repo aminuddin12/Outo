@@ -29,6 +29,7 @@ type Props = {
     description?: string;
     triggerLabel?: string;
     width?: keyof typeof motionDialogConfig.variants.width;
+    size?: keyof typeof motionDialogConfig.variants.size;
     showTrigger?: boolean;
 };
 
@@ -37,6 +38,7 @@ const props = withDefaults(defineProps<Props>(), {
     description: '',
     triggerLabel: 'Open Dialog',
     width: 'xl',
+    size: 'default',
     showTrigger: false,
 });
 
@@ -46,7 +48,8 @@ const emit = defineEmits<{
 
 const styles = computed(() =>
     resolveSlotClasses(motionDialogConfig, {
-        width: props.width,
+        width: props.size === 'fullscreen' ? 'screen' : props.width,
+        size: props.size,
     }),
 );
 
@@ -67,7 +70,7 @@ const staticTransition = {
     ease: [0.32, 0.72, 0, 1] as const,
 };
 
-const sheetMargin = 34;
+const sheetMargin = computed(() => (props.size === 'fullscreen' ? 0 : 34));
 const sheetRadius = 12;
 
 let rootElement: HTMLElement | null = null;
@@ -90,7 +93,9 @@ onBeforeUnmount(() => {
 });
 
 const { height, width: windowWidth } = useWindowSize();
-const h = computed(() => Math.max((height.value || 800) - sheetMargin, 320));
+const h = computed(() =>
+    Math.max((height.value || 800) - sheetMargin.value, 320),
+);
 const y = useMotionValue(h.value);
 
 watch(
@@ -107,20 +112,29 @@ watch(
 );
 
 const bodyScale = useTransform(y, () => {
+    if (props.size === 'fullscreen') {
+        return 1;
+    }
     const safeWidth = Math.max(windowWidth.value || 1024, 320);
-    const ratio = (safeWidth - sheetMargin) / safeWidth;
+    const ratio = (safeWidth - sheetMargin.value) / safeWidth;
     const progress = Math.min(Math.max(y.get() / h.value, 0), 1);
 
     return ratio + (1 - ratio) * progress;
 });
 
 const bodyTranslate = useTransform(y, () => {
+    if (props.size === 'fullscreen') {
+        return 0;
+    }
     const progress = 1 - Math.min(Math.max(y.get() / h.value, 0), 1);
 
-    return (sheetMargin - sheetRadius) * progress;
+    return (sheetMargin.value - sheetRadius) * progress;
 });
 
 const bodyBorderRadius = useTransform(y, () => {
+    if (props.size === 'fullscreen') {
+        return 0;
+    }
     const progress = 1 - Math.min(Math.max(y.get() / h.value, 0), 1);
 
     return sheetRadius * progress;
@@ -185,11 +199,14 @@ const handleDragEnd = (
                             y,
                             top: `${sheetMargin}px`,
                         }"
-                        drag="y"
+                        :drag="props.size === 'fullscreen' ? false : 'y'"
                         :drag-constraints="{ top: 0 }"
                         @drag-end="handleDragEnd"
                     >
-                        <div :class="styles.handleWrap">
+                        <div
+                            v-if="props.size !== 'fullscreen'"
+                            :class="styles.handleWrap"
+                        >
                             <div :class="styles.handleBar" />
                         </div>
 

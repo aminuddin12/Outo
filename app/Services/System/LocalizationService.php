@@ -110,11 +110,14 @@ class LocalizationService
         $uiLocale = $settings->ui_localization_enabled ? $detectedLocale : $settings->default_locale;
         $contentLocale = $settings->content_localization_enabled ? $detectedLocale : $settings->default_locale;
 
+        if (in_array($uiLocale, $supported, true)) {
+            LaravelLocalization::setLocale($uiLocale);
+        }
+
         App::setLocale($uiLocale);
         App::setFallbackLocale($settings->fallback_locale);
         Carbon::setLocale($uiLocale);
         Date::setLocale($uiLocale);
-        LaravelLocalization::setLocale($uiLocale);
 
         $redirectUrl = $this->resolveAutoRedirectUrl($request, $routeLocale, $detectedLocale, $settings);
 
@@ -181,16 +184,14 @@ class LocalizationService
 
     public function uiMessages(string $locale, ?string $fallbackLocale = null): array
     {
-        $chain = array_values(array_unique(array_filter([
-            'en',
-            $fallbackLocale,
-            $locale,
-        ])));
+        $messages = $this->readLocaleFiles($locale);
 
-        $messages = [];
+        if (is_string($fallbackLocale) && $fallbackLocale !== '' && $fallbackLocale !== $locale) {
+            $messages += $this->readLocaleFiles($fallbackLocale);
+        }
 
-        foreach ($chain as $code) {
-            $messages = array_merge($messages, $this->readLocaleFiles($code));
+        if ($locale !== 'en' && $fallbackLocale !== 'en') {
+            $messages += $this->readLocaleFiles('en');
         }
 
         return $messages;
@@ -233,6 +234,11 @@ class LocalizationService
         }
 
         return $messages;
+    }
+
+    public function supportedLocaleCodes(): array
+    {
+        return $this->normalizedSupportedCodes($this->settings());
     }
 
     public function supportedLocalesCatalog(): array
@@ -342,18 +348,14 @@ class LocalizationService
         }
 
         if ($settings->auto_detect_locale) {
-            $detectedFromBrowser = $this->detectFromAcceptLanguage($request, $supported);
-            if ($detectedFromBrowser !== null && $detectedFromBrowser !== $settings->default_locale) {
+            $detectedFromBrowser = $this->detectFromAcceptLanguage($request, $supported, true);
+            if ($detectedFromBrowser !== null) {
                 return $detectedFromBrowser;
             }
 
             $detectedFromCountry = $this->detectFromCountryHeader($request, $settings, $supported);
             if ($detectedFromCountry !== null) {
                 return $detectedFromCountry;
-            }
-
-            if ($detectedFromBrowser !== null) {
-                return $detectedFromBrowser;
             }
         }
 
@@ -362,15 +364,37 @@ class LocalizationService
             : 'en';
     }
 
-    private function detectFromAcceptLanguage(Request $request, array $supported): ?string
-    {
+    private function detectFromAcceptLanguage(
+        Request $request,
+        array $supported,
+        bool $allowAvailableDeviceLocale = false,
+    ): ?string {
         $rawHeader = trim((string) $request->header('Accept-Language', ''));
 
         if ($rawHeader === '' || $rawHeader === '*') {
             return null;
         }
 
-        foreach ($request->getLanguages() as $language) {
+        $languages = $request->getLanguages();
+        $firstLanguage = $languages[0] ?? null;
+
+        if (is_string($firstLanguage) && $firstLanguage !== '') {
+            if (in_array($firstLanguage, $supported, true)) {
+                return $firstLanguage;
+            }
+
+            $primaryBase = Str::lower(Str::before(str_replace('-', '_', $firstLanguage), '_'));
+
+            if ($primaryBase !== '' && in_array($primaryBase, $supported, true)) {
+                return $primaryBase;
+            }
+
+            if ($allowAvailableDeviceLocale && $primaryBase !== '' && Locales::isAvailable($primaryBase)) {
+                return $primaryBase;
+            }
+        }
+
+        foreach ($languages as $language) {
             if (in_array($language, $supported, true)) {
                 return $language;
             }

@@ -12,7 +12,7 @@ test('cms group is labeled CMS with Public badge and includes Navigation menu it
         ->get(route('cms.show', ['module' => 'pages']))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->component('cms/Workspace')
+            ->component('cms/main')
             ->where('navigation.main.0.label', 'Platform')
             ->where('navigation.main.1.label', 'CMS')
             ->where('navigation.main.1.badge', 'Public')
@@ -38,7 +38,7 @@ test('all cms modules render real database data and 4 kpi cards', function (stri
         ->get(route('cms.show', ['module' => $moduleSlug]))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->component('cms/Workspace')
+            ->component('cms/main')
             ->where('module.slug', $moduleSlug)
             ->where('module.title', $expectedTitle)
             ->has('kpis', 4)

@@ -2,6 +2,7 @@
 
 namespace App\Models\Cms;
 
+use App\Models\User\User;
 use App\Traits\HasPublicSlug;
 use App\Traits\LogsDomainActivity;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -9,6 +10,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
@@ -30,15 +32,18 @@ use Spatie\Translatable\HasTranslations;
     'structured_data',
     'tracking_config',
     'is_published',
+    'status',
     'is_nav_visible',
     'sort_order',
     'header_navigation_id',
     'footer_navigation_id',
+    'created_by',
+    'updated_by',
     'published_at',
 ])]
 class PublicPage extends Model implements HasMedia
 {
-    use HasPublicSlug, HasTags, HasTranslations, InteractsWithMedia, LogsDomainActivity;
+    use HasPublicSlug, HasTags, HasTranslations, InteractsWithMedia, LogsDomainActivity, SoftDeletes;
 
     public array $translatable = [
         'title',
@@ -65,6 +70,7 @@ class PublicPage extends Model implements HasMedia
     public function registerMediaCollections(): void
     {
         $this->addMediaCollection('og_image')->singleFile();
+        $this->addMediaCollection('og_video')->singleFile();
         $this->addMediaCollection('gallery');
     }
 
@@ -91,6 +97,21 @@ class PublicPage extends Model implements HasMedia
     public function footerNavigation(): BelongsTo
     {
         return $this->belongsTo(CmsNavigation::class, 'footer_navigation_id');
+    }
+
+    public function creator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
+
+    public function updater(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'updated_by');
+    }
+
+    public function events(): HasMany
+    {
+        return $this->hasMany(PublicPageEvent::class, 'public_page_id');
     }
 
     public function sections(): HasMany

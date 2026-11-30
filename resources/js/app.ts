@@ -1,4 +1,4 @@
-import { createInertiaApp } from '@inertiajs/vue3';
+import { createInertiaApp, router } from '@inertiajs/vue3';
 import type { ComponentPublicInstance } from 'vue';
 import { initializeTheme } from '@/composables/useAppearance';
 import { resolveTranslation } from '@/composables/useI18n';
@@ -8,8 +8,31 @@ import AuthLayout from '@/layouts/AuthLayout.vue';
 import CmsLayout from '@/layouts/cms/CmsLayout.vue';
 import SubNavigationLayout from '@/layouts/SubNavigationLayout.vue';
 import { initializeFlashToast } from '@/lib/flashToast';
+import type { SharedLocalization } from '@/types';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
+
+const syncHtmlLang = (loc?: SharedLocalization): void => {
+    if (typeof document === 'undefined' || !loc) {
+        return;
+    }
+
+    const activeLocale = loc.uiLocalizationEnabled
+        ? loc.currentLocale || loc.defaultLocale
+        : loc.defaultLocale;
+
+    if (activeLocale) {
+        document.documentElement.lang = activeLocale.replaceAll('_', '-');
+    }
+};
+
+router.on('navigate', (event) => {
+    syncHtmlLang(event.detail.page.props.localization);
+});
+
+router.on('success', (event) => {
+    syncHtmlLang(event.detail.page.props.localization);
+});
 
 void createInertiaApp({
     title: (title) => (title ? `${title} - ${appName}` : appName),

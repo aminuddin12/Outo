@@ -42,7 +42,7 @@ class TelescopeServiceProvider extends TelescopeApplicationServiceProvider
     protected function gate(): void
     {
         Gate::define('viewTelescope', function (User $user): bool {
-            return $user->hasRole('admin');
+            return $user->hasAnyRole(['admin', 'superadmin']);
         });
     }
 }
