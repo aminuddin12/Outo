@@ -11,9 +11,10 @@ use App\Http\Controllers\Api\v1\Cms\PublicAdSlotController;
 use App\Http\Controllers\Api\v1\Cms\PublicPageController;
 use App\Http\Controllers\Api\v1\Cms\PublicSectionController;
 use App\Http\Controllers\Api\v1\Cms\PublicTagController;
+use App\Http\Middleware\TrackCmsApiAccess;
 use Illuminate\Support\Facades\Route;
 
-Route::prefix('cms')->name('cms.')->middleware('auth')->group(function (): void {
+Route::prefix('cms')->name('cms.')->middleware(['auth', TrackCmsApiAccess::class])->group(function (): void {
     Route::get('pages/export', [PageExcelController::class, 'export'])->name('pages.export');
     Route::post('pages/import', [PageExcelController::class, 'import'])->name('pages.import');
     Route::get('pages/backup', [PageBackupController::class, 'export'])->name('pages.backup');

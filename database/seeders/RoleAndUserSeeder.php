@@ -32,6 +32,7 @@ class RoleAndUserSeeder extends Seeder
                 'cms.view',
                 'cms.manage',
                 'cms.ads',
+                'analytics.view',
             ],
             'customer' => [],
         ];

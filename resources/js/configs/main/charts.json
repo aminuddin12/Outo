@@ -1,5 +1,15 @@
 {
     "base": {
+        "widgetShell": "flex h-full flex-col gap-2",
+        "widgetToolbar": "flex flex-wrap items-center justify-between gap-2 px-1",
+        "widgetToolbarLeft": "flex flex-wrap items-center gap-1.5",
+        "widgetToolbarRight": "flex flex-wrap items-center gap-1.5",
+        "widgetFilterBar": "flex flex-wrap items-center gap-2 rounded-lg border border-border/70 bg-muted/20 p-2",
+        "widgetFilterInput": "h-7 min-w-28 flex-1 rounded-md border border-input bg-background px-2 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring",
+        "widgetSelectTrigger": "h-7 w-auto min-w-28 gap-1 rounded-md border border-input bg-background px-2 text-xs font-medium text-foreground",
+        "widgetFilterBtn": "inline-flex h-7 items-center gap-1 rounded-md border border-border bg-background px-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground",
+        "widgetFilterBtnActive": "inline-flex h-7 items-center gap-1 rounded-md border border-primary bg-primary/10 px-2 text-xs font-medium text-primary",
+        "widgetIconXs": "size-3.5",
         "card": "flex h-full flex-col",
         "header": "flex flex-row items-start justify-between gap-3",
         "headerText": "space-y-1",
@@ -16,6 +26,7 @@
         "donutWrap": "flex flex-col items-center gap-6 sm:flex-row",
         "donutSvgBox": "relative flex size-44 shrink-0 items-center justify-center",
         "donutSvg": "size-44 -rotate-90",
+        "pieSvg": "size-44",
         "donutCenter": "pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center",
         "donutTotal": "text-xl font-bold tracking-tight",
         "donutUnit": "text-xs text-muted-foreground",
@@ -29,6 +40,14 @@
         "trendPointItem": "rounded-md border border-border/60 bg-muted/20 px-2.5 py-1.5 text-xs",
         "trendPointLabel": "truncate text-muted-foreground",
         "trendPointValue": "mt-0.5 font-semibold tabular-nums",
+        "columnChartGrid": "flex h-44 items-end gap-2 border-b border-border/70 pb-2 pt-4",
+        "columnBarSlot": "flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1",
+        "columnBarValue": "text-[10px] font-semibold tabular-nums text-muted-foreground",
+        "columnBarTrack": "flex h-32 w-full max-w-10 items-end justify-center overflow-hidden rounded-t-md bg-muted/40",
+        "columnBarFill": "w-full rounded-t-md transition-all",
+        "columnBarLabel": "w-full truncate text-center text-[11px] text-muted-foreground",
+        "radarWrap": "flex flex-col items-center gap-4 sm:flex-row",
+        "radarSvg": "size-48 shrink-0 overflow-visible",
         "stackedTrack": "flex h-5 w-full overflow-hidden rounded-full bg-muted",
         "stackedSegment": "h-full transition-all",
         "stackedList": "mt-4 grid gap-2 sm:grid-cols-2",
@@ -43,26 +62,31 @@
         "tone": {
             "chart-1": {
                 "bar": "bg-chart-1",
+                "columnBarFill": "bg-chart-1",
                 "legendDot": "bg-chart-1",
                 "stackedSegment": "bg-chart-1"
             },
             "chart-2": {
                 "bar": "bg-chart-2",
+                "columnBarFill": "bg-chart-2",
                 "legendDot": "bg-chart-2",
                 "stackedSegment": "bg-chart-2"
             },
             "chart-3": {
                 "bar": "bg-chart-3",
+                "columnBarFill": "bg-chart-3",
                 "legendDot": "bg-chart-3",
                 "stackedSegment": "bg-chart-3"
             },
             "chart-4": {
                 "bar": "bg-chart-4",
+                "columnBarFill": "bg-chart-4",
                 "legendDot": "bg-chart-4",
                 "stackedSegment": "bg-chart-4"
             },
             "chart-5": {
                 "bar": "bg-chart-5",
+                "columnBarFill": "bg-chart-5",
                 "legendDot": "bg-chart-5",
                 "stackedSegment": "bg-chart-5"
             }

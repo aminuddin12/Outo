@@ -186,6 +186,7 @@ export type PublicAdSlot = {
 
 export type PublicPageData = {
     slug: string;
+    locale?: string;
     title: string;
     description: string;
     seo?: PublicSeoMetadata | null;

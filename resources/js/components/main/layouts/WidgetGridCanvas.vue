@@ -105,7 +105,14 @@ const datasetFor = (widget: MainPanelWidgetConfig): MainWidgetDataset => {
 };
 
 const asChartVariant = (variant: string): MainChartVariant =>
-    variant === 'donut' || variant === 'trend' || variant === 'stacked'
+    variant === 'bar' ||
+    variant === 'column' ||
+    variant === 'donut' ||
+    variant === 'pie' ||
+    variant === 'trend' ||
+    variant === 'area' ||
+    variant === 'stacked' ||
+    variant === 'radar'
         ? variant
         : 'bar';
 

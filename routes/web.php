@@ -23,6 +23,6 @@ Route::middleware([GuardPublicTraffic::class])->group(function (): void {
         });
 
     Route::get('{slug}', [PublicPageController::class, 'show'])
-        ->where('slug', '^(?!api$|up$|cms$|main$|settings$|cp-settings$|dashboard$|login$|register$|logout$|forgot-password$|reset-password$|two-factor-challenge$|user$|passkeys$|storage$|telescope$|ads$|sitemap\.xml$)[a-z0-9]+(?:-[a-z0-9]+)*$')
+        ->where('slug', '^(?!api$|up$|cms$|main$|analitics$|settings$|cp-settings$|dashboard$|login$|register$|logout$|forgot-password$|reset-password$|two-factor-challenge$|user$|passkeys$|storage$|telescope$|ads$|sitemap\.xml$)[a-z0-9]+(?:-[a-z0-9]+)*$')
         ->name('public.page');
 });

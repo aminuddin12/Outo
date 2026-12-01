@@ -1,6 +1,10 @@
 export { default as ChartEmptyState } from './ChartEmptyState.vue';
+export { default as MetricAreaChart } from './MetricAreaChart.vue';
 export { default as MetricBarChart } from './MetricBarChart.vue';
 export { default as MetricChartWidget } from './MetricChartWidget.vue';
+export { default as MetricColumnChart } from './MetricColumnChart.vue';
 export { default as MetricComparisonChart } from './MetricComparisonChart.vue';
 export { default as MetricDonutChart } from './MetricDonutChart.vue';
+export { default as MetricPieChart } from './MetricPieChart.vue';
+export { default as MetricRadarChart } from './MetricRadarChart.vue';
 export { default as MetricTrendChart } from './MetricTrendChart.vue';

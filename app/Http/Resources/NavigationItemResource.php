@@ -13,11 +13,19 @@ class NavigationItemResource extends JsonResource
         $item = $this->resource;
         assert($item instanceof NavigationItem);
 
+        $children = $item->relationLoaded('children')
+            ? $item->children
+                ->map(fn (NavigationItem $child): array => self::make($child)->resolve($request))
+                ->values()
+                ->all()
+            : [];
+
         return [
             'title' => $item->title,
             'href' => $item->href,
             'iconName' => $item->icon,
             'isExternal' => $item->is_external,
+            'children' => $children,
         ];
     }
 }

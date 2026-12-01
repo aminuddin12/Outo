@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'motion-v';
 import { computed } from 'vue';
 import type { Component } from 'vue';
 import { AdSlotBanner } from '@/components/cms/section';
+import { usePublicTelemetry } from '@/composables/usePublicTelemetry';
 import pageConfig from '@/configs/public/page.json';
 import { resolveSlotClasses } from '@/lib/variantConfig';
 import { publicSectionRegistry } from '@/pages/public';
@@ -17,6 +18,11 @@ type Props = {
 const props = withDefaults(defineProps<Props>(), {
     rhythm: 'default',
 });
+
+const telemetrySlug = computed(() => props.page.slug || 'home');
+const telemetryLocale = computed(() => props.page.locale || 'en');
+
+usePublicTelemetry(telemetrySlug, telemetryLocale);
 
 const resolvedRhythm = computed<keyof typeof pageConfig.variants.rhythm>(() => {
     if (props.page.rhythm === 'spacious') {

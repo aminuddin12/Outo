@@ -27,6 +27,9 @@ class PublicSettingsResource extends JsonResource
             'google_tag_manager_id' => $settings->google_tag_manager_id,
             'meta_pixel_id' => $settings->meta_pixel_id,
             'tracking_enabled' => $settings->tracking_enabled,
+            'telemetry_batching_enabled' => $settings->telemetry_batching_enabled,
+            'telemetry_flush_interval_seconds' => $settings->telemetry_flush_interval_seconds,
+            'telemetry_idle_timeout_seconds' => $settings->telemetry_idle_timeout_seconds,
             'ad_slots_enabled' => $settings->ad_slots_enabled,
             'sitemap_enabled' => $settings->sitemap_enabled,
         ];

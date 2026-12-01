@@ -32,6 +32,9 @@ class UpdatePublicSettingsRequest extends FormRequest
             'google_tag_manager_id' => ['nullable', 'string', 'max:60'],
             'meta_pixel_id' => ['nullable', 'string', 'max:60'],
             'tracking_enabled' => ['sometimes', 'boolean'],
+            'telemetry_batching_enabled' => ['sometimes', 'boolean'],
+            'telemetry_flush_interval_seconds' => ['sometimes', 'integer', 'min:15', 'max:3600'],
+            'telemetry_idle_timeout_seconds' => ['sometimes', 'integer', 'min:10', 'max:1800'],
             'ad_slots_enabled' => ['sometimes', 'boolean'],
             'sitemap_enabled' => ['sometimes', 'boolean'],
         ];

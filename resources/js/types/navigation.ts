@@ -13,6 +13,7 @@ export type NavItem = {
     isActive?: boolean;
     iconName?: string | null;
     isExternal?: boolean;
+    children?: NavItem[];
 };
 
 export type SharedNavigationItem = {
@@ -20,6 +21,7 @@ export type SharedNavigationItem = {
     href: string;
     iconName: string | null;
     isExternal: boolean;
+    children?: SharedNavigationItem[];
 };
 
 export type SharedNavGroup = {

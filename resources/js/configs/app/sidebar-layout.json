@@ -4,7 +4,11 @@
         "groupLabelRow": "justify-between gap-2",
         "groupBadge": "px-1.5 py-0 text-[10px] font-medium leading-4",
         "content": "min-w-0 overflow-x-clip",
-        "navIcon": "size-4 shrink-0"
+        "navIcon": "size-4 shrink-0",
+        "collapsibleGroup": "group/collapsible",
+        "chevronIcon": "ml-auto size-4 shrink-0 transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90",
+        "subIcon": "size-3.5 shrink-0",
+        "subTitle": "truncate"
     },
     "variants": {
         "density": {

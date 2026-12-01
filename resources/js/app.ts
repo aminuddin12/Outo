@@ -8,6 +8,10 @@ import AuthLayout from '@/layouts/AuthLayout.vue';
 import CmsLayout from '@/layouts/cms/CmsLayout.vue';
 import SubNavigationLayout from '@/layouts/SubNavigationLayout.vue';
 import { initializeFlashToast } from '@/lib/flashToast';
+import {
+    initializeFrontendErrorTracker,
+    reportFrontendError,
+} from '@/lib/frontendErrorTracker';
 import type { SharedLocalization } from '@/types';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
@@ -80,6 +84,16 @@ void createInertiaApp({
                 loc?.messages,
             );
         };
+
+        app.config.errorHandler = (err, _instance, info) => {
+            reportFrontendError({
+                level: 'error',
+                category: 'vue_error',
+                message: err instanceof Error ? err.message : String(err),
+                stack_trace: err instanceof Error ? err.stack : undefined,
+                context: { info },
+            });
+        };
     },
     progress: {
         color: '#4B5563',
@@ -88,3 +102,4 @@ void createInertiaApp({
 
 initializeTheme();
 initializeFlashToast();
+initializeFrontendErrorTracker();

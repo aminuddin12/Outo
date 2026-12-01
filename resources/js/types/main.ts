@@ -22,7 +22,15 @@ export type MainChartTone =
     | 'chart-4'
     | 'chart-5';
 
-export type MainChartVariant = 'bar' | 'donut' | 'trend' | 'stacked';
+export type MainChartVariant =
+    | 'bar'
+    | 'column'
+    | 'donut'
+    | 'pie'
+    | 'trend'
+    | 'area'
+    | 'stacked'
+    | 'radar';
 
 export type MainChartSeriesItem = {
     label: string;

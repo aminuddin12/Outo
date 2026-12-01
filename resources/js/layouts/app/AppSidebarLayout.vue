@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { Link } from '@inertiajs/vue3';
+import { Link, usePage } from '@inertiajs/vue3';
+import { ChevronRight } from '@lucide/vue';
 import { MotionConfig, motion } from 'motion-v';
 import { computed } from 'vue';
 import AppContent from '@/components/AppContent.vue';
@@ -10,6 +11,11 @@ import NavFooter from '@/components/NavFooter.vue';
 import NavUser from '@/components/NavUser.vue';
 import { Badge } from '@/components/ui/badge';
 import {
+    Collapsible,
+    CollapsibleContent,
+    CollapsibleTrigger,
+} from '@/components/ui/collapsible';
+import {
     Sidebar,
     SidebarContent,
     SidebarFooter,
@@ -19,14 +25,19 @@ import {
     SidebarMenu,
     SidebarMenuButton,
     SidebarMenuItem,
+    SidebarMenuSub,
+    SidebarMenuSubButton,
+    SidebarMenuSubItem,
 } from '@/components/ui/sidebar';
 import { Toaster } from '@/components/ui/sonner';
 import { useCurrentUrl } from '@/composables/useCurrentUrl';
+import { useI18n } from '@/composables/useI18n';
 import { useNavigation } from '@/composables/useNavigation';
+import { usePublicTelemetry } from '@/composables/usePublicTelemetry';
 import sidebarLayoutConfig from '@/configs/app/sidebar-layout.json';
 import { resolveSlotClasses } from '@/lib/variantConfig';
 import { dashboard } from '@/routes';
-import type { BreadcrumbItem } from '@/types';
+import type { BreadcrumbItem, NavItem } from '@/types';
 
 type Props = {
     breadcrumbs?: BreadcrumbItem[];
@@ -44,8 +55,29 @@ const styles = computed(() =>
     }),
 );
 
+const page = usePage();
+const { locale } = useI18n();
 const { mainGroups, footerItems } = useNavigation();
 const { isCurrentUrl } = useCurrentUrl();
+
+const telemetrySlug = computed(() => {
+    const raw = (page.url || '/dashboard').split('?')[0].replace(/^\//, '');
+
+    return raw || 'dashboard';
+});
+
+usePublicTelemetry(telemetrySlug, locale);
+
+const hasActiveChild = (item: NavItem): boolean => {
+    if (!item.children || item.children.length === 0) {
+        return isCurrentUrl(item.href);
+    }
+
+    return (
+        isCurrentUrl(item.href) ||
+        item.children.some((child) => isCurrentUrl(child.href))
+    );
+};
 </script>
 
 <template>
@@ -88,37 +120,124 @@ const { isCurrentUrl } = useCurrentUrl();
                                 </Badge>
                             </SidebarGroupLabel>
                             <SidebarMenu>
-                                <SidebarMenuItem
+                                <template
                                     v-for="(item, itemIndex) in group.items"
                                     :key="item.title"
                                 >
-                                    <motion.div
-                                        :initial="{ opacity: 0, x: -8 }"
-                                        :animate="{ opacity: 1, x: 0 }"
-                                        :transition="{
-                                            delay:
-                                                groupIndex * 0.05 +
-                                                itemIndex * 0.03,
-                                            duration: 0.18,
-                                            ease: 'easeOut',
-                                        }"
+                                    <Collapsible
+                                        v-if="
+                                            item.children &&
+                                            item.children.length > 0
+                                        "
+                                        as-child
+                                        :default-open="hasActiveChild(item)"
+                                        :class="styles.collapsibleGroup"
                                     >
-                                        <SidebarMenuButton
-                                            as-child
-                                            :is-active="isCurrentUrl(item.href)"
-                                            :tooltip="item.title"
+                                        <SidebarMenuItem>
+                                            <CollapsibleTrigger as-child>
+                                                <SidebarMenuButton
+                                                    :tooltip="item.title"
+                                                    :is-active="
+                                                        hasActiveChild(item)
+                                                    "
+                                                >
+                                                    <component
+                                                        :is="item.icon"
+                                                        v-if="item.icon"
+                                                        :class="styles.navIcon"
+                                                    />
+                                                    <span>{{
+                                                        item.title
+                                                    }}</span>
+                                                    <ChevronRight
+                                                        :class="
+                                                            styles.chevronIcon
+                                                        "
+                                                    />
+                                                </SidebarMenuButton>
+                                            </CollapsibleTrigger>
+                                            <CollapsibleContent>
+                                                <SidebarMenuSub>
+                                                    <SidebarMenuSubItem
+                                                        v-for="child in item.children"
+                                                        :key="
+                                                            child.href.toString()
+                                                        "
+                                                    >
+                                                        <SidebarMenuSubButton
+                                                            as-child
+                                                            :is-active="
+                                                                isCurrentUrl(
+                                                                    child.href,
+                                                                )
+                                                            "
+                                                        >
+                                                            <Link
+                                                                :href="
+                                                                    child.href
+                                                                "
+                                                            >
+                                                                <component
+                                                                    :is="
+                                                                        child.icon
+                                                                    "
+                                                                    v-if="
+                                                                        child.icon
+                                                                    "
+                                                                    :class="
+                                                                        styles.subIcon
+                                                                    "
+                                                                />
+                                                                <span
+                                                                    :class="
+                                                                        styles.subTitle
+                                                                    "
+                                                                >
+                                                                    {{
+                                                                        child.title
+                                                                    }}
+                                                                </span>
+                                                            </Link>
+                                                        </SidebarMenuSubButton>
+                                                    </SidebarMenuSubItem>
+                                                </SidebarMenuSub>
+                                            </CollapsibleContent>
+                                        </SidebarMenuItem>
+                                    </Collapsible>
+
+                                    <SidebarMenuItem v-else>
+                                        <motion.div
+                                            :initial="{ opacity: 0, x: -8 }"
+                                            :animate="{ opacity: 1, x: 0 }"
+                                            :transition="{
+                                                delay:
+                                                    groupIndex * 0.05 +
+                                                    itemIndex * 0.03,
+                                                duration: 0.18,
+                                                ease: 'easeOut',
+                                            }"
                                         >
-                                            <Link :href="item.href">
-                                                <component
-                                                    :is="item.icon"
-                                                    v-if="item.icon"
-                                                    :class="styles.navIcon"
-                                                />
-                                                <span>{{ item.title }}</span>
-                                            </Link>
-                                        </SidebarMenuButton>
-                                    </motion.div>
-                                </SidebarMenuItem>
+                                            <SidebarMenuButton
+                                                as-child
+                                                :is-active="
+                                                    isCurrentUrl(item.href)
+                                                "
+                                                :tooltip="item.title"
+                                            >
+                                                <Link :href="item.href">
+                                                    <component
+                                                        :is="item.icon"
+                                                        v-if="item.icon"
+                                                        :class="styles.navIcon"
+                                                    />
+                                                    <span>{{
+                                                        item.title
+                                                    }}</span>
+                                                </Link>
+                                            </SidebarMenuButton>
+                                        </motion.div>
+                                    </SidebarMenuItem>
+                                </template>
                             </SidebarMenu>
                         </SidebarGroup>
                     </motion.div>

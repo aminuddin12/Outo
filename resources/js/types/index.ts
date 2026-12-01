@@ -1,3 +1,4 @@
+export * from './analitics';
 export * from './auth';
 export * from './cms';
 export * from './company';

@@ -61,9 +61,13 @@ const activeMetric = ref<MetricKey>('views');
 
 const chartVariants: { value: MainChartVariant; label: string }[] = [
     { value: 'bar', label: 'Bar' },
+    { value: 'column', label: 'Column' },
     { value: 'donut', label: 'Donut' },
+    { value: 'pie', label: 'Pie' },
     { value: 'trend', label: 'Trend' },
+    { value: 'area', label: 'Area' },
     { value: 'stacked', label: 'Stacked' },
+    { value: 'radar', label: 'Radar' },
 ];
 
 const tones: MainChartTone[] = [

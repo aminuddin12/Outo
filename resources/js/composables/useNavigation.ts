@@ -19,6 +19,7 @@ export function useNavigation() {
         icon: resolveNavIcon(item.iconName),
         iconName: item.iconName,
         isExternal: item.isExternal,
+        children: item.children?.map(mapItem) ?? [],
     });
 
     const mainGroups = computed<NavGroup[]>(() => {

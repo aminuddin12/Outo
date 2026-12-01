@@ -22,6 +22,9 @@ import { resolveSlotClasses } from '@/lib/variantConfig';
 type Props = {
     settings: {
         tracking_enabled: boolean;
+        telemetry_batching_enabled?: boolean;
+        telemetry_flush_interval_seconds?: number;
+        telemetry_idle_timeout_seconds?: number;
         google_analytics_id: string | null;
         google_tag_manager_id: string | null;
         meta_pixel_id: string | null;
@@ -55,6 +58,12 @@ const { isSaving, statusMessage, errorMessage, request } = useSiteConfigApi();
 
 const form = reactive({
     tracking_enabled: props.settings.tracking_enabled,
+    telemetry_batching_enabled:
+        props.settings.telemetry_batching_enabled ?? true,
+    telemetry_flush_interval_seconds:
+        props.settings.telemetry_flush_interval_seconds ?? 300,
+    telemetry_idle_timeout_seconds:
+        props.settings.telemetry_idle_timeout_seconds ?? 60,
     google_analytics_id: props.settings.google_analytics_id ?? '',
     google_tag_manager_id: props.settings.google_tag_manager_id ?? '',
     meta_pixel_id: props.settings.meta_pixel_id ?? '',
@@ -66,6 +75,13 @@ const handleSave = async (): Promise<void> => {
         'PATCH',
         {
             tracking_enabled: form.tracking_enabled,
+            telemetry_batching_enabled: form.telemetry_batching_enabled,
+            telemetry_flush_interval_seconds: Number(
+                form.telemetry_flush_interval_seconds || 300,
+            ),
+            telemetry_idle_timeout_seconds: Number(
+                form.telemetry_idle_timeout_seconds || 60,
+            ),
             google_analytics_id: form.google_analytics_id || null,
             google_tag_manager_id: form.google_tag_manager_id || null,
             meta_pixel_id: form.meta_pixel_id || null,
@@ -119,6 +135,53 @@ const handleSave = async (): Promise<void> => {
                         </p>
                     </div>
                     <Checkbox v-model="form.tracking_enabled" />
+                </div>
+
+                <div :class="styles.toggleRow">
+                    <div :class="styles.toggleText">
+                        <p :class="styles.toggleTitle">
+                            {{ $t('Periodic Telemetry Batching') }}
+                        </p>
+                        <p :class="styles.toggleDescription">
+                            {{
+                                $t(
+                                    'Buffer user events locally in browser and flush on interval, idle, tab blur, or exit.',
+                                )
+                            }}
+                        </p>
+                    </div>
+                    <Checkbox v-model="form.telemetry_batching_enabled" />
+                </div>
+
+                <div :class="styles.gridTwo">
+                    <div :class="styles.field">
+                        <Label for="telemetry_flush_interval_seconds">{{
+                            $t('Telemetry Upload Interval (Seconds)')
+                        }}</Label>
+                        <Input
+                            id="telemetry_flush_interval_seconds"
+                            v-model.number="
+                                form.telemetry_flush_interval_seconds
+                            "
+                            type="number"
+                            min="15"
+                            max="3600"
+                            placeholder="300"
+                        />
+                    </div>
+                    <div :class="styles.field">
+                        <Label for="telemetry_idle_timeout_seconds">{{
+                            $t('Idle Upload Delay (Seconds)')
+                        }}</Label>
+                        <Input
+                            id="telemetry_idle_timeout_seconds"
+                            v-model.number="form.telemetry_idle_timeout_seconds"
+                            type="number"
+                            min="10"
+                            max="1800"
+                            placeholder="60"
+                        />
+                    </div>
                 </div>
 
                 <div :class="styles.gridTwo">

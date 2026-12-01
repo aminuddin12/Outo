@@ -10,6 +10,7 @@ use App\Models\Cms\CmsNavigation;
 use App\Models\Cms\PublicPage;
 use App\Models\Cms\PublicSection;
 use App\Models\System\CompanyProfile;
+use App\Services\Analitics\VisitorEnrichmentService;
 use App\Services\Cms\AdSlotService;
 use App\Services\System\LocalizationService;
 use App\Settings\PublicCmsSettings;
@@ -23,6 +24,7 @@ class PublicPageService
         private readonly SeoMetaBuilder $seoMetaBuilder,
         private readonly AdSlotService $adSlotService,
         private readonly LocalizationService $localizationService,
+        private readonly VisitorEnrichmentService $visitorEnrichmentService,
     ) {}
 
     public function resolveDefaultSlug(): string
@@ -202,6 +204,14 @@ class PublicPageService
 
     private function recordPageView(Request $request, string $requestedSlug, string $resolvedSlug): void
     {
+        $enrichment = $this->visitorEnrichmentService->fromRequest($request, [
+            'locale' => $this->localizationService->activeContentLocale($request),
+            'session_id' => $request->hasSession() ? $request->session()->getId() : null,
+            'user_id' => $request->user()?->id,
+        ]);
+        $enrichment['session_id'] = $request->hasSession() ? $request->session()->getId() : null;
+        $enrichment['user_id'] = $request->user()?->id;
+
         PublicPageViewed::dispatch(
             requestedSlug: $requestedSlug,
             resolvedSlug: $resolvedSlug,
@@ -211,6 +221,7 @@ class PublicPageService
             isBot: false,
             riskScore: 0,
             statusCode: 200,
+            enrichment: $enrichment,
         );
     }
 }

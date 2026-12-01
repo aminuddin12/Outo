@@ -9,7 +9,7 @@ class RecordPublicVisitListener
 {
     public function handle(PublicPageViewed $event): void
     {
-        TrackPublicVisitJob::dispatch(
+        TrackPublicVisitJob::dispatchSync(
             requestedSlug: $event->requestedSlug,
             resolvedSlug: $event->resolvedSlug,
             ipAddress: $event->ipAddress,
@@ -18,6 +18,7 @@ class RecordPublicVisitListener
             isBot: $event->isBot,
             riskScore: $event->riskScore,
             statusCode: $event->statusCode,
+            enrichment: $event->enrichment,
         );
     }
 }

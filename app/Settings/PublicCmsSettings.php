@@ -32,6 +32,12 @@ class PublicCmsSettings extends Settings
 
     public bool $tracking_enabled;
 
+    public bool $telemetry_batching_enabled;
+
+    public int $telemetry_flush_interval_seconds;
+
+    public int $telemetry_idle_timeout_seconds;
+
     public bool $ad_slots_enabled;
 
     public bool $sitemap_enabled;

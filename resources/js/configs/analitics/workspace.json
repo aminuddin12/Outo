@@ -1,0 +1,47 @@
+{
+    "base": {
+        "root": "flex h-full flex-1 flex-col gap-4 rounded-xl p-4 sm:p-5",
+        "headerBar": "flex flex-wrap items-start justify-between gap-4 rounded-xl border border-border/80 bg-card px-5 py-4 shadow-xs",
+        "headerMeta": "space-y-1",
+        "headerTitleRow": "flex flex-wrap items-center gap-2",
+        "headerTitle": "text-xl font-semibold tracking-tight text-foreground",
+        "headerDescription": "text-sm text-muted-foreground",
+        "headerActions": "flex flex-wrap items-center gap-2",
+        "liveBadge": "inline-flex items-center gap-1.5",
+        "liveDot": "size-2 rounded-full bg-emerald-500 animate-pulse",
+        "kpiGrid": "grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4",
+        "kpiCard": "flex flex-col justify-between gap-2 rounded-xl border border-border/80 bg-card p-4 shadow-xs transition-colors hover:border-primary/40",
+        "kpiTop": "flex items-center justify-between gap-2",
+        "kpiTitle": "text-xs font-medium uppercase tracking-wider text-muted-foreground",
+        "kpiValue": "text-2xl font-bold tracking-tight text-foreground sm:text-3xl",
+        "kpiSubtitle": "text-xs text-muted-foreground line-clamp-2",
+        "tabBar": "flex flex-wrap items-center gap-1.5 rounded-xl border border-border/80 bg-muted/40 p-1.5",
+        "tabButton": "inline-flex items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium transition-all",
+        "tabButtonActive": "bg-background text-foreground shadow-xs",
+        "tabButtonInactive": "text-muted-foreground hover:bg-background/60 hover:text-foreground",
+        "panelCard": "rounded-xl border border-border/80 bg-card shadow-xs",
+        "panelHeader": "flex flex-wrap items-center justify-between gap-3 border-b border-border/70 px-5 py-4",
+        "panelTitleWrap": "space-y-0.5",
+        "panelTitle": "text-base font-semibold text-foreground",
+        "panelDescription": "text-xs text-muted-foreground",
+        "panelBody": "p-5",
+        "iconSm": "size-4",
+        "iconXs": "size-3.5"
+    },
+    "variants": {
+        "density": {
+            "comfortable": {
+                "root": "gap-4 p-4 sm:p-5",
+                "panelBody": "p-5"
+            },
+            "compact": {
+                "root": "gap-3 p-3",
+                "panelBody": "p-3.5"
+            }
+        }
+    },
+    "compoundVariants": [],
+    "defaultVariants": {
+        "density": "comfortable"
+    }
+}

@@ -18,5 +18,6 @@ class PublicPageViewed
         public readonly bool $isBot = false,
         public readonly int $riskScore = 0,
         public readonly int $statusCode = 200,
+        public readonly array $enrichment = [],
     ) {}
 }

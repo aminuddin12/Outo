@@ -114,7 +114,13 @@ const allEntries = computed<SearchEntry[]>(() => {
 
     for (const group of mainGroups.value) {
         for (const item of group.items) {
-            pushNavItem(group.label, item);
+            if (item.children && item.children.length > 0) {
+                for (const child of item.children) {
+                    pushNavItem(`${group.label} · ${item.title}`, child);
+                }
+            } else {
+                pushNavItem(group.label, item);
+            }
         }
     }
 

@@ -47,18 +47,23 @@ const toneCssColor: Record<MainChartTone, string> = {
 };
 
 const segments = computed(() => {
-    const total = Math.max(totalValue.value, 1);
+    const total = totalValue.value;
     let cumulative = 0;
 
     return props.chart.series.map((item, index) => {
-        const fraction = item.value / total;
+        const fraction = total > 0 ? item.value / total : 0;
         const length = fraction * circumference;
         const offset = -cumulative * circumference;
         cumulative += fraction;
 
+        const exactPercent = fraction * 100;
+        const shareLabel = Number(exactPercent.toFixed(1)).toString();
+
         return {
             ...item,
             index,
+            sharePercent: exactPercent,
+            shareLabel,
             color: toneCssColor[item.tone] ?? 'var(--chart-1)',
             dashArray: `${length} ${circumference}`,
             dashOffset: offset,
@@ -163,7 +168,9 @@ const centerItem = computed(() =>
                             <span>{{ $t(segment.label) }}</span>
                         </div>
                         <span :class="styles.rowValue">
-                            {{ segment.percentage }}%
+                            {{ segment.shareLabel }}% ({{
+                                segment.value.toLocaleString()
+                            }})
                         </span>
                     </div>
                 </div>

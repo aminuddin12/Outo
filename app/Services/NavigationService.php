@@ -36,7 +36,7 @@ class NavigationService
 
         return [
             'main' => $this->groupItems($items->where('section', 'main'), $request),
-            'footer' => $this->mapItems($items->where('section', 'footer'), $request),
+            'footer' => $this->mapItems($items->where('section', 'footer')->whereNull('parent_id'), $request, $items),
             'subNavigation' => $this->resolveSubNavigation($items, $request),
         ];
     }
@@ -52,17 +52,19 @@ class NavigationService
 
     private function groupItems(Collection $items, Request $request): array
     {
-        return $items
+        $topLevel = $items->whereNull('parent_id');
+
+        return $topLevel
             ->groupBy('group_key')
             ->filter(fn (Collection $groupItems): bool => $groupItems->isNotEmpty())
-            ->map(function (Collection $groupItems) use ($request): array {
+            ->map(function (Collection $groupItems) use ($request, $items): array {
                 $first = $groupItems->first();
                 assert($first instanceof NavigationItem);
 
                 return [
                     'label' => $first->group_label,
                     'badge' => $first->group_badge,
-                    'items' => $this->mapItems($groupItems, $request),
+                    'items' => $this->mapItems($groupItems, $request, $items),
                 ];
             })
             ->values()
@@ -75,7 +77,7 @@ class NavigationService
 
         $sectionItems = $items
             ->filter(function (NavigationItem $item) use ($currentPath): bool {
-                if ($item->route_prefix === null || $item->route_prefix === '') {
+                if ($item->route_prefix === null || $item->route_prefix === '' || $item->parent_id !== null) {
                     return false;
                 }
 
@@ -98,15 +100,24 @@ class NavigationService
             'title' => $title,
             'description' => $first->section_description ?? '',
             'ariaLabel' => $title,
-            'items' => $this->mapItems($sectionItems, $request),
+            'items' => $this->mapItems($sectionItems, $request, $items),
         ];
     }
 
-    private function mapItems(Collection $items, Request $request): array
+    private function mapItems(Collection $items, Request $request, Collection $allAuthorizedItems): array
     {
         return $items
             ->values()
-            ->map(fn (NavigationItem $item): array => NavigationItemResource::make($item)->resolve($request))
+            ->map(function (NavigationItem $item) use ($request, $allAuthorizedItems): array {
+                $children = $allAuthorizedItems
+                    ->where('parent_id', $item->id)
+                    ->sortBy(['sort_order', 'id'])
+                    ->values();
+
+                $item->setRelation('children', $children);
+
+                return NavigationItemResource::make($item)->resolve($request);
+            })
             ->all();
     }
 }
