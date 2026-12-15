@@ -5,17 +5,21 @@ namespace App\Http\Controllers\Api\v1\Cms;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\v1\Cms\BulkPublicPageRequest;
 use App\Models\Cms\PublicPage;
+use App\Services\Cms\CmsTrashService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use LogicException;
 
 class BulkPublicPageController extends Controller
 {
-    public function __invoke(BulkPublicPageRequest $request): JsonResponse
+    public function __invoke(BulkPublicPageRequest $request, CmsTrashService $trashService): JsonResponse
     {
         $validated = $request->validated();
-        $ids = $validated['ids'];
-        $action = $validated['action'];
-        $actorId = Auth::id();
+        $ids = array_map('intval', $validated['ids']);
+        $action = (string) $validated['action'];
+        $authenticatedUserId = Auth::id();
+        $actorId = $authenticatedUserId === null ? null : (int) $authenticatedUserId;
 
         $affected = match ($action) {
             'publish' => PublicPage::query()->whereIn('id', $ids)->update([
@@ -39,13 +43,53 @@ class BulkPublicPageController extends Controller
                 'footer_navigation_id' => $validated['footer_navigation_id'] ?? null,
                 'updated_by' => $actorId,
             ]),
-            'delete' => PublicPage::query()->whereIn('id', $ids)->delete(),
-            'restore' => PublicPage::withTrashed()->whereIn('id', $ids)->restore(),
+            'delete' => $this->deletePages($actorId, $trashService, ...$ids),
+            'restore' => $this->restorePages($actorId, $trashService, ...$ids),
+            default => throw new LogicException('Validated CMS bulk action was not handled.'),
         };
 
         return response()->json([
             'message' => 'Bulk operation completed.',
             'affected' => $affected,
         ]);
+    }
+
+    private function deletePages(?int $actorId, CmsTrashService $trashService, int ...$ids): int
+    {
+        return DB::transaction(function () use ($ids, $actorId, $trashService): int {
+            $affected = 0;
+
+            PublicPage::query()
+                ->whereIn('id', $ids)
+                ->orderBy('id')
+                ->chunkById(100, function ($pages) use ($actorId, $trashService, &$affected): void {
+                    foreach ($pages as $page) {
+                        $trashService->deletePage($page, $actorId);
+                        $affected++;
+                    }
+                });
+
+            return $affected;
+        });
+    }
+
+    private function restorePages(?int $actorId, CmsTrashService $trashService, int ...$ids): int
+    {
+        return DB::transaction(function () use ($ids, $actorId, $trashService): int {
+            $affected = 0;
+
+            PublicPage::withTrashed()
+                ->onlyTrashed()
+                ->whereIn('id', $ids)
+                ->orderBy('id')
+                ->chunkById(100, function ($pages) use ($actorId, $trashService, &$affected): void {
+                    foreach ($pages as $page) {
+                        $trashService->restorePage($page, $actorId);
+                        $affected++;
+                    }
+                });
+
+            return $affected;
+        });
     }
 }

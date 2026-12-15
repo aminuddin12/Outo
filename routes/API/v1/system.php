@@ -1,15 +1,32 @@
 <?php
 
 use App\Http\Controllers\Api\v1\System\ActivityLogController;
+use App\Http\Controllers\Api\v1\System\ApiPlatformController;
 use App\Http\Controllers\Api\v1\System\BackupController;
 use App\Http\Controllers\Api\v1\System\CmsLayoutConfigController;
+use App\Http\Controllers\Api\v1\System\DataRetentionSettingsController;
 use App\Http\Controllers\Api\v1\System\LocalizationController;
 use App\Http\Controllers\Api\v1\System\PublicSettingsController;
 use App\Http\Controllers\Api\v1\System\SecurityController;
 use App\Http\Controllers\Api\v1\System\SitemapController;
+use App\Http\Middleware\TrackCmsApiAccess;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('system')->name('system.')->middleware('auth')->group(function (): void {
+    Route::prefix('api-platforms')->name('api-platforms.')->middleware([
+        TrackCmsApiAccess::class,
+        PreventRequestForgery::class,
+    ])->group(function (): void {
+        Route::get('/', [ApiPlatformController::class, 'index'])->name('index');
+        Route::post('/', [ApiPlatformController::class, 'store'])->name('store');
+        Route::post('{apiPlatform}/rotate-secret', [ApiPlatformController::class, 'rotate'])->name('rotate-secret');
+        Route::delete('{apiPlatform}', [ApiPlatformController::class, 'destroy'])->name('revoke');
+    });
+
+    Route::get('data-retention', [DataRetentionSettingsController::class, 'show'])->name('data-retention.show');
+    Route::patch('data-retention', [DataRetentionSettingsController::class, 'update'])->name('data-retention.update');
+
     Route::get('public-settings', [PublicSettingsController::class, 'show'])->name('public-settings.show');
     Route::patch('public-settings', [PublicSettingsController::class, 'update'])->name('public-settings.update');
 

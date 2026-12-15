@@ -42,10 +42,12 @@ class PageBackupController extends Controller
             }
         }
 
+        $authenticatedUserId = Auth::id();
+        $actorId = $authenticatedUserId === null ? null : (int) $authenticatedUserId;
         $restored = $this->backupService->restoreBackup(
             is_array($pagesPayload) ? $pagesPayload : [],
             $validated['selected_slugs'] ?? null,
-            Auth::id(),
+            $actorId,
         );
 
         return response()->json([

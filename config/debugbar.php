@@ -11,6 +11,8 @@ return [
         'horizon*',
         '_boost/browser-logs',
         'livewire-*/livewire.js',
+        'api/v1/system/api-platforms*',
+        'api/v1/public/pages*',
     ],
 
     'collectors' => [

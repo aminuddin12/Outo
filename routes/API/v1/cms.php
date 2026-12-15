@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\v1\Cms\AdSlotTranslationController;
 use App\Http\Controllers\Api\v1\Cms\BulkPublicPageController;
 use App\Http\Controllers\Api\v1\Cms\CmsNavigationController;
+use App\Http\Controllers\Api\v1\Cms\CmsTrashController;
 use App\Http\Controllers\Api\v1\Cms\MediaController;
 use App\Http\Controllers\Api\v1\Cms\PageBackupController;
 use App\Http\Controllers\Api\v1\Cms\PageExcelController;
@@ -20,6 +21,13 @@ Route::prefix('cms')->name('cms.')->middleware(['auth', TrackCmsApiAccess::class
     Route::get('pages/backup', [PageBackupController::class, 'export'])->name('pages.backup');
     Route::post('pages/restore', [PageBackupController::class, 'restore'])->name('pages.restore');
     Route::post('pages/bulk', BulkPublicPageController::class)->name('pages.bulk');
+
+    Route::get('trash/pages', [CmsTrashController::class, 'index'])->name('trash.pages.index');
+    Route::get('trash/archives', [CmsTrashController::class, 'archives'])->name('trash.archives.index');
+    Route::get('trash/archives/{archive}/download', [CmsTrashController::class, 'downloadArchive'])->name('trash.archives.download');
+    Route::post('trash/archives/{archive}/restore', [CmsTrashController::class, 'restoreArchive'])->name('trash.archives.restore');
+    Route::post('trash/archives/{archive}/retry', [CmsTrashController::class, 'retryArchive'])->name('trash.archives.retry');
+    Route::post('trash/pages/{publicPage}/restore', [CmsTrashController::class, 'restorePage'])->withTrashed()->name('trash.pages.restore');
 
     Route::get('pages', [PublicPageController::class, 'index'])->name('pages.index');
     Route::post('pages', [PublicPageController::class, 'store'])->name('pages.store');

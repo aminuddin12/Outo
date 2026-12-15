@@ -2,8 +2,11 @@
 
 namespace App\Http\Resources;
 
+use App\Models\Cms\CmsDeletionArchive;
 use App\Models\Cms\PublicPage;
 use App\Models\Cms\PublicSection;
+use Carbon\CarbonImmutable;
+use Carbon\CarbonInterface;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -53,6 +56,9 @@ class PublicPageResource extends JsonResource
             }
 
             $viewsCount = $resource->getAttribute('views_count');
+            $deletionArchive = $resource->relationLoaded('deletionArchive')
+                ? $resource->getRelation('deletionArchive')
+                : null;
 
             return [
                 'id' => $resource->id,
@@ -86,8 +92,13 @@ class PublicPageResource extends JsonResource
                 'views_count' => is_numeric($viewsCount) ? (int) $viewsCount : 0,
                 'available_locales' => $availableLocales,
                 'system_notices' => $systemNotices,
-                'published_at' => $resource->published_at?->toISOString(),
-                'deleted_at' => $resource->deleted_at?->toISOString(),
+                'published_at' => $this->formatTimestamp($resource->getAttribute('published_at')),
+                'deleted_at' => $this->formatTimestamp($resource->getAttribute('deleted_at')),
+                'purge_at' => $this->formatTimestamp($resource->getAttribute('purge_at')),
+                'is_deleted' => $resource->trashed(),
+                'deletion_archive_status' => $deletionArchive instanceof CmsDeletionArchive
+                    ? $deletionArchive->status
+                    : null,
                 'tags' => $resource->relationLoaded('tags')
                     ? $resource->tags->pluck('name')->values()->all()
                     : [],
@@ -132,5 +143,18 @@ class PublicPageResource extends JsonResource
             'rhythm' => $resource['rhythm'] ?? 'default',
             'sections' => $resource['sections'],
         ];
+    }
+
+    private function formatTimestamp(mixed $value): ?string
+    {
+        if ($value instanceof CarbonInterface) {
+            return $value->toISOString();
+        }
+
+        if (is_string($value)) {
+            return CarbonImmutable::parse($value)->toISOString();
+        }
+
+        return null;
     }
 }

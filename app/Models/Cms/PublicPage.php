@@ -40,6 +40,8 @@ use Spatie\Translatable\HasTranslations;
     'created_by',
     'updated_by',
     'published_at',
+    'purge_at',
+    'trash_archive_id',
 ])]
 class PublicPage extends Model implements HasMedia
 {
@@ -64,6 +66,8 @@ class PublicPage extends Model implements HasMedia
             'is_nav_visible' => 'boolean',
             'sort_order' => 'integer',
             'published_at' => 'datetime',
+            'purge_at' => 'datetime',
+            'trash_archive_id' => 'integer',
         ];
     }
 
@@ -109,6 +113,11 @@ class PublicPage extends Model implements HasMedia
         return $this->belongsTo(User::class, 'updated_by');
     }
 
+    public function deletionArchive(): BelongsTo
+    {
+        return $this->belongsTo(CmsDeletionArchive::class, 'trash_archive_id');
+    }
+
     public function events(): HasMany
     {
         return $this->hasMany(PublicPageEvent::class, 'public_page_id');
@@ -127,6 +136,7 @@ class PublicPage extends Model implements HasMedia
     public function scopePublished(Builder $query): Builder
     {
         return $query
+            ->where('status', 'published')
             ->where('is_published', true)
             ->where(function (Builder $builder): void {
                 $builder

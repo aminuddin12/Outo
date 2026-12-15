@@ -1,5 +1,6 @@
 <?php
 
+use App\Settings\CmsDataRetentionSettings;
 use App\Settings\LocalizationSettings;
 use App\Settings\PublicCmsSettings;
 use App\Settings\SecuritySettings;
@@ -16,6 +17,7 @@ return [
         PublicCmsSettings::class,
         SecuritySettings::class,
         LocalizationSettings::class,
+        CmsDataRetentionSettings::class,
     ],
 
     'setting_class_path' => app_path('Settings'),

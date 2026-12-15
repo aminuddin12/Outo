@@ -11,6 +11,7 @@ class PageBackupService
 {
     public function __construct(
         private readonly PublicPageManagerService $managerService,
+        private readonly CmsTrashService $trashService,
     ) {}
 
     public function exportBackup(Request $request, ?array $ids = null): array
@@ -86,7 +87,7 @@ class PageBackupService
 
                 if ($existing instanceof PublicPage) {
                     if ($existing->trashed()) {
-                        $existing->restore();
+                        $existing = $this->trashService->restorePage($existing, $actorId);
                     }
                     $saved = $this->managerService->updatePage($existing, $data, $actorId);
                 } else {

@@ -7,6 +7,7 @@ use App\Http\Requests\Api\v1\Cms\StorePublicPageRequest;
 use App\Http\Requests\Api\v1\Cms\UpdatePublicPageRequest;
 use App\Http\Resources\PublicPageResource;
 use App\Models\Cms\PublicPage;
+use App\Services\Cms\CmsTrashService;
 use App\Services\Cms\PublicPageManagerService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -18,6 +19,7 @@ class PublicPageController extends Controller
 {
     public function __construct(
         private readonly PublicPageManagerService $managerService,
+        private readonly CmsTrashService $trashService,
     ) {}
 
     public function index(Request $request): AnonymousResourceCollection
@@ -59,6 +61,8 @@ class PublicPageController extends Controller
 
     public function update(UpdatePublicPageRequest $request, PublicPage $publicPage): JsonResponse
     {
+        abort_if($publicPage->trashed(), 409, __('cms.errors.page_edit_requires_restore'));
+
         $page = $this->managerService->updatePage($publicPage, $request->validated());
 
         return PublicPageResource::make($page)->response();
@@ -69,7 +73,7 @@ class PublicPageController extends Controller
         abort_unless($request->user()?->can('cms.manage') || $request->user()?->hasAnyRole(['admin', 'superadmin']), 403);
 
         if ($publicPage->trashed()) {
-            $publicPage->restore();
+            $publicPage = $this->trashService->restorePage($publicPage, $request->user()->id);
         }
 
         $publicPage->load(['sections', 'tags', 'media', 'creator:id,name', 'updater:id,name', 'headerNavigation:id,name', 'footerNavigation:id,name']);
@@ -81,7 +85,7 @@ class PublicPageController extends Controller
     {
         abort_unless($request->user()?->can('cms.manage') || $request->user()?->hasAnyRole(['admin', 'superadmin']), 403);
 
-        $publicPage->delete();
+        $this->trashService->deletePage($publicPage, $request->user()->id);
 
         return response()->json([
             'message' => 'Public page deleted.',

@@ -16,6 +16,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
     'status_code',
     'duration_ms',
     'user_id',
+    'api_platform_id',
     'ip_address',
     'occurred_at',
 ])]
@@ -26,6 +27,7 @@ class ApiAccessLog extends Model
         return [
             'status_code' => 'integer',
             'duration_ms' => 'integer',
+            'api_platform_id' => 'integer',
             'occurred_at' => 'datetime',
         ];
     }
@@ -33,6 +35,11 @@ class ApiAccessLog extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');
+    }
+
+    public function apiPlatform(): BelongsTo
+    {
+        return $this->belongsTo(ApiPlatform::class, 'api_platform_id');
     }
 
     public function scopeOfScope(Builder $query, string $scope): Builder

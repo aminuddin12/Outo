@@ -18,7 +18,7 @@ class BulkPublicPageRequest extends FormRequest
     {
         return [
             'action' => ['required', 'string', Rule::in(['publish', 'unpublish', 'need_review', 'draft', 'delete', 'restore', 'assign_navigation'])],
-            'ids' => ['required', 'array', 'min:1'],
+            'ids' => ['required', 'array', 'min:1', 'max:100'],
             'ids.*' => ['required', 'integer', 'exists:public_pages,id'],
             'header_navigation_id' => ['nullable', 'integer', 'exists:cms_navigations,id'],
             'footer_navigation_id' => ['nullable', 'integer', 'exists:cms_navigations,id'],

@@ -12,6 +12,7 @@ use App\Models\Cms\CmsLayoutConfig;
 use App\Models\Cms\PublicAdSlot;
 use App\Models\Cms\PublicPage;
 use App\Models\System\ActivityLog;
+use App\Models\System\ApiPlatform;
 use App\Models\System\BlockedIp;
 use App\Models\System\PublicVisitLog;
 use App\Services\System\LocalizationService;
@@ -103,6 +104,19 @@ class SiteConfigurationService
             'component' => 'cp-settings/Api',
             'props' => [
                 'baseUrl' => url('/api/v1'),
+                'platformAccess' => [
+                    'managementEndpoint' => '/api/v1/system/api-platforms',
+                    'contentEndpointTemplate' => '/api/v1/public/pages/{slug}',
+                    'contentMethod' => 'GET',
+                    'credentialHeaders' => [
+                        ['name' => 'X-Public-Key', 'environmentVariable' => 'OUTO_PUBLIC_KEY'],
+                        ['name' => 'X-Secret-Key', 'environmentVariable' => 'OUTO_SECRET_KEY'],
+                    ],
+                    'secretDelivery' => 'shown_once_on_create_and_rotation',
+                    'availableScopes' => ApiPlatform::AVAILABLE_SCOPES,
+                    'defaultRateLimitPerMinute' => 60,
+                    'maximumRateLimitPerMinute' => 1000,
+                ],
                 'groups' => [
                     [
                         'name' => 'Authentication',

@@ -41,6 +41,8 @@ return [
         'pulse*',
         '_boost*',
         '.well-known*',
+        'api/v1/system/api-platforms*',
+        'api/v1/public/pages*',
     ],
 
     'ignore_commands' => [
