@@ -43,6 +43,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
     'screen_resolution',
     'metadata',
     'occurred_at',
+    'client_event_id',
 ])]
 class PublicPageEvent extends Model
 {

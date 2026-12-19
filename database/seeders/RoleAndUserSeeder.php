@@ -15,6 +15,10 @@ class RoleAndUserSeeder extends Seeder
 {
     public function run(): void
     {
+        if (app()->isProduction()) {
+            return;
+        }
+
         app(PermissionRegistrar::class)->forgetCachedPermissions();
 
         $allPermissions = Permission::query()

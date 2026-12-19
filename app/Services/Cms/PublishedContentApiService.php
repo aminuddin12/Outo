@@ -21,6 +21,7 @@ class PublishedContentApiService
 
     public function __construct(
         private readonly LocalizationService $localizationService,
+        private readonly PublicRenderResolver $renderResolver,
     ) {}
 
     public function findPublishedPage(string $slug, Request $request): ?PublicPage

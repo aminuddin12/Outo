@@ -25,6 +25,22 @@ class PublicTelemetryController extends Controller
         $validated = $request->validated();
         $ipAddress = IpFingerprintHelper::resolveIp($request);
         $ipHash = IpFingerprintHelper::hashIp($ipAddress);
+
+        // Idempotency: jika client_event_id sudah pernah dipakai, kembalikan event lama
+        if (filled($validated['client_event_id'] ?? null)) {
+            $existing = PublicPageEvent::query()
+                ->where('client_event_id', $validated['client_event_id'])
+                ->first();
+            if ($existing instanceof PublicPageEvent) {
+                return response()->json([
+                    'id' => $existing->id,
+                    'recorded' => true,
+                    'location' => $this->locationSummary($existing),
+                    'duplicate' => true,
+                ], 200);
+            }
+        }
+
         $result = $this->persistEvent($request, $validated, $ipAddress, $ipHash);
 
         return response()->json([
@@ -48,9 +64,23 @@ class PublicTelemetryController extends Controller
             ->all();
 
         $createdIds = [];
+        $duplicateIds = [];
         $lastLocation = null;
 
         foreach ($items as $item) {
+            // Idempotency: skip jika client_event_id sudah ada
+            if (filled($item['client_event_id'] ?? null)) {
+                $existing = PublicPageEvent::query()
+                    ->where('client_event_id', $item['client_event_id'])
+                    ->first();
+                if ($existing instanceof PublicPageEvent) {
+                    $duplicateIds[] = $existing->id;
+                    $lastLocation = $this->locationSummary($existing);
+
+                    continue;
+                }
+            }
+
             $result = $this->persistEvent($request, $item, $ipAddress, $ipHash, $pageIdBySlug);
             $createdIds[] = $result['event']->id;
             $lastLocation = $result['location'];
@@ -59,9 +89,25 @@ class PublicTelemetryController extends Controller
         return response()->json([
             'recorded' => true,
             'count' => count($createdIds),
+            'duplicate_count' => count($duplicateIds),
             'ids' => $createdIds,
+            'duplicate_ids' => $duplicateIds,
             'location' => $lastLocation,
         ], 201);
+    }
+
+    private function locationSummary(PublicPageEvent $event): array
+    {
+        return [
+            'continent' => $event->continent,
+            'country_code' => $event->country_code,
+            'country_name' => $event->country_name,
+            'region_name' => $event->region_name,
+            'city' => $event->city,
+            'latitude' => $event->latitude,
+            'longitude' => $event->longitude,
+            'geo_source' => $event->geo_source,
+        ];
     }
 
     private function persistEvent(
@@ -94,12 +140,12 @@ class PublicTelemetryController extends Controller
             'target_label' => $validated['target_label'] ?? null,
             'from_slug' => $validated['from_slug'] ?? null,
             'to_slug' => $validated['to_slug'] ?? null,
-            'search_query' => $validated['search_query'] ?? null,
+            'search_query' => $this->sanitizeSearchQuery($validated['search_query'] ?? null),
             'duration_ms' => $validated['duration_ms'] ?? 0,
             'device_type' => $enrichment['device_type'],
             'locale' => $enrichment['language'],
             'continent' => $enrichment['continent'],
-            'ip_address' => $ipAddress,
+            'ip_address' => IpFingerprintHelper::maskIp($ipAddress),
             'ip_hash' => $ipHash,
             'user_agent' => $enrichment['user_agent'],
             'browser' => $enrichment['browser'],
@@ -117,7 +163,8 @@ class PublicTelemetryController extends Controller
             'geo_permission' => $enrichment['geo_permission'],
             'timezone' => $enrichment['timezone'],
             'screen_resolution' => $enrichment['screen_resolution'],
-            'metadata' => $validated['metadata'] ?? null,
+            'metadata' => $this->sanitizeMetadata($validated['metadata'] ?? null),
+            'client_event_id' => $validated['client_event_id'] ?? null,
             'occurred_at' => $occurredAt,
         ]);
 
@@ -169,5 +216,48 @@ class PublicTelemetryController extends Controller
                 'geo_source' => $enrichment['geo_source'],
             ],
         ];
+    }
+
+    private function sanitizeSearchQuery(?string $query): ?string
+    {
+        if (! filled($query)) {
+            return null;
+        }
+
+        // Redact query yang terlalu panjang atau mengandung pola sensitif (email, token, dll)
+        if (strlen($query) > 255) {
+            return substr($query, 0, 255).'...';
+        }
+
+        if (preg_match('/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/', $query)) {
+            return '[redacted:email]';
+        }
+
+        return $query;
+    }
+
+    private function sanitizeMetadata(?array $metadata): ?array
+    {
+        if (! is_array($metadata) || $metadata === []) {
+            return null;
+        }
+
+        $sanitized = [];
+        foreach ($metadata as $key => $value) {
+            $key = is_string($key) ? $key : (string) $key;
+
+            // Skip kunci yang berisiko menyimpan PII/token
+            if (preg_match('/(password|token|secret|key|api_|session|cookie|auth|credential)/i', $key)) {
+                continue;
+            }
+
+            if (is_string($value) && strlen($value) > 500) {
+                $value = substr($value, 0, 500).'...';
+            }
+
+            $sanitized[$key] = $value;
+        }
+
+        return $sanitized;
     }
 }

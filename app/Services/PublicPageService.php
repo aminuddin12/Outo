@@ -12,10 +12,12 @@ use App\Models\Cms\PublicSection;
 use App\Models\System\CompanyProfile;
 use App\Services\Analitics\VisitorEnrichmentService;
 use App\Services\Cms\AdSlotService;
+use App\Services\Cms\PublicRenderResolver;
 use App\Services\System\LocalizationService;
 use App\Settings\PublicCmsSettings;
 use App\Support\SeoMetaBuilder;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 
 class PublicPageService
 {
@@ -25,6 +27,7 @@ class PublicPageService
         private readonly AdSlotService $adSlotService,
         private readonly LocalizationService $localizationService,
         private readonly VisitorEnrichmentService $visitorEnrichmentService,
+        private readonly PublicRenderResolver $renderResolver,
     ) {}
 
     public function resolveDefaultSlug(): string
@@ -69,6 +72,8 @@ class PublicPageService
             ->where('module_key', 'pages')
             ->value('public_rhythm') ?: 'default';
 
+        $renderResult = $this->renderResolver->resolveForPage($normalizedSlug, $request);
+
         $resolvedPayload = [
             'slug' => $page->slug,
             'locale' => $contentLocale,
@@ -81,6 +86,22 @@ class PublicPageService
             'sections' => $sections,
             '_site' => $site,
         ];
+
+        if ($renderResult['found'] ?? false) {
+            $presentationPayload = Arr::only($renderResult['page'] ?? [], [
+                'presentation_revision',
+                'content_revision',
+                'schema_version',
+                'fallback_locale',
+                'theme',
+                'layout',
+                'navigation',
+                'content',
+                'motion',
+                'accessibility',
+            ]);
+            $resolvedPayload = array_merge($resolvedPayload, $presentationPayload);
+        }
 
         $this->recordPageView($request, $requestedSlug ?? $normalizedSlug, $page->slug);
 
@@ -120,6 +141,7 @@ class PublicPageService
                     'openInNewTab' => (bool) ($item['openInNewTab'] ?? false),
                 ];
             }, $headerPreset->nav_items);
+            $navItems = array_values(array_filter($navItems, fn (array $item): bool => $this->isPublicNavTargetAllowed($item['href'])));
             $ctaActions = is_array($headerPreset->cta_actions) ? $headerPreset->cta_actions : [];
             $styleVariant = $headerPreset->style_variant ?: 'default';
             $logoUrl = $headerPreset->logo_url;
@@ -200,6 +222,28 @@ class PublicPageService
             'footerColumns' => $footerColumns,
             'copyright' => $copyright,
         ];
+    }
+
+    private function isPublicNavTargetAllowed(string $href): bool
+    {
+        if (str_starts_with($href, 'http://') || str_starts_with($href, 'https://') || $href === '/' || $href === '') {
+            return true;
+        }
+
+        $path = parse_url($href, PHP_URL_PATH) ?? $href;
+        $path = ltrim($path, '/');
+
+        $segments = explode('/', $path, 2);
+        $slug = count($segments) === 2 ? $segments[1] : $segments[0];
+
+        if ($slug === '' || $slug === 'home') {
+            return true;
+        }
+
+        return PublicPage::query()
+            ->published()
+            ->bySlug($slug)
+            ->exists();
     }
 
     private function recordPageView(Request $request, string $requestedSlug, string $resolvedSlug): void

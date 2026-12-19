@@ -12,6 +12,7 @@
 /resources/js/wayfinder
 /vendor
 /notes
+/notes/
 /notes/**
 .DS_Store
 .env

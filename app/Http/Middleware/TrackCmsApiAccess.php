@@ -37,7 +37,7 @@ class TrackCmsApiAccess
                     'duration_ms' => $durationMs,
                     'user_id' => $request->user()?->id,
                     'api_platform_id' => is_numeric($apiPlatformId) ? (int) $apiPlatformId : null,
-                    'ip_address' => $isPlatformContentRequest ? null : IpFingerprintHelper::resolveIp($request),
+                    'ip_address' => $isPlatformContentRequest ? null : IpFingerprintHelper::maskIp(IpFingerprintHelper::resolveIp($request)),
                     'occurred_at' => now(),
                 ]);
             }

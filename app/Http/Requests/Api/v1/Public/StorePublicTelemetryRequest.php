@@ -58,6 +58,7 @@ class StorePublicTelemetryRequest extends FormRequest
             $prefix.'geo_source' => ['nullable', 'string', Rule::in(['browser_gps', 'ip_geo', 'proxy_header', 'timezone_fallback'])],
             $prefix.'metadata' => ['nullable', 'array'],
             $prefix.'occurred_at' => ['nullable', 'date'],
+            $prefix.'client_event_id' => ['nullable', 'string', 'max:191'],
         ];
     }
 }

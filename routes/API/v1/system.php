@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\v1\System\BackupController;
 use App\Http\Controllers\Api\v1\System\CmsLayoutConfigController;
 use App\Http\Controllers\Api\v1\System\DataRetentionSettingsController;
 use App\Http\Controllers\Api\v1\System\LocalizationController;
+use App\Http\Controllers\Api\v1\System\PresentationSettingsController;
 use App\Http\Controllers\Api\v1\System\PublicSettingsController;
 use App\Http\Controllers\Api\v1\System\SecurityController;
 use App\Http\Controllers\Api\v1\System\SitemapController;
@@ -51,4 +52,14 @@ Route::prefix('system')->name('system.')->middleware('auth')->group(function ():
 
     Route::get('cms-layout', [CmsLayoutConfigController::class, 'index'])->name('cms-layout.index');
     Route::put('cms-layout/{moduleKey}', [CmsLayoutConfigController::class, 'update'])->name('cms-layout.update');
+
+    Route::prefix('presentation')->name('presentation.')->middleware(['auth'])->group(function (): void {
+        Route::get('manifest', [PresentationSettingsController::class, 'manifest'])->name('manifest');
+        Route::get('profiles', [PresentationSettingsController::class, 'index'])->name('profiles.index');
+        Route::post('profiles', [PresentationSettingsController::class, 'store'])->name('profiles.store');
+        Route::get('profiles/{presentationProfile}', [PresentationSettingsController::class, 'show'])->name('profiles.show');
+        Route::patch('profiles/{presentationProfile}', [PresentationSettingsController::class, 'update'])->name('profiles.update');
+        Route::post('drafts', [PresentationSettingsController::class, 'storeDraft'])->name('drafts.store');
+        Route::post('publish', [PresentationSettingsController::class, 'publish'])->name('publish');
+    });
 });

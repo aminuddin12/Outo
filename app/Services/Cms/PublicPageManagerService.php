@@ -15,6 +15,7 @@ class PublicPageManagerService
     public function __construct(
         private readonly PublicCmsSettings $publicCmsSettings,
         private readonly SecuritySettings $securitySettings,
+        private readonly PublicRenderResolver $renderResolver,
     ) {}
 
     public function createPage(array $validated, ?int $actorId = null): PublicPage
@@ -48,6 +49,8 @@ class PublicPageManagerService
                 $this->syncSections($page, $validated['sections']);
             }
 
+            DB::afterCommit(fn () => $this->renderResolver->invalidateAll());
+
             return $page->load(['sections', 'tags', 'media', 'creator:id,name', 'updater:id,name', 'headerNavigation:id,name', 'footerNavigation:id,name']);
         });
     }
@@ -78,6 +81,8 @@ class PublicPageManagerService
                 $page->sections()->delete();
                 $this->syncSections($page, $validated['sections']);
             }
+
+            DB::afterCommit(fn () => $this->renderResolver->invalidateAll());
 
             return $page->refresh()->load(['sections', 'tags', 'media', 'creator:id,name', 'updater:id,name', 'headerNavigation:id,name', 'footerNavigation:id,name']);
         });

@@ -4,6 +4,8 @@ use App\Http\Controllers\Api\v1\Cms\AdSlotTranslationController;
 use App\Http\Controllers\Api\v1\Cms\BulkPublicPageController;
 use App\Http\Controllers\Api\v1\Cms\CmsNavigationController;
 use App\Http\Controllers\Api\v1\Cms\CmsTrashController;
+use App\Http\Controllers\Api\v1\Cms\FormController;
+use App\Http\Controllers\Api\v1\Cms\FormSubmissionController;
 use App\Http\Controllers\Api\v1\Cms\MediaController;
 use App\Http\Controllers\Api\v1\Cms\PageBackupController;
 use App\Http\Controllers\Api\v1\Cms\PageExcelController;
@@ -12,6 +14,7 @@ use App\Http\Controllers\Api\v1\Cms\PublicAdSlotController;
 use App\Http\Controllers\Api\v1\Cms\PublicPageController;
 use App\Http\Controllers\Api\v1\Cms\PublicSectionController;
 use App\Http\Controllers\Api\v1\Cms\PublicTagController;
+use App\Http\Controllers\Api\v1\System\PresentationSettingsController;
 use App\Http\Middleware\TrackCmsApiAccess;
 use Illuminate\Support\Facades\Route;
 
@@ -65,4 +68,28 @@ Route::prefix('cms')->name('cms.')->middleware(['auth', TrackCmsApiAccess::class
 
     Route::get('tags', [PublicTagController::class, 'index'])->name('tags.index');
     Route::delete('tags/{tag}', [PublicTagController::class, 'destroy'])->name('tags.destroy');
+
+    Route::get('forms', [FormController::class, 'index'])->name('forms.index');
+    Route::post('forms', [FormController::class, 'store'])->name('forms.store');
+    Route::get('forms/{form}', [FormController::class, 'show'])->name('forms.show');
+    Route::get('forms/{form}/schema', [FormController::class, 'schema'])->name('forms.schema');
+    Route::patch('forms/{form}', [FormController::class, 'update'])->name('forms.update');
+    Route::post('forms/{form}/publish', [FormController::class, 'publish'])->name('forms.publish');
+    Route::post('forms/{form}/archive', [FormController::class, 'archive'])->name('forms.archive');
+    Route::delete('forms/{form}', [FormController::class, 'destroy'])->name('forms.destroy');
+    Route::post('forms/{form}/submissions', [FormSubmissionController::class, 'store'])->name('forms.submissions.store');
+    Route::get('forms/{form}/submissions', [FormSubmissionController::class, 'index'])->name('forms.submissions.index');
+    Route::get('forms/{form}/submissions/{submission}', [FormSubmissionController::class, 'show'])->name('forms.submissions.show');
+    Route::post('forms/{form}/submissions/{submission}/status', [FormSubmissionController::class, 'updateStatus'])->name('forms.submissions.status');
+    Route::post('forms/{form}/submissions/{submission}/redact-ip', [FormSubmissionController::class, 'redactIp'])->name('forms.submissions.redact-ip');
+    Route::delete('forms/{form}/submissions/{submission}', [FormSubmissionController::class, 'destroy'])->name('forms.submissions.destroy');
+    Route::get('forms/{form}/submissions/export', [FormSubmissionController::class, 'export'])->name('forms.submissions.export');
+    Route::post('forms/submissions/purge-expired', [FormSubmissionController::class, 'purgeExpired'])->name('forms.submissions.purge-expired');
+
+    Route::prefix('settings')->name('settings.')->group(function (): void {
+        Route::get('presentation/manifest', [PresentationSettingsController::class, 'manifest'])->name('presentation.manifest');
+        Route::get('presentation/profiles', [PresentationSettingsController::class, 'index'])->name('presentation.profiles.index');
+        Route::post('presentation/profiles', [PresentationSettingsController::class, 'store'])->name('presentation.profiles.store');
+        Route::post('presentation/publish', [PresentationSettingsController::class, 'publish'])->name('presentation.publish');
+    });
 });
