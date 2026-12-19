@@ -2,11 +2,17 @@
 
 namespace App\Http\Requests\Api\v1\Public;
 
+use App\Rules\CaptchaRule;
+use App\Services\Captcha\CaptchaService;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Str;
 
 class StorePublicFormSubmissionRequest extends FormRequest
 {
+    public function __construct(
+        private readonly CaptchaService $captchaService,
+    ) {}
+
     public function authorize(): bool
     {
         return true;
@@ -14,7 +20,7 @@ class StorePublicFormSubmissionRequest extends FormRequest
 
     public function rules(): array
     {
-        return [
+        $rules = [
             'submission_token' => ['sometimes', 'string', 'max:191'],
             'field_data' => ['sometimes', 'array'],
             'field_data.*' => ['sometimes', 'string'],
@@ -25,6 +31,12 @@ class StorePublicFormSubmissionRequest extends FormRequest
             'consent_given_at' => ['sometimes', 'nullable', 'date'],
             'files.*' => ['sometimes', 'file', 'max:10240'],
         ];
+
+        if ($this->captchaService->requiresCaptcha()) {
+            $rules['captcha_token'] = ['required', new CaptchaRule($this->captchaService, $this)];
+        }
+
+        return $rules;
     }
 
     public function validated(): array

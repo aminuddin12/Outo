@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\v1\Cms\AdSlotTranslationController;
+use App\Http\Controllers\Api\v1\Cms\BacklinkController;
 use App\Http\Controllers\Api\v1\Cms\BulkPublicPageController;
 use App\Http\Controllers\Api\v1\Cms\CmsNavigationController;
 use App\Http\Controllers\Api\v1\Cms\CmsTrashController;
@@ -68,6 +69,12 @@ Route::prefix('cms')->name('cms.')->middleware(['auth', TrackCmsApiAccess::class
 
     Route::get('tags', [PublicTagController::class, 'index'])->name('tags.index');
     Route::delete('tags/{tag}', [PublicTagController::class, 'destroy'])->name('tags.destroy');
+
+    Route::get('backlinks', [BacklinkController::class, 'index'])->name('backlinks.index');
+    Route::post('backlinks', [BacklinkController::class, 'store'])->name('backlinks.store');
+    Route::get('backlinks/{backlink}', [BacklinkController::class, 'show'])->name('backlinks.show');
+    Route::patch('backlinks/{backlink}', [BacklinkController::class, 'update'])->name('backlinks.update');
+    Route::delete('backlinks/{backlink}', [BacklinkController::class, 'destroy'])->name('backlinks.destroy');
 
     Route::get('forms', [FormController::class, 'index'])->name('forms.index');
     Route::post('forms', [FormController::class, 'store'])->name('forms.store');
