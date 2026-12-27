@@ -39,7 +39,7 @@ class StorePublicFormSubmissionRequest extends FormRequest
         return $rules;
     }
 
-    public function validated(): array
+    public function validated($key = null, $default = null): array
     {
         $validated = parent::validated();
 

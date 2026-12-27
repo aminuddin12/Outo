@@ -209,6 +209,7 @@ export type PublicPageData = {
     locale?: string;
     title: string;
     description: string;
+    site?: PublicSiteMetadata;
     seo?: PublicSeoMetadata | null;
     adSlots?: PublicAdSlot[];
     tags?: string[];

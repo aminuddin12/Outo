@@ -23,15 +23,62 @@ const form = ref<Record<string, string>>({});
 const submitting = ref(false);
 const success = ref(false);
 const error = ref<string | null>(null);
+const fieldErrors = ref<Record<string, string>>({});
 
-const submit = async () => {
+const http = useHttp<{
+    field_data: Record<string, string>;
+    submission_token: string;
+}>({
+    field_data: {},
+    submission_token: '',
+});
+
+const reset = (): void => {
+    form.value = {};
+    submitting.value = false;
+    success.value = false;
+    error.value = null;
+    fieldErrors.value = {};
+};
+
+const fieldError = (key: string): string | undefined =>
+    fieldErrors.value[key];
+
+const submit = async (): Promise<void> => {
     submitting.value = true;
     error.value = null;
+    fieldErrors.value = {};
+
     try {
-        // placeholder: integrate with /api/v1/public/forms/{slug}/submissions
+        const formSlug = props.section.formSlug ?? 'contact';
+
+        http.field_data = form.value;
+        http.submission_token = crypto.randomUUID();
+
+        await http.post(`/api/v1/public/forms/${formSlug}/submissions`);
+
         success.value = true;
-    } catch (e) {
-        error.value = 'Gagal mengirim pesan. Coba lagi.';
+        // Don't call reset() here — the success message should persist
+        // until the user manually clears it or navigates away.
+    } catch (e: unknown) {
+        const err = e as {
+            response?: {
+                data?: { errors?: Record<string, string[]> };
+                errors?: Record<string, string[]>;
+            };
+            message?: string;
+        };
+        const backendErrors =
+            err?.response?.data?.errors ?? err?.response?.errors;
+        if (backendErrors) {
+            fieldErrors.value = Object.fromEntries(
+                Object.entries(backendErrors).map(([key, messages]) => [
+                    key.replace(/^field_data\./, ''),
+                    Array.isArray(messages) ? messages[0] ?? '' : String(messages),
+                ]),
+            );
+        }
+        error.value = err?.message ?? 'Gagal mengirim pesan. Coba lagi.';
     } finally {
         submitting.value = false;
     }
@@ -55,7 +102,10 @@ const submit = async () => {
                         :id="field.key"
                         v-model="form[field.key]"
                         :placeholder="field.placeholder"
-                        class="flex min-h-20 w-full rounded-md border border-input bg-background px-3 py-2 text-base shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 md:text-sm"
+                        :class="[
+                            'flex min-h-20 w-full rounded-md border bg-background px-3 py-2 text-base shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 md:text-sm',
+                            fieldErrors[field.key] ? 'border-red-500 ring-1 ring-red-500' : 'border-input',
+                        ]"
                     />
                     <Input
                         v-else
@@ -63,7 +113,16 @@ const submit = async () => {
                         v-model="form[field.key]"
                         :type="field.type"
                         :placeholder="field.placeholder"
+                        :class="{
+                            'border-red-500 ring-1 ring-red-500': !!fieldErrors[field.key],
+                        }"
                     />
+                    <p
+                        v-if="fieldErrors[field.key]"
+                        class="text-xs text-red-600"
+                    >
+                        {{ fieldErrors[field.key] }}
+                    </p>
                 </div>
                 <Button type="submit" :disabled="submitting">
                     {{ submitting ? 'Mengirim...' : (props.section.submitLabel || 'Kirim') }}

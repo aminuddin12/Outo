@@ -29,7 +29,7 @@ class PublicFormSubmissionController extends Controller
 
         if ($formModel === null) {
             return response()->json([
-                'message' => 'Form not found.',
+                'message' => __('forms.not_found'),
             ], 404);
         }
 
@@ -40,7 +40,7 @@ class PublicFormSubmissionController extends Controller
 
         if ($revision === null) {
             return response()->json([
-                'message' => 'Form is not published or has no published revision.',
+                'message' => __('forms.not_published'),
             ], 404);
         }
 

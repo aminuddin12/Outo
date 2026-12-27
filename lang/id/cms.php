@@ -3,6 +3,11 @@
 declare(strict_types=1);
 
 return [
+    'forms' => [
+        'not_found' => 'Form tidak ditemukan.',
+        'not_published' => 'Form tidak dipublikasikan atau revisi terbit tidak ada.',
+        'submission_created' => 'Pengiriman dibuat.',
+    ],
     'retention_periods' => [
         '30_days' => '30 hari / 1 bulan',
         '2_months' => '2 bulan',

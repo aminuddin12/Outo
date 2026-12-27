@@ -15,7 +15,7 @@ class PublicFormController extends Controller
 
         if ($formModel === null) {
             return response()->json([
-                'message' => 'Form not found.',
+                'message' => __('forms.not_found'),
             ], 404);
         }
 
@@ -23,7 +23,7 @@ class PublicFormController extends Controller
 
         if ($revision === null) {
             return response()->json([
-                'message' => 'Form not published or no published revision.',
+                'message' => __('forms.not_published'),
             ], 404);
         }
 

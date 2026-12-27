@@ -3,6 +3,11 @@
 declare(strict_types=1);
 
 return [
+    'forms' => [
+        'not_found' => 'Form not found.',
+        'not_published' => 'Form not published or no published revision.',
+        'submission_created' => 'Submission created.',
+    ],
     'retention_periods' => [
         '30_days' => '30 days / 1 month',
         '2_months' => '2 months',
