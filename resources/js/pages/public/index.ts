@@ -1,6 +1,7 @@
 import type { Component } from 'vue';
 import {
     CallToActionSection,
+    ContactSection,
     EditorialFeedSection,
     FaqSection,
     FeatureGridSection,
@@ -15,6 +16,7 @@ export const publicSectionRegistry: Record<PublicSectionType, Component> = {
     showcase: MediaShowcaseSection,
     articles: EditorialFeedSection,
     faq: FaqSection,
+    contact: ContactSection,
     cta: CallToActionSection,
 };
 

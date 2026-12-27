@@ -118,6 +118,25 @@ export type PublicFaqSection = {
     items: PublicFaqItem[];
 };
 
+export type PublicContactField = {
+    key: string;
+    label: string;
+    type: 'text' | 'email' | 'tel' | 'textarea';
+    placeholder?: string;
+    required?: boolean;
+};
+
+export type PublicContactSection = {
+    id: string;
+    type: 'contact';
+    badge: string;
+    heading: string;
+    subheading: string;
+    fields: PublicContactField[];
+    submitLabel?: string;
+    formSlug?: string;
+};
+
 export type PublicCtaSection = {
     id: string;
     type: 'cta';
@@ -134,7 +153,8 @@ export type PublicSectionBlock =
     | PublicShowcaseSection
     | PublicArticlesSection
     | PublicFaqSection
-    | PublicCtaSection;
+    | PublicCtaSection
+    | PublicContactSection;
 
 export type PublicSectionType = PublicSectionBlock['type'];
 
