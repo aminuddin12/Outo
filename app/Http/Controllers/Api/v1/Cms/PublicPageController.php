@@ -81,6 +81,48 @@ class PublicPageController extends Controller
         return PublicPageResource::make($publicPage)->response();
     }
 
+    public function publish(Request $request, PublicPage $publicPage): JsonResponse
+    {
+        abort_unless($request->user()?->can('cms.manage') || $request->user()?->hasAnyRole(['admin', 'superadmin']), 403);
+
+        $page = $this->managerService->updatePage($publicPage, [
+            'status' => 'published',
+            'is_published' => true,
+            'published_at' => now(),
+        ], $request->user()->id);
+
+        return PublicPageResource::make($page)->response();
+    }
+
+    public function unpublish(Request $request, PublicPage $publicPage): JsonResponse
+    {
+        abort_unless($request->user()?->can('cms.manage') || $request->user()?->hasAnyRole(['admin', 'superadmin']), 403);
+
+        $page = $this->managerService->updatePage($publicPage, [
+            'status' => 'draft',
+            'is_published' => false,
+        ], $request->user()->id);
+
+        return PublicPageResource::make($page)->response();
+    }
+
+    public function schedule(Request $request, PublicPage $publicPage): JsonResponse
+    {
+        abort_unless($request->user()?->can('cms.manage') || $request->user()?->hasAnyRole(['admin', 'superadmin']), 403);
+
+        $validated = $request->validate([
+            'published_at' => ['required', 'date', 'after:now'],
+        ]);
+
+        $page = $this->managerService->updatePage($publicPage, [
+            'status' => 'scheduled',
+            'is_published' => false,
+            'published_at' => $validated['published_at'],
+        ], $request->user()->id);
+
+        return PublicPageResource::make($page)->response();
+    }
+
     public function destroy(Request $request, PublicPage $publicPage): JsonResponse
     {
         abort_unless($request->user()?->can('cms.manage') || $request->user()?->hasAnyRole(['admin', 'superadmin']), 403);

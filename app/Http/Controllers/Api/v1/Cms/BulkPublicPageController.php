@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\v1\Cms;
 
+use App\Events\PublicPagePublishStateChanged;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\v1\Cms\BulkPublicPageRequest;
 use App\Models\Cms\PublicPage;
@@ -16,28 +17,15 @@ class BulkPublicPageController extends Controller
     public function __invoke(BulkPublicPageRequest $request, CmsTrashService $trashService): JsonResponse
     {
         $validated = $request->validated();
-        $ids = array_map('intval', $validated['ids']);
+        $ids = array_values(array_map('intval', $validated['ids']));
         $action = (string) $validated['action'];
         $authenticatedUserId = Auth::id();
         $actorId = $authenticatedUserId === null ? null : (int) $authenticatedUserId;
 
         $affected = match ($action) {
-            'publish' => PublicPage::query()->whereIn('id', $ids)->update([
-                'status' => 'published',
-                'is_published' => true,
-                'published_at' => now(),
-                'updated_by' => $actorId,
-            ]),
-            'unpublish', 'draft' => PublicPage::query()->whereIn('id', $ids)->update([
-                'status' => 'draft',
-                'is_published' => false,
-                'updated_by' => $actorId,
-            ]),
-            'need_review' => PublicPage::query()->whereIn('id', $ids)->update([
-                'status' => 'need_review',
-                'is_published' => false,
-                'updated_by' => $actorId,
-            ]),
+            'publish' => $this->updatePublishState($ids, 'published', true, $actorId),
+            'unpublish', 'draft' => $this->updatePublishState($ids, 'draft', false, $actorId),
+            'need_review' => $this->updatePublishState($ids, 'need_review', false, $actorId),
             'assign_navigation' => PublicPage::query()->whereIn('id', $ids)->update([
                 'header_navigation_id' => $validated['header_navigation_id'] ?? null,
                 'footer_navigation_id' => $validated['footer_navigation_id'] ?? null,
@@ -52,6 +40,39 @@ class BulkPublicPageController extends Controller
             'message' => 'Bulk operation completed.',
             'affected' => $affected,
         ]);
+    }
+
+    /** @param list<int> $ids */
+    private function updatePublishState(array $ids, string $status, bool $isPublished, ?int $actorId): int
+    {
+        return DB::transaction(function () use ($ids, $status, $isPublished, $actorId): int {
+            $changedPageIds = PublicPage::query()
+                ->whereIn('id', $ids)
+                ->lockForUpdate()
+                ->get(['id', 'is_published'])
+                ->filter(fn (PublicPage $page): bool => (bool) $page->is_published !== $isPublished)
+                ->map(fn (PublicPage $page): int => (int) $page->getKey())
+                ->values()
+                ->all();
+
+            $pageData = [
+                'status' => $status,
+                'is_published' => $isPublished,
+                'updated_by' => $actorId,
+            ];
+
+            if ($isPublished) {
+                $pageData['published_at'] = now();
+            }
+
+            $affected = PublicPage::query()->whereIn('id', $ids)->update($pageData);
+
+            if ($changedPageIds !== []) {
+                PublicPagePublishStateChanged::dispatch(array_values($changedPageIds), $isPublished, $actorId);
+            }
+
+            return $affected;
+        });
     }
 
     private function deletePages(?int $actorId, CmsTrashService $trashService, int ...$ids): int

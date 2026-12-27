@@ -37,6 +37,9 @@ Route::prefix('cms')->name('cms.')->middleware(['auth', TrackCmsApiAccess::class
     Route::post('pages', [PublicPageController::class, 'store'])->name('pages.store');
     Route::get('pages/{publicPage}', [PublicPageController::class, 'show'])->withTrashed()->name('pages.show');
     Route::patch('pages/{publicPage}', [PublicPageController::class, 'update'])->withTrashed()->name('pages.update');
+    Route::post('pages/{publicPage}/publish', [PublicPageController::class, 'publish'])->name('pages.publish');
+    Route::post('pages/{publicPage}/unpublish', [PublicPageController::class, 'unpublish'])->name('pages.unpublish');
+    Route::post('pages/{publicPage}/schedule', [PublicPageController::class, 'schedule'])->name('pages.schedule');
     Route::post('pages/{publicPage}/restore', [PublicPageController::class, 'restore'])->withTrashed()->name('pages.restore.single');
     Route::delete('pages/{publicPage}', [PublicPageController::class, 'destroy'])->name('pages.destroy');
     Route::put('pages/{publicPage}/translations/{locale}', [PageTranslationController::class, 'update'])->name('pages.translations.update');
@@ -47,6 +50,7 @@ Route::prefix('cms')->name('cms.')->middleware(['auth', TrackCmsApiAccess::class
     Route::get('sections/{publicSection}', [PublicSectionController::class, 'show'])->name('sections.show');
     Route::patch('sections/{publicSection}', [PublicSectionController::class, 'update'])->name('sections.update');
     Route::delete('sections/{publicSection}', [PublicSectionController::class, 'destroy'])->name('sections.destroy');
+    Route::post('sections/{publicSection}/restore', [PublicSectionController::class, 'restore'])->withTrashed()->name('sections.restore');
 
     Route::get('navigations', [CmsNavigationController::class, 'index'])->name('navigations.index');
     Route::post('navigations', [CmsNavigationController::class, 'store'])->name('navigations.store');
@@ -56,6 +60,8 @@ Route::prefix('cms')->name('cms.')->middleware(['auth', TrackCmsApiAccess::class
 
     Route::get('media', [MediaController::class, 'library'])->name('media.library');
     Route::post('media', [MediaController::class, 'uploadLibrary'])->name('media.upload');
+    Route::get('media/{media}', [MediaController::class, 'show'])->name('media.show');
+    Route::patch('media/{media}', [MediaController::class, 'update'])->name('media.update');
     Route::get('pages/{publicPage}/media', [MediaController::class, 'index'])->name('pages.media.index');
     Route::post('pages/{publicPage}/media', [MediaController::class, 'store'])->name('pages.media.store');
     Route::delete('media/{media}', [MediaController::class, 'destroy'])->name('media.destroy');
@@ -68,6 +74,9 @@ Route::prefix('cms')->name('cms.')->middleware(['auth', TrackCmsApiAccess::class
     Route::put('ad-slots/{adSlot}/translations/{locale}', [AdSlotTranslationController::class, 'update'])->name('ad-slots.translations.update');
 
     Route::get('tags', [PublicTagController::class, 'index'])->name('tags.index');
+    Route::post('tags', [PublicTagController::class, 'store'])->name('tags.store');
+    Route::get('tags/{tag}', [PublicTagController::class, 'show'])->name('tags.show');
+    Route::patch('tags/{tag}', [PublicTagController::class, 'update'])->name('tags.update');
     Route::delete('tags/{tag}', [PublicTagController::class, 'destroy'])->name('tags.destroy');
 
     Route::get('backlinks', [BacklinkController::class, 'index'])->name('backlinks.index');

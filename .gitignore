@@ -11,9 +11,6 @@
 /resources/js/routes
 /resources/js/wayfinder
 /vendor
-/notes
-/notes/
-/notes/**
 .DS_Store
 .env
 .env.backup
@@ -50,3 +47,5 @@ yarn-error.log
 /opencode.jsonc
 /examples
 /RULES.md
+/.gemini
+/.kilo

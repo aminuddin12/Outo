@@ -6,6 +6,7 @@ use App\Traits\LogsDomainActivity;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
 use Spatie\Translatable\HasTranslations;
@@ -32,7 +33,7 @@ use Spatie\Translatable\HasTranslations;
 ])]
 class PublicAdSlot extends Model implements HasMedia
 {
-    use HasTranslations, InteractsWithMedia, LogsDomainActivity;
+    use HasTranslations, InteractsWithMedia, LogsDomainActivity, SoftDeletes;
 
     public array $translatable = [
         'badge',

@@ -1,0 +1,312 @@
+openapi: 3.0.3
+info:
+  title: Outo CMS API
+  version: 1.0.0
+  description: |
+    API publik dan admin untuk CMS Outo. Termasuk halaman publik,
+    form submission publik, dan manajemen backlink.
+  contact:
+    name: Outo API Support
+    email: api@outo.test
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+
+servers:
+  - url: https://{host}/api/v1
+    description: Deployed API server
+    variables:
+      host:
+        default: api.example.com
+        description: Hostname yang diberikan untuk deployment Outo.
+  - url: http://outo.test/api/v1
+    description: Local Laravel Herd server
+  - url: http://localhost:8000/api/v1
+    description: Local development server
+
+tags:
+  - name: Public Pages
+    description: Akses halaman CMS yang sudah dipublikasikan
+  - name: Public Forms
+    description: Submit form CMS dari halaman publik
+  - name: Backlinks
+    description: Manajemen backlink SEO (admin)
+  - name: Authentication
+    description: Login, register, dan logout
+  - name: Telemetry
+    description: Pencatatan kunjungan dan event publik
+
+paths:
+  /public/pages/{slug}:
+    get:
+      tags:
+        - Public Pages
+      summary: Membaca halaman yang dipublish
+      description: Mengembalikan halaman publik beserta presentasi, konten, dan SEO metadata.
+      parameters:
+        - in: path
+          name: slug
+          required: true
+          schema:
+            type: string
+          description: Slug halaman halaman publik
+      security:
+        - ApiPlatformPublicKey: []
+          ApiPlatformSecretKey: []
+      responses:
+        '200':
+          description: Halaman ditemukan
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - success
+                  - message
+                  - data
+                  - errors
+                  - meta
+                properties:
+                  success:
+                    type: boolean
+                  message:
+                    type: string
+                  data:
+                    type: object
+                  errors:
+                    type: object
+                    nullable: true
+                  meta:
+                    type: object
+        '404':
+          description: Halaman tidak ditemukan
+        '401':
+          description: Tidak terautentikasi
+        '403':
+          description: Tidak memiliki izin
+
+  /public/telemetry:
+    post:
+      tags:
+        - Telemetry
+      summary: Merekam event telemetry publik
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - slug
+                - event_type
+              properties:
+                slug:
+                  type: string
+                event_type:
+                  type: string
+                client_event_id:
+                  type: string
+                search_query:
+                  type: string
+      responses:
+        '201':
+          description: Event dicatat
+        '429':
+          description: Rate limit terlampaui
+
+  /public/telemetry/batch:
+    post:
+      tags:
+        - Telemetry
+      summary: Merekam batch event telemetry
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - events
+              properties:
+                events:
+                  type: array
+                  items:
+                    type: object
+      responses:
+        '201':
+          description: Batch event dicatat
+
+  /public/forms/{form}:
+    get:
+      tags:
+        - Public Forms
+      summary: Mendapatkan schema form yang dipublish
+      parameters:
+        - in: path
+          name: form
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Schema form
+        '404':
+          description: Form tidak ditemukan atau belum dipublish
+
+  /public/forms/{form}/submissions:
+    post:
+      tags:
+        - Public Forms
+      summary: Submit form publik
+      parameters:
+        - in: path
+          name: form
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                submission_token:
+                  type: string
+                field_data:
+                  type: object
+                pii_data:
+                  type: object
+                consent_version:
+                  type: string
+                consent_given_at:
+                  type: string
+                  format: date-time
+                captcha_token:
+                  type: string
+      responses:
+        '201':
+          description: Submission dibuat
+        '422':
+          description: Validasi gagal
+        '429':
+          description: Rate limit terlampaui
+
+  /cms/backlinks:
+    get:
+      tags:
+        - Backlinks
+      summary: Daftar backlink
+      security:
+        - SessionCookie: []
+      responses:
+        '200':
+          description: Daftar backlink
+    post:
+      tags:
+        - Backlinks
+      summary: Buat backlink baru
+      security:
+        - SessionCookie: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - source_url
+                - target_url
+              properties:
+                source_url:
+                  type: string
+                  format: uri
+                target_url:
+                  type: string
+                  format: uri
+                anchor_text:
+                  type: string
+                status:
+                  type: string
+                  enum:
+                    - active
+                    - inactive
+                    - broken
+      responses:
+        '201':
+          description: Backlink dibuat
+
+  /cms/backlinks/{backlink}:
+    get:
+      tags:
+        - Backlinks
+      summary: Detail backlink
+      security:
+        - SessionCookie: []
+      parameters:
+        - in: path
+          name: backlink
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Detail backlink
+    patch:
+      tags:
+        - Backlinks
+      summary: Perbarui backlink
+      security:
+        - SessionCookie: []
+      responses:
+        '200':
+          description: Backlink diperbarui
+    delete:
+      tags:
+        - Backlinks
+      summary: Hapus backlink
+      security:
+        - SessionCookie: []
+      responses:
+        '200':
+          description: Backlink dihapus
+
+components:
+  securitySchemes:
+    ApiPlatformPublicKey:
+      type: apiKey
+      in: header
+      name: X-Public-Key
+      description: Public key platform integrator; hanya berlaku bersama X-Secret-Key.
+    ApiPlatformSecretKey:
+      type: apiKey
+      in: header
+      name: X-Secret-Key
+      description: Secret key platform integrator; simpan hanya di server.
+    SessionCookie:
+      type: apiKey
+      in: cookie
+      name: laravel-session
+      description: Sesi login admin. Middleware API saat ini memulai session tetapi tidak menambahkan validasi CSRF; lindungi route mutasi sebelum dipakai dari browser.
+
+  schemas:
+    Error:
+      type: object
+      required:
+        - success
+        - message
+        - data
+        - errors
+        - meta
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+        data:
+          nullable: true
+        errors:
+          type: object
+          nullable: true
+        meta:
+          type: object

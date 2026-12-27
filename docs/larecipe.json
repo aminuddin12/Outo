@@ -1,0 +1,5 @@
+{
+  "$schema": "https://larecipe.saleem.dev/schemas/3.x/larecipe.json",
+  "name": "Outo CMS API",
+  "description": "Dokumentasi integrasi API CMS Outo — halaman publik, form submission, dan backlink management."
+}

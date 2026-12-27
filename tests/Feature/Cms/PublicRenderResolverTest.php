@@ -111,8 +111,10 @@ test('public render resolver returns presentation + content for published page',
     $this->getJson('/api/v1/public/pages/test-page', $headers)
         ->assertOk()
         ->assertJsonPath('data.schema_version', 1)
-        ->assertJsonPath('presentation.theme.color_scheme', 'light')
+        ->assertJsonPath('meta.presentation.theme.color_scheme', 'light')
         ->assertJsonStructure([
+            'success',
+            'message',
             'data' => [
                 'schema_version',
                 'page',
@@ -120,21 +122,25 @@ test('public render resolver returns presentation + content for published page',
                 'tags',
                 'media',
             ],
-            'schema_version',
-            'presentation_revision',
-            'content_revision',
-            'locale',
-            'fallback_locale',
-            'presentation' => [
-                'theme',
-                'layout',
-                'navigation',
-                'content',
-                'motion',
-                'accessibility',
-            ],
-            'content' => [
-                'slug', 'title', 'description', 'seo', 'tags', 'sections',
+            'errors',
+            'meta' => [
+                'timestamp',
+                'schema_version',
+                'presentation_revision',
+                'content_revision',
+                'locale',
+                'fallback_locale',
+                'presentation' => [
+                    'theme',
+                    'layout',
+                    'navigation',
+                    'content',
+                    'motion',
+                    'accessibility',
+                ],
+                'content' => [
+                    'slug', 'title', 'description', 'seo', 'tags', 'sections',
+                ],
             ],
         ]);
 });
@@ -198,9 +204,9 @@ test('public render resolver uses only active revision, not draft', function () 
 
     $response = $this->getJson('/api/v1/public/pages/test-draft-page', $headers)
         ->assertOk()
-        ->assertJsonPath('presentation.theme.color_scheme', 'light');
+        ->assertJsonPath('meta.presentation.theme.color_scheme', 'light');
 
-    expect($response->json('presentation.theme.color_scheme'))->not->toBe('dark');
+    expect($response->json('meta.presentation.theme.color_scheme'))->not->toBe('dark');
 });
 
 test('public web pages fall back cleanly when presentation tables do not exist and preserve seo tracking', function () {

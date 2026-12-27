@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\v1\Cms;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\Cms\FormSubmissionResource;
+use App\Http\Responses\ApiResponse;
 use App\Models\Cms\FormDefinition;
 use App\Models\Cms\FormRevision;
 use App\Models\Cms\FormSubmission;
@@ -14,6 +15,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 
 class FormSubmissionController extends Controller
 {
@@ -36,15 +38,19 @@ class FormSubmissionController extends Controller
 
         $submissions = $query->paginate($request->integer('per_page', 25));
 
-        return response()->json([
-            'data' => FormSubmissionResource::collection($submissions->items()),
-            'meta' => [
-                'current_page' => $submissions->currentPage(),
-                'per_page' => $submissions->perPage(),
-                'total' => $submissions->total(),
-                'last_page' => $submissions->lastPage(),
-            ],
-        ]);
+        return ApiResponse::success(
+            FormSubmissionResource::collection($submissions->items()),
+            'Submissions retrieved.',
+            SymfonyResponse::HTTP_OK,
+            [
+                'pagination' => [
+                    'current_page' => $submissions->currentPage(),
+                    'per_page' => $submissions->perPage(),
+                    'total' => $submissions->total(),
+                    'last_page' => $submissions->lastPage(),
+                ],
+            ]
+        );
     }
 
     public function store(Request $request, FormDefinition $form): JsonResponse
@@ -68,9 +74,7 @@ class FormSubmissionController extends Controller
             ->first();
 
         if ($revision === null) {
-            return response()->json([
-                'message' => 'No published revision for this form.',
-            ], 404);
+            return ApiResponse::notFound('Form tidak memiliki revision yang dipublish.');
         }
 
         $mediaFiles = [];
@@ -91,10 +95,10 @@ class FormSubmissionController extends Controller
             $mediaFiles,
         );
 
-        return response()->json([
-            'message' => 'Submission created.',
-            'data' => FormSubmissionResource::make($submission->load('media'))->resolve($request),
-        ], 201);
+        return ApiResponse::created(
+            FormSubmissionResource::make($submission->load('media'))->resolve($request),
+            'Submission created.'
+        );
     }
 
     public function show(Request $request, FormDefinition $form, FormSubmission $submission): JsonResponse
@@ -102,16 +106,15 @@ class FormSubmissionController extends Controller
         Gate::authorize('cms.forms.read');
 
         if ($submission->form_definition_id !== $form->getKey()) {
-            return response()->json([
-                'message' => 'Submission does not belong to this form.',
-            ], 404);
+            return ApiResponse::notFound('Submission does not belong to this form.');
         }
 
         $submission->load('media');
 
-        return response()->json([
-            'data' => FormSubmissionResource::make($submission)->resolve($request),
-        ]);
+        return ApiResponse::success(
+            FormSubmissionResource::make($submission)->resolve($request),
+            'Submission retrieved.'
+        );
     }
 
     public function updateStatus(Request $request, FormDefinition $form, FormSubmission $submission): JsonResponse
@@ -119,9 +122,7 @@ class FormSubmissionController extends Controller
         Gate::authorize('cms.forms.manage');
 
         if ($submission->form_definition_id !== $form->getKey()) {
-            return response()->json([
-                'message' => 'Submission does not belong to this form.',
-            ], 404);
+            return ApiResponse::notFound('Submission does not belong to this form.');
         }
 
         $validated = $request->validate([
@@ -132,10 +133,10 @@ class FormSubmissionController extends Controller
 
         $submission->load('media');
 
-        return response()->json([
-            'message' => 'Submission status updated.',
-            'data' => FormSubmissionResource::make($submission)->resolve($request),
-        ]);
+        return ApiResponse::success(
+            FormSubmissionResource::make($submission)->resolve($request),
+            'Submission status updated.'
+        );
     }
 
     public function redactIp(Request $request, FormDefinition $form, FormSubmission $submission): JsonResponse
@@ -143,20 +144,15 @@ class FormSubmissionController extends Controller
         Gate::authorize('cms.forms.manage');
 
         if ($submission->form_definition_id !== $form->getKey()) {
-            return response()->json([
-                'message' => 'Submission does not belong to this form.',
-            ], 404);
+            return ApiResponse::notFound('Submission does not belong to this form.');
         }
 
         $this->submissionService->redactIp($submission);
 
-        return response()->json([
-            'message' => 'IP redacted.',
-            'data' => [
-                'id' => $submission->fresh()->getKey(),
-                'ip_hash' => $submission->fresh()->ip_hash,
-            ],
-        ]);
+        return ApiResponse::success([
+            'id' => $submission->fresh()->getKey(),
+            'ip_hash' => $submission->fresh()->ip_hash,
+        ], 'IP redacted.');
     }
 
     public function destroy(Request $request, FormDefinition $form, FormSubmission $submission): JsonResponse
@@ -164,16 +160,12 @@ class FormSubmissionController extends Controller
         Gate::authorize('cms.forms.manage');
 
         if ($submission->form_definition_id !== $form->getKey()) {
-            return response()->json([
-                'message' => 'Submission does not belong to this form.',
-            ], 404);
+            return ApiResponse::notFound('Submission does not belong to this form.');
         }
 
         $submission->delete();
 
-        return response()->json([
-            'message' => 'Submission deleted.',
-        ]);
+        return ApiResponse::success(null, 'Submission deleted.');
     }
 
     public function purgeExpired(Request $request): JsonResponse
@@ -182,12 +174,9 @@ class FormSubmissionController extends Controller
 
         $count = $this->submissionService->purgeExpired();
 
-        return response()->json([
-            'message' => 'Expired submissions purged.',
-            'data' => [
-                'purged' => $count,
-            ],
-        ]);
+        return ApiResponse::success([
+            'purged' => $count,
+        ], 'Expired submissions purged.');
     }
 
     public function export(Request $request, FormDefinition $form): JsonResponse
@@ -207,14 +196,15 @@ class FormSubmissionController extends Controller
             'ip_hash' => $s->ip_hash,
         ])->toArray();
 
-        return response()->json([
-            'message' => 'Export data ready.',
-            'data' => $data,
-            'meta' => [
+        return ApiResponse::success(
+            $data,
+            'Export data ready.',
+            SymfonyResponse::HTTP_OK,
+            [
                 'form_id' => $form->getKey(),
                 'form_slug' => $form->slug,
                 'count' => count($data),
-            ],
-        ]);
+            ]
+        );
     }
 }

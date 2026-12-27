@@ -63,6 +63,42 @@ class MediaController extends Controller
             ->setStatusCode(201);
     }
 
+    public function show(Request $request, Media $media): JsonResponse
+    {
+        abort_unless(
+            $request->user()?->can('cms.view') || $request->user()?->hasAnyRole(['admin', 'superadmin']),
+            403,
+        );
+
+        return MediaResource::make($media)->response();
+    }
+
+    public function update(Request $request, Media $media): JsonResponse
+    {
+        abort_unless(
+            $request->user()?->can('cms.manage') || $request->user()?->hasAnyRole(['admin', 'superadmin']),
+            403,
+        );
+
+        $validated = $request->validate([
+            'name' => ['sometimes', 'string', 'max:255'],
+            'custom_properties' => ['sometimes', 'array'],
+        ]);
+
+        if (isset($validated['name'])) {
+            $media->name = $validated['name'];
+        }
+        if (isset($validated['custom_properties'])) {
+            $media->custom_properties = array_merge(
+                $media->custom_properties ?? [],
+                $validated['custom_properties'],
+            );
+        }
+        $media->save();
+
+        return MediaResource::make($media)->response();
+    }
+
     public function destroy(Request $request, Media $media): JsonResponse
     {
         abort_unless(

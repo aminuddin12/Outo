@@ -24,6 +24,7 @@ class SitemapService
 
         $pages = PublicPage::query()
             ->published()
+            ->where('robots', 'NOT LIKE', '%noindex%')
             ->ordered()
             ->get();
 

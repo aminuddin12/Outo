@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 #[Fillable([
     'name',
@@ -26,7 +27,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 ])]
 class CmsNavigation extends Model
 {
-    use HasPublicSlug, LogsDomainActivity;
+    use HasPublicSlug, LogsDomainActivity, SoftDeletes;
 
     protected function casts(): array
     {

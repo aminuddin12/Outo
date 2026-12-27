@@ -89,6 +89,22 @@ class PublicSectionController extends Controller
         ]);
     }
 
+    public function restore(Request $request, PublicSection $publicSection): JsonResponse
+    {
+        abort_unless(
+            $request->user()?->can('cms.manage') || $request->user()?->hasAnyRole(['admin', 'superadmin']),
+            403,
+        );
+
+        if ($publicSection->trashed()) {
+            $publicSection->restore();
+        }
+
+        $publicSection->load('page:id,title,slug');
+
+        return CmsSectionResource::make($publicSection)->response();
+    }
+
     public function reorder(ReorderPublicSectionsRequest $request): JsonResponse
     {
         $items = $request->validated('items');

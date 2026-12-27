@@ -2,6 +2,7 @@
 
 namespace App\Services\Cms;
 
+use App\Events\PublicPagePublishStateChanged;
 use App\Events\PublicSettingsUpdated;
 use App\Models\Cms\PublicPage;
 use App\Settings\PublicCmsSettings;
@@ -21,7 +22,8 @@ class PublicPageManagerService
     public function createPage(array $validated, ?int $actorId = null): PublicPage
     {
         return DB::transaction(function () use ($validated, $actorId): PublicPage {
-            $resolvedActorId = $actorId ?? Auth::id();
+            $authenticatedUserId = Auth::id();
+            $resolvedActorId = $actorId ?? ($authenticatedUserId === null ? null : (int) $authenticatedUserId);
             $pageData = Arr::except($validated, ['sections', 'tags', 'translations']);
             $pageData = $this->normalizeStatusAndPublishState($pageData, true);
 
@@ -49,7 +51,11 @@ class PublicPageManagerService
                 $this->syncSections($page, $validated['sections']);
             }
 
-            DB::afterCommit(fn () => $this->renderResolver->invalidateAll());
+            if ($page->is_published) {
+                PublicPagePublishStateChanged::dispatch([(int) $page->getKey()], true, $resolvedActorId);
+            } else {
+                DB::afterCommit(fn () => $this->renderResolver->invalidateAll());
+            }
 
             return $page->load(['sections', 'tags', 'media', 'creator:id,name', 'updater:id,name', 'headerNavigation:id,name', 'footerNavigation:id,name']);
         });
@@ -58,7 +64,9 @@ class PublicPageManagerService
     public function updatePage(PublicPage $page, array $validated, ?int $actorId = null): PublicPage
     {
         return DB::transaction(function () use ($page, $validated, $actorId): PublicPage {
-            $resolvedActorId = $actorId ?? Auth::id();
+            $authenticatedUserId = Auth::id();
+            $resolvedActorId = $actorId ?? ($authenticatedUserId === null ? null : (int) $authenticatedUserId);
+            $wasPublished = (bool) $page->is_published;
             $pageData = Arr::except($validated, ['sections', 'tags', 'translations']);
             $pageData = $this->normalizeStatusAndPublishState($pageData, false, $page);
 
@@ -67,6 +75,7 @@ class PublicPageManagerService
             }
 
             $page->update($pageData);
+            $isPublishedNow = (bool) $page->is_published;
 
             if (isset($validated['translations']) && is_array($validated['translations'])) {
                 $this->applyTranslations($page, $validated['translations']);
@@ -82,7 +91,11 @@ class PublicPageManagerService
                 $this->syncSections($page, $validated['sections']);
             }
 
-            DB::afterCommit(fn () => $this->renderResolver->invalidateAll());
+            if ($wasPublished !== $isPublishedNow) {
+                PublicPagePublishStateChanged::dispatch([(int) $page->getKey()], $isPublishedNow, $resolvedActorId);
+            } else {
+                DB::afterCommit(fn () => $this->renderResolver->invalidateAll());
+            }
 
             return $page->refresh()->load(['sections', 'tags', 'media', 'creator:id,name', 'updater:id,name', 'headerNavigation:id,name', 'footerNavigation:id,name']);
         });
