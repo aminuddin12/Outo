@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\v1\System;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\v1\System\UpdateDataRetentionSettingsRequest;
+use App\Http\Responses\ApiResponse;
 use App\Services\Cms\CmsDataRetentionService;
 use App\Settings\CmsDataRetentionSettings;
 use Illuminate\Http\JsonResponse;
@@ -22,7 +23,7 @@ class DataRetentionSettingsController extends Controller
 
         abort_unless($user !== null && ($user->hasRole('superadmin') || $user->can('cms.retention.manage')), 403);
 
-        return response()->json($this->retentionService->settingsPayload());
+        return ApiResponse::success($this->retentionService->settingsPayload());
     }
 
     public function update(UpdateDataRetentionSettingsRequest $request): JsonResponse
@@ -41,6 +42,6 @@ class DataRetentionSettingsController extends Controller
             ])
             ->log('CMS trash retention period changed');
 
-        return response()->json($this->retentionService->settingsPayload());
+        return ApiResponse::success($this->retentionService->settingsPayload());
     }
 }

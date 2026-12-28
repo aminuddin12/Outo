@@ -6,6 +6,7 @@ use App\Helpers\IpFingerprintHelper;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\v1\Public\StorePublicFormSubmissionRequest;
 use App\Http\Resources\Cms\FormSubmissionResource;
+use App\Http\Responses\ApiResponse;
 use App\Models\Cms\FormDefinition;
 use App\Models\Cms\FormRevision;
 use App\Services\Cms\FormSubmissionService;
@@ -28,9 +29,7 @@ class PublicFormSubmissionController extends Controller
         $formModel = FormDefinition::query()->where('slug', $form)->first();
 
         if ($formModel === null) {
-            return response()->json([
-                'message' => __('forms.not_found'),
-            ], 404);
+            return ApiResponse::notFound(__('forms.not_found'));
         }
 
         $revision = FormRevision::query()
@@ -39,9 +38,7 @@ class PublicFormSubmissionController extends Controller
             ->first();
 
         if ($revision === null) {
-            return response()->json([
-                'message' => __('forms.not_published'),
-            ], 404);
+            return ApiResponse::notFound(__('forms.not_published'));
         }
 
         $ipAddress = IpFingerprintHelper::resolveIp($request);
@@ -65,9 +62,9 @@ class PublicFormSubmissionController extends Controller
             $mediaFiles,
         );
 
-        return response()->json([
-            'message' => 'Submission created.',
-            'data' => FormSubmissionResource::make($submission->load('media'))->resolve($request),
-        ], 201);
+        return ApiResponse::created(
+            FormSubmissionResource::make($submission->load('media'))->resolve($request),
+            'Submission created.',
+        );
     }
 }

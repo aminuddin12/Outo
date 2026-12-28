@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\v1\System;
 
 use App\Http\Controllers\Controller;
+use App\Http\Responses\ApiResponse;
 use App\Jobs\RunSystemBackupJob;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -29,9 +30,7 @@ class BackupController extends Controller
                 ->all()
             : [];
 
-        return response()->json([
-            'data' => $files,
-        ]);
+        return ApiResponse::success($files);
     }
 
     public function store(Request $request): JsonResponse
@@ -41,9 +40,10 @@ class BackupController extends Controller
         $onlyDatabase = $request->boolean('only_db', true);
         RunSystemBackupJob::dispatch($onlyDatabase, $request->user()?->email);
 
-        return response()->json([
-            'message' => 'Backup job queued.',
-            'only_db' => $onlyDatabase,
-        ], 202);
+        return ApiResponse::success(
+            ['only_db' => $onlyDatabase],
+            'Backup job queued.',
+            202,
+        );
     }
 }

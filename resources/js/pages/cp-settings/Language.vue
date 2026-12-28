@@ -22,6 +22,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
+import { useI18n } from '@/composables/useI18n';
 import { useSiteConfigApi } from '@/composables/useSiteConfigApi';
 import siteConfig from '@/configs/settings/site-config.json';
 import { resolveSlotClasses } from '@/lib/variantConfig';
@@ -72,6 +73,7 @@ const styles = computed(() =>
     }),
 );
 
+const { t } = useI18n();
 const { isSaving, statusMessage, errorMessage, request } = useSiteConfigApi();
 
 const newLocaleCode = ref('');
@@ -114,7 +116,7 @@ const handleSave = async (): Promise<void> => {
         '/api/v1/system/localization',
         'PATCH',
         { ...form },
-        'System language settings saved.',
+        t('System language settings saved.'),
     );
 };
 
@@ -123,7 +125,7 @@ const handleSyncLangPacks = async (): Promise<void> => {
         '/api/v1/system/localization/sync-lang',
         'POST',
         { locales: form.supported_locales },
-        'Laravel Lang packs synchronized.',
+        t('Laravel Lang packs synchronized.'),
     );
 };
 </script>

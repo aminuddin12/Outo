@@ -439,8 +439,8 @@ onBeforeUnmount(() => {
             <Heading
                 id="company-profile-heading"
                 variant="small"
-                title="Company profile"
-                description="Manage your organization identity, business registration, and contact details"
+                :title="$t('Company profile')"
+                :description="$t('Manage your organization identity, business registration, and contact details')"
             />
             <Badge
                 :variant="isConfigured ? 'secondary' : 'outline'"

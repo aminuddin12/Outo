@@ -135,9 +135,9 @@ test('pages support selective json backup export and selective restore', functio
 
     $backupResponse
         ->assertOk()
-        ->assertJsonPath('count', 2);
+        ->assertJsonPath('data.count', 2);
 
-    $exportedPages = $backupResponse->json('pages');
+    $exportedPages = $backupResponse->json('data.pages');
 
     $pageA->update(['title' => ['en' => 'Alpha Mutated']]);
     $pageB->update(['title' => ['en' => 'Beta Mutated']]);
@@ -148,7 +148,7 @@ test('pages support selective json backup export and selective restore', functio
             'selected_slugs' => ['backup-alpha'],
         ])
         ->assertOk()
-        ->assertJsonPath('restored_count', 1);
+        ->assertJsonPath('data.restored_count', 1);
 
     expect($pageA->fresh()?->getTranslation('title', 'en'))->toBe('Alpha Original');
     expect($pageB->fresh()?->getTranslation('title', 'en'))->toBe('Beta Mutated');
@@ -164,7 +164,7 @@ test('public telemetry records visitor scroll, click, search, and navigation beh
         'duration_ms' => 1250,
         'device_type' => 'mobile',
         'locale' => 'id',
-    ])->assertCreated()->assertJsonPath('recorded', true);
+    ])->assertCreated()->assertJsonPath('data.recorded', true);
 
     $this->assertDatabaseHas('public_page_events', [
         'slug' => $page?->slug ?? 'home',

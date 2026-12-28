@@ -61,13 +61,13 @@ test('api platform creation shows the secret once and stores only its hash', fun
     ]);
 
     $response->assertCreated()
-        ->assertJsonPath('data.identifier', 'external-catalog')
-        ->assertJsonPath('data.rate_limit_per_minute', 75)
-        ->assertJsonPath('secret_shown_once', true)
+        ->assertJsonPath('data.data.identifier', 'external-catalog')
+        ->assertJsonPath('data.data.rate_limit_per_minute', 75)
+        ->assertJsonPath('data.secret_shown_once', true)
         ->assertHeader('Cache-Control', 'no-store, private');
 
-    $secretKey = (string) $response->json('secret_key');
-    $publicKey = (string) $response->json('environment_variables.OUTO_PUBLIC_KEY');
+    $secretKey = (string) $response->json('data.secret_key');
+    $publicKey = (string) $response->json('data.environment_variables.OUTO_PUBLIC_KEY');
     $platform = ApiPlatform::query()->where('identifier', 'external-catalog')->firstOrFail();
 
     expect(is_string($publicKey) && str_starts_with($publicKey, 'pk_live_'))->toBeTrue()
@@ -109,15 +109,15 @@ test('api platform rotation invalidates the old secret and revocation blocks cre
     ])->assertCreated();
 
     $platform = ApiPlatform::query()->where('identifier', 'rotating-catalog')->firstOrFail();
-    $oldSecret = $creation->json('secret_key');
+    $oldSecret = $creation->json('data.secret_key');
 
     $rotation = $this->actingAs($manager)
         ->postJson('/api/v1/system/api-platforms/'.$platform->id.'/rotate-secret')
         ->assertOk()
-        ->assertJsonPath('data.secret_version', 2)
-        ->assertJsonPath('secret_shown_once', true);
+        ->assertJsonPath('data.data.secret_version', 2)
+        ->assertJsonPath('data.secret_shown_once', true);
 
-    $newSecret = $rotation->json('secret_key');
+    $newSecret = $rotation->json('data.secret_key');
     $platform->refresh();
 
     expect($newSecret)->not->toBe($oldSecret)

@@ -4,9 +4,12 @@ import { useHttp } from '@inertiajs/vue3';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { useI18n } from '@/composables/useI18n';
 import sectionsConfig from '@/configs/cms/sections.json';
 import { resolveSlotClasses } from '@/lib/variantConfig';
 import type { PublicContactSection } from '@/types';
+
+const { t } = useI18n();
 
 const props = defineProps<{
     section: PublicContactSection;
@@ -78,7 +81,7 @@ const submit = async (): Promise<void> => {
                 ]),
             );
         }
-        error.value = err?.message ?? 'Gagal mengirim pesan. Coba lagi.';
+        error.value = err?.message ?? t('cms.forms.error');
     } finally {
         submitting.value = false;
     }
@@ -125,9 +128,9 @@ const submit = async (): Promise<void> => {
                     </p>
                 </div>
                 <Button type="submit" :disabled="submitting">
-                    {{ submitting ? 'Mengirim...' : (props.section.submitLabel || 'Kirim') }}
+                    {{ submitting ? t('cms.forms.sending') : (props.section.submitLabel || t('cms.forms.send')) }}
                 </Button>
-                <p v-if="success" class="text-sm text-green-600">Pesan berhasil dikirim.</p>
+                <p v-if="success" class="text-sm text-green-600">{{ t('cms.forms.success') }}</p>
                 <p v-if="error" class="text-sm text-red-600">{{ error }}</p>
             </form>
         </div>

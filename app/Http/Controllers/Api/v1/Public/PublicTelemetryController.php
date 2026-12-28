@@ -6,6 +6,7 @@ use App\Helpers\IpFingerprintHelper;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\v1\Public\StorePublicTelemetryBatchRequest;
 use App\Http\Requests\Api\v1\Public\StorePublicTelemetryRequest;
+use App\Http\Responses\ApiResponse;
 use App\Models\Cms\PublicPage;
 use App\Models\Cms\PublicPageEvent;
 use App\Models\System\PublicVisitLog;
@@ -32,22 +33,22 @@ class PublicTelemetryController extends Controller
                 ->where('client_event_id', $validated['client_event_id'])
                 ->first();
             if ($existing instanceof PublicPageEvent) {
-                return response()->json([
+                return ApiResponse::success([
                     'id' => $existing->id,
                     'recorded' => true,
                     'location' => $this->locationSummary($existing),
                     'duplicate' => true,
-                ], 200);
+                ]);
             }
         }
 
         $result = $this->persistEvent($request, $validated, $ipAddress, $ipHash);
 
-        return response()->json([
+        return ApiResponse::created([
             'id' => $result['event']->id,
             'recorded' => true,
             'location' => $result['location'],
-        ], 201);
+        ]);
     }
 
     public function storeBatch(StorePublicTelemetryBatchRequest $request): JsonResponse
@@ -86,14 +87,14 @@ class PublicTelemetryController extends Controller
             $lastLocation = $result['location'];
         }
 
-        return response()->json([
+        return ApiResponse::created([
             'recorded' => true,
             'count' => count($createdIds),
             'duplicate_count' => count($duplicateIds),
             'ids' => $createdIds,
             'duplicate_ids' => $duplicateIds,
             'location' => $lastLocation,
-        ], 201);
+        ]);
     }
 
     private function locationSummary(PublicPageEvent $event): array

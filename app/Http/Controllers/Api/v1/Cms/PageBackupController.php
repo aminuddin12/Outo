@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\v1\Cms\ExportBackupRequest;
 use App\Http\Requests\Api\v1\Cms\RestoreBackupRequest;
 use App\Http\Resources\PublicPageResource;
+use App\Http\Responses\ApiResponse;
 use App\Services\Cms\PageBackupService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\UploadedFile;
@@ -22,8 +23,7 @@ class PageBackupController extends Controller
         $ids = $request->validated('ids');
         $payload = $this->backupService->exportBackup($request, is_array($ids) ? $ids : null);
 
-        return response()
-            ->json($payload)
+        return ApiResponse::success($payload)
             ->header('Content-Disposition', 'attachment; filename="cms-pages-backup.json"');
     }
 
@@ -50,10 +50,9 @@ class PageBackupController extends Controller
             $actorId,
         );
 
-        return response()->json([
-            'message' => 'Pages restored successfully.',
+        return ApiResponse::success([
             'restored_count' => count($restored),
             'data' => PublicPageResource::collection($restored)->resolve($request),
-        ]);
+        ], 'Pages restored successfully.');
     }
 }

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\v1\Cms;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\v1\Cms\UploadMediaRequest;
 use App\Http\Resources\MediaResource;
+use App\Http\Responses\ApiResponse;
 use App\Models\Cms\PublicPage;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -108,8 +109,6 @@ class MediaController extends Controller
 
         $media->delete();
 
-        return response()->json([
-            'message' => 'Media deleted.',
-        ]);
+        return ApiResponse::success(null, 'Media deleted.');
     }
 }

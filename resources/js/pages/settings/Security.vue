@@ -40,8 +40,8 @@ defineOptions({
     <div class="space-y-6">
         <Heading
             variant="small"
-            title="Update password"
-            description="Ensure your account is using a long, random password to stay secure"
+            :title="$t('Update password')"
+            :description="$t('Ensure your account is using a long, random password to stay secure')"
         />
 
         <Form

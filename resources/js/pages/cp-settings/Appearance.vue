@@ -22,6 +22,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
+import { useI18n } from '@/composables/useI18n';
 import { useSiteConfigApi } from '@/composables/useSiteConfigApi';
 import siteConfig from '@/configs/settings/site-config.json';
 import { resolveSlotClasses } from '@/lib/variantConfig';
@@ -68,6 +69,7 @@ const styles = computed(() =>
 );
 
 const { isSaving, statusMessage, errorMessage, request } = useSiteConfigApi();
+const { t } = useI18n();
 
 const form = reactive({
     default_entry_slug: props.settings.default_entry_slug,
@@ -85,7 +87,7 @@ const handleSave = async (): Promise<void> => {
         '/api/v1/system/public-settings',
         'PATCH',
         { ...form },
-        'Appearance and public entry settings updated.',
+        t('Appearance and public entry settings updated.'),
     );
 };
 </script>

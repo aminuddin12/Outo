@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\v1\Cms;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\v1\Cms\ImportPublicPagesRequest;
+use App\Http\Responses\ApiResponse;
 use App\Support\Export\PublicPagesExport;
 use App\Support\Import\PublicPagesImport;
 use Illuminate\Http\JsonResponse;
@@ -28,8 +29,6 @@ class PageExcelController extends Controller
 
         Excel::import(new PublicPagesImport, $file);
 
-        return response()->json([
-            'message' => 'Public pages imported successfully.',
-        ]);
+        return ApiResponse::success(null, 'Public pages imported successfully.');
     }
 }

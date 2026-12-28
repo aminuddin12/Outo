@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\v1\System\CreateApiPlatformRequest;
 use App\Http\Requests\Api\v1\System\ManageApiPlatformRequest;
 use App\Http\Resources\ApiPlatformResource;
+use App\Http\Responses\ApiResponse;
 use App\Models\System\ApiPlatform;
 use App\Services\System\ApiPlatformCredentialService;
 use Illuminate\Http\JsonResponse;
@@ -32,18 +33,21 @@ class ApiPlatformController extends Controller
         abort_if($actor === null, 403);
         $issued = $this->credentialService->create($request->validated(), $actor);
 
-        return response()->json([
-            'data' => ApiPlatformResource::make($issued->platform)->resolve($request),
-            'secret_key' => $issued->secretKey,
-            'secret_shown_once' => true,
-            'secret_notice' => __('api_platform.secret_shown_once'),
-            'environment_variables' => [
-                'OUTO_PUBLIC_KEY' => $issued->platform->public_key,
-                'OUTO_SECRET_KEY' => $issued->secretKey,
+        return ApiResponse::created(
+            [
+                'data' => ApiPlatformResource::make($issued->platform)->resolve($request),
+                'secret_key' => $issued->secretKey,
+                'secret_shown_once' => true,
+                'secret_notice' => __('api_platform.secret_shown_once'),
+                'environment_variables' => [
+                    'OUTO_PUBLIC_KEY' => $issued->platform->public_key,
+                    'OUTO_SECRET_KEY' => $issued->secretKey,
+                ],
+                'content_endpoint_template' => '/api/v1/public/pages/{slug}',
+                'credential_headers' => ['X-Public-Key', 'X-Secret-Key'],
             ],
-            'content_endpoint_template' => '/api/v1/public/pages/{slug}',
-            'credential_headers' => ['X-Public-Key', 'X-Secret-Key'],
-        ], 201)->header('Cache-Control', 'no-store, private')->header('Pragma', 'no-cache');
+            __('api_platform.secret_shown_once'),
+        )->header('Cache-Control', 'no-store, private')->header('Pragma', 'no-cache');
     }
 
     public function rotate(ManageApiPlatformRequest $request, ApiPlatform $apiPlatform): JsonResponse
@@ -52,18 +56,21 @@ class ApiPlatformController extends Controller
         abort_if($actor === null, 403);
         $issued = $this->credentialService->rotateSecret($apiPlatform, $actor);
 
-        return response()->json([
-            'data' => ApiPlatformResource::make($issued->platform)->resolve($request),
-            'secret_key' => $issued->secretKey,
-            'secret_shown_once' => true,
-            'secret_notice' => __('api_platform.secret_shown_once'),
-            'environment_variables' => [
-                'OUTO_PUBLIC_KEY' => $issued->platform->public_key,
-                'OUTO_SECRET_KEY' => $issued->secretKey,
+        return ApiResponse::success(
+            [
+                'data' => ApiPlatformResource::make($issued->platform)->resolve($request),
+                'secret_key' => $issued->secretKey,
+                'secret_shown_once' => true,
+                'secret_notice' => __('api_platform.secret_shown_once'),
+                'environment_variables' => [
+                    'OUTO_PUBLIC_KEY' => $issued->platform->public_key,
+                    'OUTO_SECRET_KEY' => $issued->secretKey,
+                ],
+                'content_endpoint_template' => '/api/v1/public/pages/{slug}',
+                'credential_headers' => ['X-Public-Key', 'X-Secret-Key'],
             ],
-            'content_endpoint_template' => '/api/v1/public/pages/{slug}',
-            'credential_headers' => ['X-Public-Key', 'X-Secret-Key'],
-        ])->header('Cache-Control', 'no-store, private')->header('Pragma', 'no-cache');
+            __('api_platform.secret_shown_once'),
+        )->header('Cache-Control', 'no-store, private')->header('Pragma', 'no-cache');
     }
 
     public function destroy(ManageApiPlatformRequest $request, ApiPlatform $apiPlatform): JsonResponse

@@ -163,7 +163,7 @@ test('permission cms.presentation.publish separate from manage', function () {
             'expected_revision' => 1,
         ])
         ->assertOk()
-        ->assertJsonPath('active_revision', 1);
+        ->assertJsonPath('data.active_revision', 1);
 });
 
 test('presentation schema registry manifest returns valid structure', function () {

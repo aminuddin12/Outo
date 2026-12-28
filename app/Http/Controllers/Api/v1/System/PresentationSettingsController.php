@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\v1\System;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\v1\System\UpdatePresentationSettingsRequest;
 use App\Http\Resources\CmsPresentationProfileResource;
+use App\Http\Responses\ApiResponse;
 use App\Models\Cms\CmsPresentationProfile;
 use App\Models\Cms\CmsPresentationRevision;
 use App\Services\Cms\PresentationSchemaRegistry;
@@ -24,7 +25,7 @@ class PresentationSettingsController extends Controller
     {
         abort_unless($request->user()?->can('cms.presentation.manage'), 403);
 
-        return response()->json($this->schemaRegistry->getManifest());
+        return ApiResponse::success($this->schemaRegistry->getManifest());
     }
 
     public function index(Request $request): JsonResponse
@@ -37,7 +38,7 @@ class PresentationSettingsController extends Controller
             ->orderBy('profile_key')
             ->get();
 
-        return response()->json([
+        return ApiResponse::success([
             'profiles' => CmsPresentationProfileResource::collection($profiles),
         ]);
     }
@@ -83,7 +84,7 @@ class PresentationSettingsController extends Controller
             return $profile->fresh(['activeRevision', 'draftRevision']);
         });
 
-        return response()->json(new CmsPresentationProfileResource($profile), 201);
+        return ApiResponse::created(new CmsPresentationProfileResource($profile));
     }
 
     public function show(Request $request, CmsPresentationProfile $presentationProfile): JsonResponse
@@ -92,7 +93,7 @@ class PresentationSettingsController extends Controller
 
         $presentationProfile->load(['activeRevision', 'draftRevision', 'assignments.pinnedRevision']);
 
-        return response()->json(new CmsPresentationProfileResource($presentationProfile));
+        return ApiResponse::success(new CmsPresentationProfileResource($presentationProfile));
     }
 
     public function update(UpdatePresentationSettingsRequest $request, CmsPresentationProfile $presentationProfile): JsonResponse
@@ -139,7 +140,7 @@ class PresentationSettingsController extends Controller
 
         $presentationProfile->refresh()->load(['activeRevision', 'draftRevision']);
 
-        return response()->json(new CmsPresentationProfileResource($presentationProfile));
+        return ApiResponse::success(new CmsPresentationProfileResource($presentationProfile));
     }
 
     public function storeDraft(Request $request): JsonResponse
@@ -178,11 +179,10 @@ class PresentationSettingsController extends Controller
         $profile->draft_revision_id = $revision->id;
         $profile->save();
 
-        return response()->json([
+        return ApiResponse::success([
             'revision' => $revision->revision_number,
             'checksum' => $revision->checksum,
-            'message' => 'Draft saved.',
-        ]);
+        ], 'Draft saved.');
     }
 
     public function publish(Request $request): JsonResponse
@@ -217,10 +217,9 @@ class PresentationSettingsController extends Controller
             DB::afterCommit(fn () => $this->renderResolver->invalidateAll());
         });
 
-        return response()->json([
+        return ApiResponse::success([
             'profile_key' => $profile->profile_key,
             'active_revision' => $draftRevision->revision_number,
-            'message' => 'Published.',
-        ]);
+        ], 'Published.');
     }
 }

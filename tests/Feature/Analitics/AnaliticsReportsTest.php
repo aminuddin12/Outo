@@ -86,7 +86,7 @@ test('cms reports, tracking records, and telemetry enrichment store complete vis
             'session_id' => 'sess-001',
         ])
         ->assertCreated()
-        ->assertJsonPath('recorded', true);
+        ->assertJsonPath('data.recorded', true);
 
     $this->withHeader('User-Agent', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/125.0.0.0 Safari/537.36')
         ->withServerVariables(['REMOTE_ADDR' => '203.0.113.45'])
@@ -102,7 +102,7 @@ test('cms reports, tracking records, and telemetry enrichment store complete vis
             'session_id' => 'sess-002',
         ])
         ->assertCreated()
-        ->assertJsonPath('recorded', true);
+        ->assertJsonPath('data.recorded', true);
 
     $this->withoutVite()
         ->actingAs($admin)
@@ -255,8 +255,8 @@ test('telemetry captures browser gps permission, refresh, inspect element, and c
             'session_id' => 'sess-gps-1',
         ])
         ->assertCreated()
-        ->assertJsonPath('location.geo_source', 'browser_gps')
-        ->assertJsonPath('location.country_code', 'ID');
+        ->assertJsonPath('data.location.geo_source', 'browser_gps')
+        ->assertJsonPath('data.location.country_code', 'ID');
 
     $visit->refresh();
     expect($visit->geo_source)->toBe('browser_gps');
@@ -430,10 +430,10 @@ test('batch telemetry endpoint persists buffered events and geo hierarchy metada
             ],
         ])
         ->assertCreated()
-        ->assertJsonPath('recorded', true)
-        ->assertJsonPath('count', 3)
-        ->assertJsonPath('location.continent', 'Asia')
-        ->assertJsonPath('location.country_code', 'ID');
+        ->assertJsonPath('data.recorded', true)
+        ->assertJsonPath('data.count', 3)
+        ->assertJsonPath('data.location.continent', 'Asia')
+        ->assertJsonPath('data.location.country_code', 'ID');
 
     expect(PublicPageEvent::query()->where('session_id', 'batch-sess-1')->count())->toBe(3);
 });

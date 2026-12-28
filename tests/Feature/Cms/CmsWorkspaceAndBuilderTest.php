@@ -169,7 +169,7 @@ test('sections support standalone crud reorder bulk actions and webp media optim
             'ids' => [$homePage->id],
         ])
         ->assertOk()
-        ->assertJsonPath('affected', 1);
+        ->assertJsonPath('data.affected', 1);
 
     expect($homePage->fresh()->is_published)->toBeFalse();
 

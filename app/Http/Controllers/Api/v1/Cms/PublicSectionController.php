@@ -7,6 +7,7 @@ use App\Http\Requests\Api\v1\Cms\ReorderPublicSectionsRequest;
 use App\Http\Requests\Api\v1\Cms\StorePublicSectionRequest;
 use App\Http\Requests\Api\v1\Cms\UpdatePublicSectionRequest;
 use App\Http\Resources\CmsSectionResource;
+use App\Http\Responses\ApiResponse;
 use App\Models\Cms\PublicSection;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -84,9 +85,7 @@ class PublicSectionController extends Controller
 
         $publicSection->delete();
 
-        return response()->json([
-            'message' => 'Section deleted.',
-        ]);
+        return ApiResponse::success(null, 'Section deleted.');
     }
 
     public function restore(Request $request, PublicSection $publicSection): JsonResponse
@@ -123,8 +122,6 @@ class PublicSectionController extends Controller
             }
         });
 
-        return response()->json([
-            'message' => 'Sections reordered.',
-        ]);
+        return ApiResponse::success(null, 'Sections reordered.');
     }
 }

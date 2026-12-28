@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\v1\System;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\v1\System\UpdateLocalizationSettingsRequest;
 use App\Http\Resources\LocalizationSettingsResource;
+use App\Http\Responses\ApiResponse;
 use App\Services\System\LocalizationService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -44,9 +45,7 @@ class LocalizationController extends Controller
     {
         abort_unless($request->user()?->can('system.settings') || $request->user()?->hasRole('admin'), 403);
 
-        return response()->json([
-            'data' => $this->localizationService->availableCatalog(),
-        ]);
+        return ApiResponse::success($this->localizationService->availableCatalog());
     }
 
     public function syncLang(Request $request): JsonResponse
@@ -60,9 +59,6 @@ class LocalizationController extends Controller
 
         $synced = $this->localizationService->syncLanguagePacks($targetLocales);
 
-        return response()->json([
-            'message' => 'Language packs synchronized.',
-            'synced' => $synced,
-        ]);
+        return ApiResponse::success(['synced' => $synced], 'Language packs synchronized.');
     }
 }

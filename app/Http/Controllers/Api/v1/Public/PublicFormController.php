@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\v1\Public;
 
 use App\Http\Controllers\Controller;
+use App\Http\Responses\ApiResponse;
 use App\Models\Cms\FormDefinition;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -14,17 +15,13 @@ class PublicFormController extends Controller
         $formModel = FormDefinition::query()->where('slug', $form)->first();
 
         if ($formModel === null) {
-            return response()->json([
-                'message' => __('forms.not_found'),
-            ], 404);
+            return ApiResponse::notFound(__('forms.not_found'));
         }
 
         $revision = $formModel->publishedRevision()->first();
 
         if ($revision === null) {
-            return response()->json([
-                'message' => __('forms.not_published'),
-            ], 404);
+            return ApiResponse::notFound(__('forms.not_published'));
         }
 
         $fields = $revision->fields->map(fn ($f) => [
@@ -39,20 +36,18 @@ class PublicFormController extends Controller
             'options' => $f->options,
         ])->values()->all();
 
-        return response()->json([
-            'data' => [
-                'form_id' => $formModel->getKey(),
-                'form_slug' => $formModel->slug,
-                'form_name' => $formModel->name,
-                'revision_number' => $revision->revision_number,
-                'consent_wording' => $revision->consent_wording,
-                'consent_version' => $revision->consent_version,
-                'spam_policy' => $formModel->spam_policy,
-                'retention_period' => $formModel->retention_period,
-                'pii_fields' => $formModel->pii_fields,
-                'searchable_fields' => $formModel->searchable_fields,
-                'fields' => $fields,
-            ],
+        return ApiResponse::success([
+            'form_id' => $formModel->getKey(),
+            'form_slug' => $formModel->slug,
+            'form_name' => $formModel->name,
+            'revision_number' => $revision->revision_number,
+            'consent_wording' => $revision->consent_wording,
+            'consent_version' => $revision->consent_version,
+            'spam_policy' => $formModel->spam_policy,
+            'retention_period' => $formModel->retention_period,
+            'pii_fields' => $formModel->pii_fields,
+            'searchable_fields' => $formModel->searchable_fields,
+            'fields' => $fields,
         ]);
     }
 }

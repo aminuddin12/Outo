@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\v1\Cms\StoreCmsNavigationRequest;
 use App\Http\Requests\Api\v1\Cms\UpdateCmsNavigationRequest;
 use App\Http\Resources\CmsNavigationResource;
+use App\Http\Responses\ApiResponse;
 use App\Models\Cms\CmsNavigation;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -89,8 +90,6 @@ class CmsNavigationController extends Controller
 
         $cmsNavigation->delete();
 
-        return response()->json([
-            'message' => 'Navigation preset deleted.',
-        ]);
+        return ApiResponse::success(null, 'Navigation preset deleted.');
     }
 }

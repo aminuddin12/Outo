@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\v1\Cms\StorePublicPageRequest;
 use App\Http\Requests\Api\v1\Cms\UpdatePublicPageRequest;
 use App\Http\Resources\PublicPageResource;
+use App\Http\Responses\ApiResponse;
 use App\Models\Cms\PublicPage;
 use App\Services\Cms\CmsTrashService;
 use App\Services\Cms\PublicPageManagerService;
@@ -129,8 +130,6 @@ class PublicPageController extends Controller
 
         $this->trashService->deletePage($publicPage, $request->user()->id);
 
-        return response()->json([
-            'message' => 'Public page deleted.',
-        ]);
+        return ApiResponse::success(null, 'Public page deleted.');
     }
 }

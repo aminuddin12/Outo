@@ -50,13 +50,13 @@ const siteMeta = computed<PublicSiteMetadata>(() => {
 
     return {
         brandName: page.props.name || 'Outo',
-        tagline: 'Modular Content & Operations Platform',
+        tagline: t('Modular Content & Operations Platform'),
         navItems: [
-            { title: 'Home', href: '/' },
-            { title: 'Services', href: '/services' },
-            { title: 'Articles', href: '/articles' },
-            { title: 'About', href: '/about' },
-            { title: 'Contact', href: '/contact' },
+            { title: t('Home'), href: '/' },
+            { title: t('Services'), href: '/services' },
+            { title: t('Articles'), href: '/articles' },
+            { title: t('About'), href: '/about' },
+            { title: t('Contact'), href: '/contact' },
         ],
         footerColumns: [],
         copyright: '',
@@ -70,7 +70,7 @@ const searchItems = computed(() =>
         id: `public-${item.href}`,
         title: item.title,
         href: item.href,
-        group: 'Public Pages',
+        group: t('Public Pages'),
         icon: Globe,
     })),
 );
@@ -101,7 +101,7 @@ const mobileNavClass = (href: string): string =>
                                 variant="ghost"
                                 size="icon"
                                 :class="styles.mobileMenuButton"
-                                aria-label="Open navigation menu"
+                                :aria-label="$t('Open navigation menu')"
                             >
                                 <Menu
                                     :class="styles.menuIcon"
@@ -121,7 +121,7 @@ const mobileNavClass = (href: string): string =>
 
                             <nav
                                 :class="styles.mobileNav"
-                                aria-label="Public mobile navigation"
+                                :aria-label="$t('Public mobile navigation')"
                             >
                                 <Link
                                     v-for="item in siteMeta.navItems"
@@ -169,7 +169,7 @@ const mobileNavClass = (href: string): string =>
 
                 <NavigationMenu
                     :class="styles.desktopNav"
-                    aria-label="Primary public navigation"
+                    :aria-label="$t('Primary public navigation')"
                 >
                     <NavigationMenuList :class="styles.desktopNavList">
                         <NavigationMenuItem

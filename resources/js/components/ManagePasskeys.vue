@@ -33,8 +33,8 @@ const handleRegisterSuccess = () => {
     <div v-if="canManagePasskeys" class="space-y-6">
         <Heading
             variant="small"
-            title="Passkeys"
-            description="Manage your passkeys for passwordless sign-in"
+            :title="$t('Passkeys')"
+            :description="$t('Manage your passkeys for passwordless sign-in')"
         />
 
         <div class="overflow-hidden rounded-lg border border-border">

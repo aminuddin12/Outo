@@ -8,6 +8,7 @@ use App\Http\Requests\Api\v1\System\UpdateSecuritySettingsRequest;
 use App\Http\Resources\BlockedIpResource;
 use App\Http\Resources\PublicVisitLogResource;
 use App\Http\Resources\SecuritySettingsResource;
+use App\Http\Responses\ApiResponse;
 use App\Models\System\BlockedIp;
 use App\Models\System\PublicVisitLog;
 use App\Services\Cms\PublicPageManagerService;
@@ -86,9 +87,7 @@ class SecurityController extends Controller
 
         $blockedIp->delete();
 
-        return response()->json([
-            'message' => 'IP address unblocked.',
-        ]);
+        return ApiResponse::success(null, 'IP address unblocked.');
     }
 
     public function visitLogs(Request $request): AnonymousResourceCollection

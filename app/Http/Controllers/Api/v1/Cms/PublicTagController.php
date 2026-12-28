@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\v1\Cms;
 
 use App\Http\Controllers\Controller;
+use App\Http\Responses\ApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Spatie\Tags\Tag;
@@ -24,9 +25,7 @@ class PublicTagController extends Controller
             ])
             ->values();
 
-        return response()->json([
-            'data' => $tags,
-        ]);
+        return ApiResponse::success($tags);
     }
 
     public function store(Request $request): JsonResponse
@@ -40,27 +39,23 @@ class PublicTagController extends Controller
 
         $tag = Tag::findOrCreate($validated['name'], $validated['type'] ?? null);
 
-        return response()->json([
-            'data' => [
-                'id' => $tag->id,
-                'name' => $tag->name,
-                'slug' => $tag->slug,
-                'type' => $tag->type,
-            ],
-        ], 201);
+        return ApiResponse::created([
+            'id' => $tag->id,
+            'name' => $tag->name,
+            'slug' => $tag->slug,
+            'type' => $tag->type,
+        ]);
     }
 
     public function show(Request $request, Tag $tag): JsonResponse
     {
         abort_unless($request->user()?->can('cms.view') || $request->user()?->hasAnyRole(['admin', 'superadmin']), 403);
 
-        return response()->json([
-            'data' => [
-                'id' => $tag->id,
-                'name' => $tag->name,
-                'slug' => $tag->slug,
-                'type' => $tag->type,
-            ],
+        return ApiResponse::success([
+            'id' => $tag->id,
+            'name' => $tag->name,
+            'slug' => $tag->slug,
+            'type' => $tag->type,
         ]);
     }
 
@@ -81,13 +76,11 @@ class PublicTagController extends Controller
         }
         $tag->save();
 
-        return response()->json([
-            'data' => [
-                'id' => $tag->id,
-                'name' => $tag->name,
-                'slug' => $tag->slug,
-                'type' => $tag->type,
-            ],
+        return ApiResponse::success([
+            'id' => $tag->id,
+            'name' => $tag->name,
+            'slug' => $tag->slug,
+            'type' => $tag->type,
         ]);
     }
 
@@ -97,8 +90,6 @@ class PublicTagController extends Controller
 
         $tag->delete();
 
-        return response()->json([
-            'message' => 'Tag deleted.',
-        ]);
+        return ApiResponse::success(null, 'Tag deleted.');
     }
 }

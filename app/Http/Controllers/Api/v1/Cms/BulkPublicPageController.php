@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\v1\Cms;
 use App\Events\PublicPagePublishStateChanged;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\v1\Cms\BulkPublicPageRequest;
+use App\Http\Responses\ApiResponse;
 use App\Models\Cms\PublicPage;
 use App\Services\Cms\CmsTrashService;
 use Illuminate\Http\JsonResponse;
@@ -36,10 +37,7 @@ class BulkPublicPageController extends Controller
             default => throw new LogicException('Validated CMS bulk action was not handled.'),
         };
 
-        return response()->json([
-            'message' => 'Bulk operation completed.',
-            'affected' => $affected,
-        ]);
+        return ApiResponse::success(['affected' => $affected], 'Bulk operation completed.');
     }
 
     /** @param list<int> $ids */

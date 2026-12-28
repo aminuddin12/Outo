@@ -7,6 +7,10 @@ return [
         'not_found' => 'Form tidak ditemukan.',
         'not_published' => 'Form tidak dipublikasikan atau revisi terbit tidak ada.',
         'submission_created' => 'Pengiriman dibuat.',
+        'sending' => 'Mengirim...',
+        'send' => 'Kirim',
+        'success' => 'Pesan berhasil dikirim.',
+        'error' => 'Gagal mengirim pesan. Coba lagi.',
     ],
     'retention_periods' => [
         '30_days' => '30 hari / 1 bulan',

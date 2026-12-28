@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\v1\User;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\v1\User\UpdateUserLocaleRequest;
 use App\Http\Resources\UserResource;
+use App\Http\Responses\ApiResponse;
 use App\Models\User\User;
 use App\Services\System\LocalizationService;
 use Illuminate\Http\JsonResponse;
@@ -21,7 +22,7 @@ class LocalizationController extends Controller
         $user = $request->user();
         assert($user instanceof User);
 
-        return response()->json([
+        return ApiResponse::success([
             'data' => [
                 'preferred_locale' => $user->locale,
                 'effective_locale' => $user->locale ?? $this->localizationService->settings()->default_locale,

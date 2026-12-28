@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\v1\Cms;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\v1\Cms\StoreBacklinkRequest;
 use App\Http\Resources\Cms\BacklinkResource;
+use App\Http\Responses\ApiResponse;
 use App\Models\Cms\Backlink;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -24,7 +25,7 @@ class BacklinkController extends Controller
 
         $backlinks = $query->paginate($request->integer('per_page', 25));
 
-        return response()->json([
+        return ApiResponse::success([
             'data' => BacklinkResource::collection($backlinks->items()),
             'meta' => [
                 'current_page' => $backlinks->currentPage(),
@@ -41,19 +42,19 @@ class BacklinkController extends Controller
 
         $backlink = Backlink::query()->create($request->validated());
 
-        return response()->json([
-            'message' => 'Backlink created.',
-            'data' => BacklinkResource::make($backlink)->resolve($request),
-        ], 201);
+        return ApiResponse::created(
+            BacklinkResource::make($backlink)->resolve($request),
+            'Backlink created.',
+        );
     }
 
     public function show(Request $request, Backlink $backlink): JsonResponse
     {
         Gate::authorize('cms.backlinks.read');
 
-        return response()->json([
-            'data' => BacklinkResource::make($backlink)->resolve($request),
-        ]);
+        return ApiResponse::success(
+            BacklinkResource::make($backlink)->resolve($request),
+        );
     }
 
     public function update(StoreBacklinkRequest $request, Backlink $backlink): JsonResponse
@@ -62,10 +63,10 @@ class BacklinkController extends Controller
 
         $backlink->update($request->validated());
 
-        return response()->json([
-            'message' => 'Backlink updated.',
-            'data' => BacklinkResource::make($backlink->fresh())->resolve($request),
-        ]);
+        return ApiResponse::success(
+            BacklinkResource::make($backlink->fresh())->resolve($request),
+            'Backlink updated.',
+        );
     }
 
     public function destroy(Request $request, Backlink $backlink): JsonResponse
@@ -74,8 +75,6 @@ class BacklinkController extends Controller
 
         $backlink->delete();
 
-        return response()->json([
-            'message' => 'Backlink deleted.',
-        ]);
+        return ApiResponse::success(null, 'Backlink deleted.');
     }
 }

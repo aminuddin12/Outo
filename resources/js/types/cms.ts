@@ -88,7 +88,7 @@ export type CmsMediaRecord = {
     created_at?: string | null;
 };
 
-export type CmsPageStatus = 'published' | 'need_review' | 'draft' | 'deleted';
+export type CmsPageStatus = 'published' | 'need_review' | 'draft' | 'deleted' | 'scheduled';
 
 export type CmsPageRecord = {
     id: number;
@@ -124,6 +124,9 @@ export type CmsPageRecord = {
     system_notices?: string[];
     published_at?: string | null;
     deleted_at?: string | null;
+    purge_at?: string | null;
+    is_deleted?: boolean;
+    deletion_archive_status?: string | null;
     tags: string[];
     sections: CmsSectionRecord[];
     media: CmsMediaRecord[];
@@ -210,4 +213,31 @@ export type CmsTagRecord = {
     slug: string;
     type: string;
     usage_count: number;
+};
+
+export type CmsDeletionArchiveRecord = {
+    id: number;
+    deletion_group: string;
+    resource_type: string;
+    resource_id: number;
+    resource_slug?: string | null;
+    status: string;
+    checksum?: string | null;
+    expires_at?: string | null;
+    verified_at?: string | null;
+    restored_at?: string | null;
+    created_at?: string | null;
+    downloadable: boolean;
+};
+
+export type CmsRevisionRecord = {
+    id: number;
+    revision_number: number;
+    revisionable_type: string;
+    revisionable_id: number;
+    user_id?: number | null;
+    user_name?: string | null;
+    payload: Record<string, unknown>;
+    is_published: boolean;
+    created_at?: string | null;
 };

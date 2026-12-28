@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\v1\Cms\StoreAdSlotRequest;
 use App\Http\Requests\Api\v1\Cms\UpdateAdSlotRequest;
 use App\Http\Resources\PublicAdSlotResource;
+use App\Http\Responses\ApiResponse;
 use App\Models\Cms\PublicAdSlot;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -67,8 +68,6 @@ class PublicAdSlotController extends Controller
 
         $adSlot->delete();
 
-        return response()->json([
-            'message' => 'Ad slot deleted.',
-        ]);
+        return ApiResponse::success(null, 'Ad slot deleted.');
     }
 }

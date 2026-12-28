@@ -7,6 +7,10 @@ return [
         'not_found' => 'Form not found.',
         'not_published' => 'Form not published or no published revision.',
         'submission_created' => 'Submission created.',
+        'sending' => 'Sending...',
+        'send' => 'Send',
+        'success' => 'Message sent successfully.',
+        'error' => 'Failed to send message. Please try again.',
     ],
     'retention_periods' => [
         '30_days' => '30 days / 1 month',
