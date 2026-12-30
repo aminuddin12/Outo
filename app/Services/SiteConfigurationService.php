@@ -57,8 +57,9 @@ class SiteConfigurationService
             ->all();
 
         return [
-            'component' => 'cp-settings/Appearance',
+            'component' => 'cp-settings/main',
             'props' => [
+                'module' => 'appearance',
                 'settings' => PublicSettingsResource::make($this->publicCmsSettings)->resolve($request),
                 'pages' => $pages,
             ],
@@ -68,8 +69,9 @@ class SiteConfigurationService
     private function languageData(Request $request): array
     {
         return [
-            'component' => 'cp-settings/Language',
+            'component' => 'cp-settings/main',
             'props' => [
+                'module' => 'language',
                 'settings' => LocalizationSettingsResource::make($this->localizationService->settings())->resolve($request),
                 'catalog' => $this->localizationService->supportedLocalesCatalog(),
                 'availableLocales' => $this->localizationService->availableCatalog(),
@@ -85,8 +87,9 @@ class SiteConfigurationService
             ->get();
 
         return [
-            'component' => 'cp-settings/Security',
+            'component' => 'cp-settings/main',
             'props' => [
+                'module' => 'security',
                 'settings' => SecuritySettingsResource::make($this->securitySettings)->resolve($request),
                 'blockedIps' => BlockedIpResource::collection($blockedIps)->resolve($request),
                 'stats' => [
@@ -101,8 +104,9 @@ class SiteConfigurationService
     private function apiData(): array
     {
         return [
-            'component' => 'cp-settings/Api',
+            'component' => 'cp-settings/main',
             'props' => [
+                'module' => 'api',
                 'baseUrl' => url('/api/v1'),
                 'platformAccess' => [
                     'managementEndpoint' => '/api/v1/system/api-platforms',
@@ -162,8 +166,9 @@ class SiteConfigurationService
     private function developerData(): array
     {
         return [
-            'component' => 'cp-settings/Developer',
+            'component' => 'cp-settings/main',
             'props' => [
+                'module' => 'developer',
                 'diagnostics' => [
                     'environment' => app()->environment(),
                     'phpVersion' => PHP_VERSION,
@@ -181,8 +186,9 @@ class SiteConfigurationService
     private function thirdPartyData(Request $request): array
     {
         return [
-            'component' => 'cp-settings/ThirdParty',
+            'component' => 'cp-settings/main',
             'props' => [
+                'module' => 'third-party',
                 'settings' => PublicSettingsResource::make($this->publicCmsSettings)->resolve($request),
             ],
         ];
@@ -193,8 +199,9 @@ class SiteConfigurationService
         $slots = PublicAdSlot::query()->prioritized()->get();
 
         return [
-            'component' => 'cp-settings/AdsSlot',
+            'component' => 'cp-settings/main',
             'props' => [
+                'module' => 'ads-slot',
                 'adSlotsEnabled' => $this->publicCmsSettings->ad_slots_enabled,
                 'slots' => PublicAdSlotResource::collection($slots)->resolve($request),
             ],
@@ -209,8 +216,9 @@ class SiteConfigurationService
         $configs = CmsLayoutConfig::query()->orderBy('id')->get();
 
         return [
-            'component' => 'cp-settings/CmsLayout',
+            'component' => 'cp-settings/main',
             'props' => [
+                'module' => 'cms-layout',
                 'configs' => CmsLayoutConfigResource::collection($configs)->resolve($request),
             ],
         ];

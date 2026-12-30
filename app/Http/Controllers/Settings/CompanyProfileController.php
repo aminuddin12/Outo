@@ -26,10 +26,12 @@ class CompanyProfileController extends Controller
 
         $companyProfile = $this->companyProfileService->getForUser($user);
 
-        return Inertia::render('cp-settings/CompanyProfile', [
+        return Inertia::render('cp-settings/main', [
+            'module' => 'company-profile',
             'companyProfile' => CompanyProfileResource::make($companyProfile)->resolve($request),
             'options' => $this->companyProfileService->options(),
         ]);
+
     }
 
     public function update(CompanyProfileUpdateRequest $request): RedirectResponse

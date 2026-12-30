@@ -13,17 +13,18 @@ test('site configuration pages render with complete sub-navigation items', funct
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->component($expectedComponent)
+            ->where('module', $section)
             ->where('navigation.subNavigation.title', 'Site Configuration')
             ->has('navigation.subNavigation.items', 8),
         );
 })->with([
-    ['appearance', 'cp-settings/Appearance'],
-    ['language', 'cp-settings/Language'],
-    ['security', 'cp-settings/Security'],
-    ['api', 'cp-settings/Api'],
-    ['developer', 'cp-settings/Developer'],
-    ['third-party', 'cp-settings/ThirdParty'],
-    ['ads-slot', 'cp-settings/AdsSlot'],
+    ['appearance', 'cp-settings/main'],
+    ['language', 'cp-settings/main'],
+    ['security', 'cp-settings/main'],
+    ['api', 'cp-settings/main'],
+    ['developer', 'cp-settings/main'],
+    ['third-party', 'cp-settings/main'],
+    ['ads-slot', 'cp-settings/main'],
 ]);
 
 test('api site configuration exposes the platform credential contract without secret values', function () {
@@ -35,7 +36,8 @@ test('api site configuration exposes the platform credential contract without se
         ->get('/cp-settings/api')
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->component('cp-settings/Api')
+            ->component('cp-settings/main')
+            ->where('module', 'api')
             ->where('platformAccess.managementEndpoint', '/api/v1/system/api-platforms')
             ->where('platformAccess.contentEndpointTemplate', '/api/v1/public/pages/{slug}')
             ->where('platformAccess.credentialHeaders.0.environmentVariable', 'OUTO_PUBLIC_KEY')

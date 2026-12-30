@@ -31,7 +31,8 @@ test('only superadmin can view and update cms layout configuration outside cms r
         ->get(route('cp-settings.show', ['section' => 'cms-layout']))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->component('cp-settings/CmsLayout')
+            ->component('cp-settings/main')
+            ->where('module', 'cms-layout')
             ->has('configs', 7),
         );
 

@@ -19,7 +19,8 @@ test('company profile settings page is displayed for authenticated users', funct
     $response
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->component('cp-settings/CompanyProfile')
+            ->component('cp-settings/main')
+            ->where('module', 'company-profile')
             ->has('companyProfile')
             ->missing('companyProfile.id')
             ->where('companyProfile.is_configured', false)

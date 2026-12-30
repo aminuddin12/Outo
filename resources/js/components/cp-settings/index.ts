@@ -1,0 +1,9 @@
+export { default as AdsSlot } from './AdsSlot.vue';
+export { default as Api } from './Api.vue';
+export { default as Appearance } from './Appearance.vue';
+export { default as CmsLayout } from './CmsLayout.vue';
+export { default as CompanyProfile } from './CompanyProfile.vue';
+export { default as Developer } from './Developer.vue';
+export { default as Language } from './Language.vue';
+export { default as Security } from './Security.vue';
+export { default as ThirdParty } from './ThirdParty.vue';
