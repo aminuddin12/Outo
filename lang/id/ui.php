@@ -1598,4 +1598,77 @@ return [
     'Top Device' => 'Perangkat Teratas',
     'Top Page' => 'Halaman Teratas',
     'Last Access' => 'Akses Terakhir',
+    'Typography' => 'Tipografi',
+    'Layout & Surface Style' => 'Gaya Layout & Permukaan',
+    'Surface Variant' => 'Variasi Permukaan',
+    'Card Style' => 'Gaya Kartu',
+    'Border Radius' => 'Radius Border',
+    'Spacing Scale' => 'Skala Jarak',
+    'Auth & System Page Branding' => 'Branding Halaman Auth & Sistem',
+    'Auth Layout' => 'Layout Auth',
+    'Maintenance Banner' => 'Banner Pemeliharaan',
+    'Enable maintenance mode' => 'Aktifkan mode pemeliharaan',
+    'Font Family' => 'Famili Font',
+    'CJK Fallback' => 'CJK Fallback',
+    'Japanese (ja)' => 'Jepang (ja)',
+    'Live Preview' => 'Pratinjau Langsung',
+    'None' => 'Tidak Ada',
+    'Font Pairing' => 'Pasangan Font',
+    'Card' => 'Kartu',
+    'Simple' => 'Sederhana',
+    'Split' => 'Split',
+    'Typography settings updated.' => 'Pengaturan tipografi diperbarui.',
+    'Layout & surface settings updated.' => 'Pengaturan layout & permukaan diperbarui.',
+    'Auth & branding settings updated.' => 'Pengaturan auth & branding diperbarui.',
+    'Weight' => 'Ketebalan',
+    'Scale' => 'Skala',
+    'Semibold' => 'Semi Tebal',
+    'Bold' => 'Tebal',
+    'Medium' => 'Sedang',
+    'Small' => 'Kecil',
+    'Large' => 'Besar',
+    'Full' => 'Penuh',
+    'Outlined' => 'Bergaris Tepi',
+    'Filled' => 'Terisi',
+    'Plain' => 'Polos',
+    'Tight' => 'Rapat',
+    'Standard' => 'Standar',
+    'Maintenance message' => 'Pesan pemeliharaan',
+    'Appearance and public entry settings updated.' => 'Pengaturan tampilan dan entri publik diperbarui.',
+    'Back to Settings' => 'Kembali ke Pengaturan',
+    'Company profile' => 'Profil perusahaan',
+    'Control Panel' => 'Panel Kontrol',
+    'Laravel Lang packs synchronized.' => 'Paket bahasa Laravel disinkronkan.',
+    'Manage your organization identity, business registration, and contact details' => 'Kelola identitas organisasi, pendaftaran bisnis, dan detail kontak',
+    'System language settings saved.' => 'Pengaturan bahasa sistem disimpan.',
+
+	'Company Profile' => 'Profil perusahaan',
+
+	'Third Party' => 'Pihak Ketiga',
+
+	'Ad Slots' => 'Slot Iklan',
+
+	'General site appearance and public entry settings' => 'Pengaturan tampilan umum situs dan entri publik',
+
+	'Language and localization settings' => 'Pengaturan bahasa dan lokalisasi',
+
+	'Security settings and IP blocking' => 'Pengaturan keamanan dan blokir IP',
+
+	'Platform API credentials and endpoints' => 'Kredensial dan endpoint API platform',
+
+	'Diagnostics and environment information' => 'Diagnosis dan informasi lingkungan',
+
+	'Third-party service integrations' => 'Integrasi layanan pihak ketiga',
+
+	'Ad slot management' => 'Manajemen slot iklan',
+
+	'CMS layout configuration' => 'Konfigurasi layout CMS',
+
+	'Theme & Typography' => 'Tema & Tipografi',
+
+	'Font whitelist (self-hosted) with CJK fallback for Japanese.' => 'Daftar putih font (swa-host) dengan fallback CJK untuk bahasa Jepang.',
+
+	'Surface variants, card styles, border radius, spacing scale.' => 'Variasi permukaan, gaya kartu, radius border, skala jarak.',
+
+	'Auth card/simple/split layout, maintenance banner. No raw SVG.' => 'Layout auth kartu/sederhana/split, banner pemeliharaan. Tanpa SVG mentah.',
 ];

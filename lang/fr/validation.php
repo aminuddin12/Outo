@@ -158,6 +158,12 @@ return [
     'uppercase' => 'Le champ :attribute doit être en majuscules.',
     'url' => 'Le format de l\'URL de :attribute n\'est pas valide.',
     'uuid' => 'Le champ :attribute doit être un UUID valide.',
+    'legal_document' => [
+        'invalid' => 'Le document téléversé n\'est pas un fichier valide.',
+        'unsupported' => 'Le format du document n\'est pas pris en charge. Formats autorisés : PDF, PNG, JPG.',
+        'unreadable' => 'Le document téléversé n\'a pas pu être lu. Veuillez réessayer.',
+        'content_mismatch' => 'Le contenu du document ne correspond pas à son extension de fichier. Veuillez téléverser un fichier PDF, PNG ou JPG valide.',
+    ],
     'attributes' => [
         'address' => 'adresse',
         'affiliate_url' => 'URL d\'affiliation',

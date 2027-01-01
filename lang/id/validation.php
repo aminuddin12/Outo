@@ -158,6 +158,12 @@ return [
     'uppercase' => ':Attribute harus berupa huruf kapital.',
     'url' => 'Format :attribute tidak valid.',
     'uuid' => ':Attribute harus merupakan UUID yang valid.',
+    'legal_document' => [
+        'invalid' => 'Dokumen yang diunggah bukan berkas yang valid.',
+        'unsupported' => 'Format dokumen tidak didukung. Format yang diizinkan: PDF, PNG, JPG.',
+        'unreadable' => 'Dokumen yang diunggah tidak dapat dibaca. Silakan coba lagi.',
+        'content_mismatch' => 'Isi dokumen tidak sesuai dengan ekstensi berkasnya. Silakan unggah berkas PDF, PNG, atau JPG yang valid.',
+    ],
     'attributes' => [
         'address' => 'alamat',
         'affiliate_url' => 'URL afiliasi',

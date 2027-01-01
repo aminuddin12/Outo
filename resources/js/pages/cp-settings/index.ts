@@ -13,6 +13,7 @@ import {
 import Main from './main.vue';
 
 export const cpSettingModules: Record<string, Component> = {
+    'company-profile': CompanyProfile,
     appearance: Appearance,
     language: Language,
     security: Security,
@@ -23,16 +24,47 @@ export const cpSettingModules: Record<string, Component> = {
     'cms-layout': CmsLayout,
 };
 
-export const cpSettingModuleMetadata: Record<string, { title: string; description?: string }> = {
-    'company-profile': { title: 'Company Profile' },
-    appearance: { title: 'Appearance', description: 'Pengaturan tampilan umum situs' },
-    language: { title: 'Language', description: 'Pengaturan bahasa dan lokalisasi' },
-    security: { title: 'Security', description: 'Pengaturan keamanan dan blokir IP' },
-    api: { title: 'API', description: 'Kredensial dan endpoint API platform' },
-    developer: { title: 'Developer', description: 'Diagnosis dan informasi lingkungan' },
-    'third-party': { title: 'Third Party', description: 'Integrasi layanan pihak ketiga' },
-    'ads-slot': { title: 'Ad Slots', description: 'Manajemen slot iklan' },
-    'cms-layout': { title: 'CMS Layout', description: 'Konfigurasi layout CMS' },
+export const cpSettingModuleMetadata: Record<
+    string,
+    { title: string; description?: string }
+> = {
+    'company-profile': {
+        title: 'Company Profile',
+        description:
+            'Manage your organization identity, business registration, and contact details',
+    },
+    appearance: {
+        title: 'Appearance',
+        description: 'General site appearance and public entry settings',
+    },
+    language: {
+        title: 'Language',
+        description: 'Language and localization settings',
+    },
+    security: {
+        title: 'Security',
+        description: 'Security settings and IP blocking',
+    },
+    api: {
+        title: 'API',
+        description: 'Platform API credentials and endpoints',
+    },
+    developer: {
+        title: 'Developer',
+        description: 'Diagnostics and environment information',
+    },
+    'third-party': {
+        title: 'Third Party',
+        description: 'Third-party service integrations',
+    },
+    'ads-slot': {
+        title: 'Ad Slots',
+        description: 'Ad slot management',
+    },
+    'cms-layout': {
+        title: 'CMS Layout',
+        description: 'CMS layout configuration',
+    },
 };
 
 export { Main };

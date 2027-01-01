@@ -18,7 +18,15 @@ return [
 
     'activity_model' => ActivityLog::class,
 
-    'default_except_attributes' => [],
+    'default_except_attributes' => [
+        'tax_id',
+        'registration_number',
+        'password',
+        'password_confirmation',
+        'secret',
+        'client_secret',
+        'token',
+    ],
 
     'buffer' => [
         'enabled' => env('ACTIVITYLOG_BUFFER_ENABLED', false),

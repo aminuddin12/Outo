@@ -1342,4 +1342,79 @@ return [
     'Village' => 'Village',
     'Geo-Location' => 'Géolocalisation',
     'Global' => 'Global',
+    'Typography' => 'Typographie',
+    'Layout & Surface Style' => 'Style de mise en page et de surface',
+    'Surface Variant' => 'Variante de surface',
+    'Card Style' => 'Style de carte',
+    'Border Radius' => 'Rayon des bordures',
+    'Spacing Scale' => 'Échelle d’espacement',
+    'Auth & System Page Branding' => 'Image de marque des pages d’authentification et système',
+    'Auth Layout' => 'Mise en page d’authentification',
+    'Maintenance Banner' => 'Bandeau de maintenance',
+    'Enable maintenance mode' => 'Activer le mode maintenance',
+    'Font Family' => 'Famille de police',
+    'CJK Fallback' => 'Police de repli CJK',
+    'Japanese (ja)' => 'Japonais (ja)',
+    'Live Preview' => 'Aperçu en direct',
+    'None' => 'Aucun',
+    'Font Pairing' => 'Association de polices',
+    'Card' => 'Carte',
+    'Simple' => 'Simple',
+    'Split' => 'Fractionné',
+    'Typography settings updated.' => 'Paramètres de typographie mis à jour.',
+    'Layout & surface settings updated.' => 'Paramètres de mise en page et de surface mis à jour.',
+    'Auth & branding settings updated.' => 'Paramètres d’authentification et d’image de marque mis à jour.',
+    'Weight' => 'Graisse',
+    'Scale' => 'Échelle',
+    'Semibold' => 'Semi-gras',
+    'Bold' => 'Gras',
+    'Medium' => 'Moyen',
+    'Small' => 'Petit',
+    'Large' => 'Grand',
+    'Full' => 'Complet',
+    'Outlined' => 'Contour',
+    'Filled' => 'Rempli',
+    'Plain' => 'Simple',
+    'Tight' => 'Serré',
+    'Standard' => 'Standard',
+    'Maintenance message' => 'Message de maintenance',
+    'Appearance and public entry settings updated.' => 'Paramètres d’apparence et d’entrée publique mis à jour.',
+    'Back to Settings' => 'Retour aux paramètres',
+    'Company profile' => 'Profil de l’entreprise',
+    'Control Panel' => 'Panneau de contrôle',
+    'Laravel Lang packs synchronized.' => 'Packs de langue Laravel synchronisés.',
+    'Manage your organization identity, business registration, and contact details' => 'Gérez l’identité de votre organisation, son immatriculation et ses coordonnées',
+    'System language settings saved.' => 'Paramètres de langue du système enregistrés.',
+
+	'Company Profile' => 'Profil de l’entreprise',
+
+	'Third Party' => 'Tiers',
+
+	'Ad Slots' => 'Emplacements publicitaires',
+
+	'General site appearance and public entry settings' => 'Paramètres généraux d’apparence et d’entrée publique du site',
+
+	'Language and localization settings' => 'Paramètres de langue et de localisation',
+
+	'Security settings and IP blocking' => 'Paramètres de sécurité et blocage IP',
+
+	'Platform API credentials and endpoints' => 'Identifiants et points de terminaison de l’API de la plateforme',
+
+	'Diagnostics and environment information' => 'Diagnostic et informations sur l’environnement',
+
+	'Third-party service integrations' => 'Intégrations de services tiers',
+
+	'Ad slot management' => 'Gestion des emplacements publicitaires',
+
+	'CMS layout configuration' => 'Configuration de la mise en page du CMS',
+
+	'Theme & Typography' => 'Thème et typographie',
+
+	'Font whitelist (self-hosted) with CJK fallback for Japanese.' => 'Liste blanche de polices (auto-hébergées) avec repli CJK pour le japonais.',
+
+	'Surface variants, card styles, border radius, spacing scale.' => 'Variantes de surface, styles de cartes, rayon des bordures, échelle d’espacement.',
+
+	'Auth card/simple/split layout, maintenance banner. No raw SVG.' => 'Disposition carte/simple/scindée de l’authentification, bannière de maintenance. Aucun SVG brut.',
+
+	'Buffer user events locally in browser and flush on interval, idle, tab blur, or exit.' => 'Mise en mémoire tampon des événements utilisateur dans le navigateur, puis envoi périodique, en cas d’inactivité, de perte de focus ou de sortie.',
 ];

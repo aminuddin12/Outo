@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Settings;
 
-use App\Http\Controllers\Controller;
 use App\Http\Requests\Settings\CompanyProfileUpdateRequest;
 use App\Http\Resources\CompanyProfileResource;
 use App\Models\User\User;
@@ -13,7 +12,7 @@ use Illuminate\Http\UploadedFile;
 use Inertia\Inertia;
 use Inertia\Response;
 
-class CompanyProfileController extends Controller
+class CompanyProfileController
 {
     public function __construct(
         private readonly CompanyProfileService $companyProfileService,
@@ -25,13 +24,16 @@ class CompanyProfileController extends Controller
         assert($user instanceof User);
 
         $companyProfile = $this->companyProfileService->getForUser($user);
+        $dynamicData = app(\App\Services\DynamicSettingsService::class)->getModuleData('company_profile');
 
         return Inertia::render('cp-settings/main', [
             'module' => 'company-profile',
+            'category' => $dynamicData['category'],
+            'groups' => $dynamicData['groups'],
+            'settings' => $dynamicData['settings'],
             'companyProfile' => CompanyProfileResource::make($companyProfile)->resolve($request),
             'options' => $this->companyProfileService->options(),
         ]);
-
     }
 
     public function update(CompanyProfileUpdateRequest $request): RedirectResponse

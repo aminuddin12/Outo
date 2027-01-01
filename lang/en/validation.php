@@ -158,6 +158,12 @@ return [
     'uppercase' => 'The :attribute field must be uppercase.',
     'url' => 'The :attribute field must be a valid URL.',
     'uuid' => 'The :attribute field must be a valid UUID.',
+    'legal_document' => [
+        'invalid' => 'The uploaded document is not a valid file.',
+        'unsupported' => 'The document format is not supported. Allowed formats: PDF, PNG, JPG.',
+        'unreadable' => 'The uploaded document could not be read. Please try again.',
+        'content_mismatch' => 'The document content does not match its file extension. Please upload a valid PDF, PNG, or JPG file.',
+    ],
     'attributes' => [
         'address' => 'address',
         'affiliate_url' => 'affiliate URL',

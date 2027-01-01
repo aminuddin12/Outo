@@ -12,11 +12,13 @@ import { Button } from '@/components/ui/button';
 import { useI18n } from '@/composables/useI18n';
 import { cpSettingModuleMetadata } from '@/pages/cp-settings';
 import { cpSettingModules } from '@/pages/cp-settings';
-import type { CompanyProfileData } from '@/types';
+import type { CompanyPageOption, CompanyProfileData } from '@/types';
 
 type Props = {
     module: string;
     companyProfile?: CompanyProfileData;
+    category?: unknown;
+    options?: unknown;
     settings?: unknown;
     pages?: unknown[];
     locales?: string[];
@@ -59,6 +61,22 @@ const activeLayoutProps = computed(() => {
     };
 
     switch (props.module) {
+        case 'company-profile':
+            return {
+                companyProfile: props.companyProfile,
+                category: props.category,
+                groups: props.groups,
+                settings: props.settings,
+                options: props.options,
+                pages: props.pages as CompanyPageOption[] | undefined,
+            };
+        case 'appearance':
+            return {
+                category: props.category,
+                groups: props.groups,
+                settings: props.settings,
+                pages: props.pages,
+            };
         case 'security':
             return {
                 ...base,
@@ -120,15 +138,18 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-    <Head :title="`Settings - ${t(moduleMeta.value.title)}`" />
+    <Head :title="`Settings - ${t(moduleMeta.title)}`" />
 
     <div class="cp-settings-wrapper">
         <header class="cp-settings-header">
             <div class="cp-settings-header-content">
                 <div class="cp-settings-header-text">
-                    <h1 class="cp-settings-title">{{ t(moduleMeta.value.title) }}</h1>
-                    <p v-if="moduleMeta.value.description" class="cp-settings-subtitle">
-                        {{ t(moduleMeta.value.description) }}
+                    <h1 class="cp-settings-title">{{ t(moduleMeta.title) }}</h1>
+                    <p
+                        v-if="moduleMeta.description"
+                        class="cp-settings-subtitle"
+                    >
+                        {{ t(moduleMeta.description) }}
                     </p>
                 </div>
 
@@ -143,25 +164,7 @@ onBeforeUnmount(() => {
         </header>
 
         <main class="cp-settings-content">
-            <component
-                :is="activeModule"
-                v-bind="activeLayoutProps"
-                :company-profile="props.companyProfile"
-                :settings="props.settings"
-                :pages="props.pages"
-                :locales="props.locales"
-                :blocked-ips="props.blockedIps"
-                :stats="props.stats"
-                :catalog="props.catalog"
-                :available-locales="props.availableLocales"
-                :base-url="props.baseUrl"
-                :platform-access="props.platformAccess"
-                :groups="props.groups"
-                :diagnostics="props.diagnostics"
-                :configs="props.configs"
-                :ad-slots-enabled="props.adSlotsEnabled"
-                :slots="props.slots"
-            />
+            <component :is="activeModule" v-bind="activeLayoutProps" />
         </main>
     </div>
 </template>

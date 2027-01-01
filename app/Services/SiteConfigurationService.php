@@ -56,11 +56,15 @@ class SiteConfigurationService
             ->values()
             ->all();
 
+        $dynamicData = app(DynamicSettingsService::class)->getModuleData('appearance');
+
         return [
             'component' => 'cp-settings/main',
             'props' => [
                 'module' => 'appearance',
-                'settings' => PublicSettingsResource::make($this->publicCmsSettings)->resolve($request),
+                'category' => $dynamicData['category'],
+                'groups' => $dynamicData['groups'],
+                'settings' => $dynamicData['settings'],
                 'pages' => $pages,
             ],
         ];

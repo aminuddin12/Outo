@@ -158,6 +158,12 @@ return [
     'uppercase' => ':attributeは、大文字で入力してください。',
     'url' => ':attributeは、有効なURL形式で指定してください。',
     'uuid' => ':attributeは、有効なUUIDである必要があります。',
+    'legal_document' => [
+        'invalid' => 'アップロードされたドキュメントは有効なファイルではありません。',
+        'unsupported' => 'このドキュメント形式はサポートされていません。許可されている形式:PDF、PNG、JPG。',
+        'unreadable' => 'アップロードされたドキュメントを読み取れませんでした。もう一度お試しください。',
+        'content_mismatch' => 'ドキュメントの内容がファイルの拡張子と一致しません。有効なPDF、PNG、またはJPGファイルをアップロードしてください。',
+    ],
     'attributes' => [
         'address' => '住所',
         'affiliate_url' => 'アフィリエイトURL',

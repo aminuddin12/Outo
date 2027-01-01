@@ -1598,4 +1598,77 @@ return [
     'Top Device' => 'Top Device',
     'Top Page' => 'Top Page',
     'Last Access' => 'Last Access',
+    'Typography' => 'Typography',
+    'Layout & Surface Style' => 'Layout & Surface Style',
+    'Surface Variant' => 'Surface Variant',
+    'Card Style' => 'Card Style',
+    'Border Radius' => 'Border Radius',
+    'Spacing Scale' => 'Spacing Scale',
+    'Auth & System Page Branding' => 'Auth & System Page Branding',
+    'Auth Layout' => 'Auth Layout',
+    'Maintenance Banner' => 'Maintenance Banner',
+    'Enable maintenance mode' => 'Enable maintenance mode',
+    'Font Family' => 'Font Family',
+    'CJK Fallback' => 'CJK Fallback',
+    'Japanese (ja)' => 'Japanese (ja)',
+    'Live Preview' => 'Live Preview',
+    'None' => 'None',
+    'Font Pairing' => 'Font Pairing',
+    'Card' => 'Card',
+    'Simple' => 'Simple',
+    'Split' => 'Split',
+    'Typography settings updated.' => 'Typography settings updated.',
+    'Layout & surface settings updated.' => 'Layout & surface settings updated.',
+    'Auth & branding settings updated.' => 'Auth & branding settings updated.',
+    'Weight' => 'Weight',
+    'Scale' => 'Scale',
+    'Semibold' => 'Semibold',
+    'Bold' => 'Bold',
+    'Medium' => 'Medium',
+    'Small' => 'Small',
+    'Large' => 'Large',
+    'Full' => 'Full',
+    'Outlined' => 'Outlined',
+    'Filled' => 'Filled',
+    'Plain' => 'Plain',
+    'Tight' => 'Tight',
+    'Standard' => 'Standard',
+    'Maintenance message' => 'Maintenance message',
+    'Appearance and public entry settings updated.' => 'Appearance and public entry settings updated.',
+    'Back to Settings' => 'Back to Settings',
+    'Company profile' => 'Company profile',
+    'Control Panel' => 'Control Panel',
+    'Laravel Lang packs synchronized.' => 'Laravel Lang packs synchronized.',
+    'Manage your organization identity, business registration, and contact details' => 'Manage your organization identity, business registration, and contact details',
+    'System language settings saved.' => 'System language settings saved.',
+
+	'Company Profile' => 'Company Profile',
+
+	'Third Party' => 'Third Party',
+
+	'Ad Slots' => 'Ad Slots',
+
+	'General site appearance and public entry settings' => 'General site appearance and public entry settings',
+
+	'Language and localization settings' => 'Language and localization settings',
+
+	'Security settings and IP blocking' => 'Security settings and IP blocking',
+
+	'Platform API credentials and endpoints' => 'Platform API credentials and endpoints',
+
+	'Diagnostics and environment information' => 'Diagnostics and environment information',
+
+	'Third-party service integrations' => 'Third-party service integrations',
+
+	'Ad slot management' => 'Ad slot management',
+
+	'CMS layout configuration' => 'CMS layout configuration',
+
+	'Theme & Typography' => 'Theme & Typography',
+
+	'Font whitelist (self-hosted) with CJK fallback for Japanese.' => 'Font whitelist (self-hosted) with CJK fallback for Japanese.',
+
+	'Surface variants, card styles, border radius, spacing scale.' => 'Surface variants, card styles, border radius, spacing scale.',
+
+	'Auth card/simple/split layout, maintenance banner. No raw SVG.' => 'Auth card/simple/split layout, maintenance banner. No raw SVG.',
 ];

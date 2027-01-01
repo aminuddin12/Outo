@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Main\MainPanelController;
 use App\Http\Controllers\Settings\CompanyProfileController;
+use App\Http\Controllers\Settings\DynamicSettingsController;
 use App\Http\Controllers\Settings\SiteConfigurationController;
 use Illuminate\Support\Facades\Route;
 
@@ -17,6 +18,8 @@ Route::middleware(['auth'])->group(function (): void {
 
     Route::get('cp-settings', [CompanyProfileController::class, 'edit'])->name('cp-settings.edit');
     Route::patch('cp-settings', [CompanyProfileController::class, 'update'])->name('cp-settings.update');
+
+    Route::patch('cp-settings/{section}', [DynamicSettingsController::class, 'update'])->name('cp-settings.section.update');
 
     Route::get('cp-settings/{section}', [SiteConfigurationController::class, 'show'])
         ->whereIn('section', ['appearance', 'language', 'security', 'api', 'developer', 'third-party', 'ads-slot', 'cms-layout'])

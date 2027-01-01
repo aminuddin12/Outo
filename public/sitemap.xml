@@ -5,7 +5,7 @@
     <xhtml:link rel="alternate" hreflang="en" href="http://outo.test" />
     <xhtml:link rel="alternate" hreflang="id" href="http://outo.test/id" />
     <xhtml:link rel="alternate" hreflang="ja" href="http://outo.test/ja" />
-    <lastmod>2026-12-30T18:19:04+00:00</lastmod>
+    <lastmod>2027-01-01T17:50:16+00:00</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
             </url>
@@ -14,7 +14,7 @@
     <xhtml:link rel="alternate" hreflang="en" href="http://outo.test/promo" />
     <xhtml:link rel="alternate" hreflang="id" href="http://outo.test/id/promo" />
     <xhtml:link rel="alternate" hreflang="ja" href="http://outo.test/ja/promo" />
-    <lastmod>2026-12-30T18:19:04+00:00</lastmod>
+    <lastmod>2027-01-01T17:50:16+00:00</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
             </url>
@@ -23,7 +23,7 @@
     <xhtml:link rel="alternate" hreflang="en" href="http://outo.test/services" />
     <xhtml:link rel="alternate" hreflang="id" href="http://outo.test/id/services" />
     <xhtml:link rel="alternate" hreflang="ja" href="http://outo.test/ja/services" />
-    <lastmod>2026-12-30T18:19:04+00:00</lastmod>
+    <lastmod>2027-01-01T17:50:16+00:00</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
             </url>
@@ -32,7 +32,7 @@
     <xhtml:link rel="alternate" hreflang="en" href="http://outo.test/articles" />
     <xhtml:link rel="alternate" hreflang="id" href="http://outo.test/id/articles" />
     <xhtml:link rel="alternate" hreflang="ja" href="http://outo.test/ja/articles" />
-    <lastmod>2026-12-30T18:19:04+00:00</lastmod>
+    <lastmod>2027-01-01T17:50:16+00:00</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
             </url>
@@ -41,7 +41,7 @@
     <xhtml:link rel="alternate" hreflang="en" href="http://outo.test/about" />
     <xhtml:link rel="alternate" hreflang="id" href="http://outo.test/id/about" />
     <xhtml:link rel="alternate" hreflang="ja" href="http://outo.test/ja/about" />
-    <lastmod>2026-12-30T18:19:04+00:00</lastmod>
+    <lastmod>2027-01-01T17:50:16+00:00</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
             </url>
@@ -50,7 +50,7 @@
     <xhtml:link rel="alternate" hreflang="en" href="http://outo.test/contact" />
     <xhtml:link rel="alternate" hreflang="id" href="http://outo.test/id/contact" />
     <xhtml:link rel="alternate" hreflang="ja" href="http://outo.test/ja/contact" />
-    <lastmod>2026-12-30T18:19:04+00:00</lastmod>
+    <lastmod>2027-01-01T17:50:16+00:00</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
             </url>

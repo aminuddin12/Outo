@@ -1342,4 +1342,79 @@ return [
     'Village' => '町村',
     'Geo-Location' => '位置情報ソース',
     'Global' => 'グローバル',
+    'Typography' => 'タイポグラフィ',
+    'Layout & Surface Style' => 'レイアウトとサーフェスのスタイル',
+    'Surface Variant' => 'サーフェスのバリエーション',
+    'Card Style' => 'カードスタイル',
+    'Border Radius' => '角丸の半径',
+    'Spacing Scale' => '余白スケール',
+    'Auth & System Page Branding' => '認証ページとシステムページのブランディング',
+    'Auth Layout' => '認証レイアウト',
+    'Maintenance Banner' => 'メンテナンスバナー',
+    'Enable maintenance mode' => 'メンテナンスモードを有効にする',
+    'Font Family' => 'フォントファミリー',
+    'CJK Fallback' => 'CJK フォールバック',
+    'Japanese (ja)' => '日本語 (ja)',
+    'Live Preview' => 'ライブプレビュー',
+    'None' => 'なし',
+    'Font Pairing' => 'フォントの組み合わせ',
+    'Card' => 'カード',
+    'Simple' => 'シンプル',
+    'Split' => 'スプリット',
+    'Typography settings updated.' => 'タイポグラフィ設定を更新しました。',
+    'Layout & surface settings updated.' => 'レイアウトとサーフェスの設定を更新しました。',
+    'Auth & branding settings updated.' => '認証とブランディングの設定を更新しました。',
+    'Weight' => '太さ',
+    'Scale' => 'スケール',
+    'Semibold' => 'セミボールド',
+    'Bold' => 'ボールド',
+    'Medium' => '中',
+    'Small' => '小',
+    'Large' => '大',
+    'Full' => '最大',
+    'Outlined' => 'アウトライン',
+    'Filled' => '塗りつぶし',
+    'Plain' => 'プレーン',
+    'Tight' => '狭い',
+    'Standard' => '標準',
+    'Maintenance message' => 'メンテナンスメッセージ',
+    'Appearance and public entry settings updated.' => '外観とパブリックエントリの設定を更新しました。',
+    'Back to Settings' => '設定に戻る',
+    'Company profile' => '会社プロフィール',
+    'Control Panel' => 'コントロールパネル',
+    'Laravel Lang packs synchronized.' => 'Laravel言語パックが同期されました。',
+    'Manage your organization identity, business registration, and contact details' => '組織の識別情報、法人登記、連絡先を管理します',
+    'System language settings saved.' => 'システム言語設定を保存しました。',
+
+	'Company Profile' => '会社プロフィール',
+
+	'Third Party' => 'サードパーティ',
+
+	'Ad Slots' => '広告スロット',
+
+	'General site appearance and public entry settings' => 'サイトの全般的な外観と公開エントリ設定',
+
+	'Language and localization settings' => '言語とローカリゼーション設定',
+
+	'Security settings and IP blocking' => 'セキュリティ設定とIPブロック',
+
+	'Platform API credentials and endpoints' => 'プラットフォームAPIの認証情報とエンドポイント',
+
+	'Diagnostics and environment information' => '診断と環境情報',
+
+	'Third-party service integrations' => 'サードパーティサービスとの連携',
+
+	'Ad slot management' => '広告スロット管理',
+
+	'CMS layout configuration' => 'CMSレイアウト設定',
+
+	'Theme & Typography' => 'テーマとタイポグラフィ',
+
+	'Font whitelist (self-hosted) with CJK fallback for Japanese.' => '自己ホストのフォント許可リスト（日本語向けCJKフォールバック付き）。',
+
+	'Surface variants, card styles, border radius, spacing scale.' => 'サーフェスのバリエーション、カードスタイル、角丸、スペーシングスケール。',
+
+	'Auth card/simple/split layout, maintenance banner. No raw SVG.' => '認証カード/シンプル/スプリットレイアウト、メンテナンスバナー。生SVGは使用しません。',
+
+	'Buffer user events locally in browser and flush on interval, idle, tab blur, or exit.' => 'ユーザーイベントをブラウザ内にバッファリングし、一定間隔・アイドル時・タブのフォーカス喪失時・退出時に送信します。',
 ];
