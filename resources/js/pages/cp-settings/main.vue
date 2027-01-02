@@ -6,15 +6,17 @@ import {
     setLayoutProps,
     usePage,
 } from '@inertiajs/vue3';
-import { computed, onBeforeUnmount, ref, watchEffect } from 'vue';
+import { computed, onBeforeUnmount, watchEffect } from 'vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { useI18n } from '@/composables/useI18n';
+import workspaceConfig from '@/configs/cp-settings/workspace.json';
+import { resolveSlotClasses } from '@/lib/variantConfig';
 import { cpSettingModuleMetadata } from '@/pages/cp-settings';
 import { cpSettingModules } from '@/pages/cp-settings';
 import type { CompanyPageOption, CompanyProfileData } from '@/types';
 
-type Props = {
+const props = withDefaults(defineProps<{ // PERBAIKAN: withDefaults untuk nilai default yang aman
     module: string;
     companyProfile?: CompanyProfileData;
     category?: unknown;
@@ -33,12 +35,20 @@ type Props = {
     configs?: unknown;
     adSlotsEnabled?: boolean;
     slots?: unknown[];
-};
-
-const props = defineProps<Props>();
+}>(), {
+    module: 'company-profile',
+});
 
 const page = usePage();
 const { t } = useI18n();
+
+// PERBAIKAN: Impor styles config; gunakan density & surface default
+const styles = computed(() =>
+    resolveSlotClasses(workspaceConfig, {
+        density: 'comfortable',
+        surface: 'elevated',
+    }),
+);
 
 const activeModule = computed(() => {
     const slug = props.module;
@@ -140,92 +150,32 @@ onBeforeUnmount(() => {
 <template>
     <Head :title="`Settings - ${t(moduleMeta.title)}`" />
 
-    <div class="cp-settings-wrapper">
-        <header class="cp-settings-header">
-            <div class="cp-settings-header-content">
-                <div class="cp-settings-header-text">
-                    <h1 class="cp-settings-title">{{ t(moduleMeta.title) }}</h1>
-                    <p
-                        v-if="moduleMeta.description"
-                        class="cp-settings-subtitle"
-                    >
-                        {{ t(moduleMeta.description) }}
-                    </p>
+    <div :class="styles.root">
+        <header :class="styles.headerBar">
+            <div :class="styles.headerMeta">
+                <div :class="styles.headerTitleRow">
+                    <h1 :class="styles.headerTitle">
+                        {{ t(moduleMeta.title) }}
+                    </h1>
                 </div>
+                <p :class="styles.headerDescription">
+                    {{ t(moduleMeta.description ?? '') }}
+                </p>
+            </div>
 
-                <div class="cp-settings-actions">
-                    <Link :href="`/cp-settings`">
-                        <Button variant="outline" size="sm">
-                            {{ t('Back to Settings') }}
-                        </Button>
-                    </Link>
-                </div>
+            <div :class="styles.headerActions">
+                <Link :href="`/cp-settings`">
+                    <Button variant="outline" size="sm">
+                        {{ t('Back to Settings') }}
+                    </Button>
+                </Link>
             </div>
         </header>
 
-        <main class="cp-settings-content">
-            <component :is="activeModule" v-bind="activeLayoutProps" />
-        </main>
+        <div :class="styles.panelCard">
+            <div :class="styles.panelBody">
+                <component :is="activeModule" v-bind="activeLayoutProps" />
+            </div>
+        </div>
     </div>
 </template>
-
-<style scoped>
-.cp-settings-wrapper {
-    display: flex;
-    flex-direction: column;
-    gap: 1.5rem;
-    max-width: 100%;
-    width: 100%;
-    padding-block: 1rem;
-}
-
-.cp-settings-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    padding: 1.25rem 1.5rem;
-    background: var(--color-card-background, #ffffff);
-    border: 1px solid var(--color-border, #e5e7eb);
-    border-radius: 0.75rem;
-    box-shadow: var(--shadow-sm, 0 1px 2px 0 rgb(0 0 0 / 0.05));
-}
-
-.cp-settings-header-content {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    flex: 1;
-}
-
-.cp-settings-header-text {
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-}
-
-.cp-settings-title {
-    margin: 0;
-    font-size: 1.25rem;
-    font-weight: 700;
-    line-height: 1.75rem;
-    color: var(--color-foreground, #111827);
-}
-
-.cp-settings-subtitle {
-    margin: 0;
-    font-size: 0.875rem;
-    line-height: 1.25rem;
-    color: var(--color-muted-foreground, #6b7280);
-}
-
-.cp-settings-actions {
-    display: flex;
-    gap: 0.5rem;
-}
-
-.cp-settings-content {
-    flex: 1;
-}
-</style>
