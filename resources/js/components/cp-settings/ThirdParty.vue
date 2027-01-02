@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { Head } from '@inertiajs/vue3';
 import { computed, reactive } from 'vue';
-import Heading from '@/components/Heading.vue';
 import { Button } from '@/components/ui/button';
 import {
     Card,
@@ -99,15 +98,18 @@ const handleSave = async (): Promise<void> => {
     </h1>
 
     <div :class="styles.page">
-        <Heading
-            variant="small"
-            :title="$t('3rd Party Integrations')"
-            :description="
-                $t(
-                    'Connect external analytics, tag managers, and conversion tracking pixels',
-                )
-            "
-        />
+        <div class="space-y-0.5">
+            <h2 class="text-base font-semibold text-foreground">
+                {{ $t('3rd Party Integrations') }}
+            </h2>
+            <p class="text-xs text-muted-foreground">
+                {{
+                    $t(
+                        'Connect external analytics, tag managers, and conversion tracking pixels',
+                    )
+                }}
+            </p>
+        </div>
 
         <Card :class="styles.card">
             <CardHeader>

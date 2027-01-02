@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { Head } from '@inertiajs/vue3';
 import { computed, reactive, ref } from 'vue';
-import Heading from '@/components/Heading.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -137,15 +136,18 @@ const handleDeleteSlot = async (id: number): Promise<void> => {
     <h1 :class="styles.srOnly">{{ $t('Ads Slot Management') }}</h1>
 
     <div :class="styles.page">
-        <Heading
-            variant="small"
-            :title="$t('Ads Slot Management')"
-            :description="
-                $t(
-                    'Control sponsored banners, placement slots, impressions, and click tracking across public CMS pages',
-                )
-            "
-        />
+        <div class="space-y-0.5">
+            <h2 class="text-base font-semibold text-foreground">
+                {{ $t('Ads Slot Management') }}
+            </h2>
+            <p class="text-xs text-muted-foreground">
+                {{
+                    $t(
+                        'Control sponsored banners, placement slots, impressions, and click tracking across public CMS pages',
+                    )
+                }}
+            </p>
+        </div>
 
         <Card :class="styles.card">
             <CardHeader>

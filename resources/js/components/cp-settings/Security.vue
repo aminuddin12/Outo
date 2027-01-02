@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { Head } from '@inertiajs/vue3';
 import { computed, reactive } from 'vue';
-import Heading from '@/components/Heading.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -142,15 +141,18 @@ const handleUnblockIp = async (id: number): Promise<void> => {
     </h1>
 
     <div :class="styles.page">
-        <Heading
-            variant="small"
-            :title="$t('Security, Anti-Bot & Anti-DDoS')"
-            :description="
-                $t(
-                    'Protect public CMS routes from automated bots, scrapers, and request floods',
-                )
-            "
-        />
+        <div class="space-y-0.5">
+            <h2 class="text-base font-semibold text-foreground">
+                {{ $t('Security, Anti-Bot & Anti-DDoS') }}
+            </h2>
+            <p class="text-xs text-muted-foreground">
+                {{
+                    $t(
+                        'Protect public CMS routes from automated bots, scrapers, and request floods',
+                    )
+                }}
+            </p>
+        </div>
 
         <div :class="styles.gridThree">
             <div :class="styles.statBox">

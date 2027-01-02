@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { Head } from '@inertiajs/vue3';
 import { computed } from 'vue';
-import Heading from '@/components/Heading.vue';
 import { Badge } from '@/components/ui/badge';
 import {
     Card,
@@ -61,15 +60,18 @@ const styles = computed(() =>
     </h1>
 
     <div :class="styles.page">
-        <Heading
-            variant="small"
-            :title="$t('API v1 Architecture')"
-            :description="
-                $t(
-                    'Versioned REST API endpoints grouped by domain under routes/API/v1',
-                )
-            "
-        />
+        <div class="space-y-0.5">
+            <h2 class="text-base font-semibold text-foreground">
+                {{ $t('API v1 Architecture') }}
+            </h2>
+            <p class="text-xs text-muted-foreground">
+                {{
+                    $t(
+                        'Versioned REST API endpoints grouped by domain under routes/API/v1',
+                    )
+                }}
+            </p>
+        </div>
 
         <Card :class="styles.card">
             <CardHeader>

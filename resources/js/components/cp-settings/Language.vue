@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { Head } from '@inertiajs/vue3';
 import { computed, reactive, ref } from 'vue';
-import Heading from '@/components/Heading.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -138,15 +137,18 @@ const handleSyncLangPacks = async (): Promise<void> => {
     </h1>
 
     <div :class="styles.page">
-        <Heading
-            variant="small"
-            :title="$t('Language & Localization')"
-            :description="
-                $t(
-                    'Configure system default language, UI localization, content translation, localized routes, and visitor auto-detection',
-                )
-            "
-        />
+        <div class="space-y-0.5">
+            <h2 class="text-base font-semibold text-foreground">
+                {{ $t('Language & Localization') }}
+            </h2>
+            <p class="text-xs text-muted-foreground">
+                {{
+                    $t(
+                        'Configure system default language, UI localization, content translation, localized routes, and visitor auto-detection',
+                    )
+                }}
+            </p>
+        </div>
 
         <Card :class="styles.card">
             <CardHeader>

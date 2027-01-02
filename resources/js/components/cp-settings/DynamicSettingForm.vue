@@ -1,13 +1,19 @@
 <script setup lang="ts">
 import { router } from '@inertiajs/vue3';
-import { computed, reactive, ref } from 'vue';
-import Heading from '@/components/Heading.vue';
+import { computed, ref } from 'vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useI18n } from '@/composables/useI18n';
+import workspaceConfig from '@/configs/cp-settings/workspace.json';
+import { resolveSlotClasses } from '@/lib/variantConfig';
+import { cn } from '@/lib/utils';
+
+const styles = computed(() => resolveSlotClasses(workspaceConfig, {}));
 
 type SettingItem = {
     id: number;
@@ -48,18 +54,18 @@ const props = withDefaults(defineProps<Props>(), {
 
 const { t } = useI18n();
 
-// Tabs berdasarkan groups
 const activeGroup = ref<string>(props.groups[0]?.key ?? '');
 
-const formState = reactive<Record<string, any>>({});
+type FormState = Record<string, string | number | boolean>;
+
+const formState = ref<FormState>({});
 const isSubmitting = ref<boolean>(false);
 
-// Initialize form values
 props.settings.forEach((s) => {
     if (s.type === 'checkbox') {
-        formState[s.key] = s.value === '1' || s.value === true;
+        formState.value[s.key] = s.value === '1' || s.value === true;
     } else {
-        formState[s.key] = s.value ?? '';
+        formState.value[s.key] = s.value ?? '';
     }
 });
 
@@ -76,7 +82,7 @@ const submitForm = (): void => {
 
     router.patch(
         `/cp-settings/${sectionSlug}`,
-        formState,
+        formState.value,
         {
             preserveScroll: true,
             onFinish: () => {
@@ -88,19 +94,19 @@ const submitForm = (): void => {
 </script>
 
 <template>
-    <div class="space-y-6">
-        <div v-if="category" class="flex items-center justify-between gap-2">
-            <Heading
-                variant="small"
-                :title="t(category.title)"
-                :description="t('Kelola pengaturan sistem secara terpusat')"
-            />
+    <div :class="styles.root">
+        <div v-if="category" class="space-y-0.5 mb-6">
+            <h2 class="text-xl font-semibold tracking-tight text-foreground">
+                {{ t(category.title) }}
+            </h2>
+            <p class="text-sm text-muted-foreground">
+                {{ t('System settings management.') }}
+            </p>
         </div>
 
-        <!-- Groups Tabs Navigation -->
         <nav
             v-if="groups.length > 1"
-            class="overflow-x-auto border-b border-border whitespace-nowrap"
+            :class="styles.tabBar"
             role="tablist"
         >
             <button
@@ -109,12 +115,12 @@ const submitForm = (): void => {
                 type="button"
                 role="tab"
                 :aria-selected="activeGroup === grp.key"
-                class="inline-block px-4 py-2.5 text-sm font-medium transition-colors border-b-2"
-                :class="
+                :class="cn(
+                    styles.tabButton,
                     activeGroup === grp.key
-                        ? 'border-primary text-primary'
-                        : 'border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/50'
-                "
+                        ? styles.tabButtonActive
+                        : styles.tabButtonInactive
+                )"
                 @click="activeGroup = grp.key"
             >
                 {{ t(grp.label) }}
@@ -122,38 +128,42 @@ const submitForm = (): void => {
         </nav>
 
         <form @submit.prevent="submitForm" class="space-y-6">
-            <Card>
-                <CardHeader>
-                    <CardTitle>{{ groups.find((g) => g.key === activeGroup)?.label ?? t('Pengaturan') }}</CardTitle>
-                    <CardDescription>{{ t('Sesuaikan parameter di bawah ini sesuai kebutuhan aplikasi.') }}</CardDescription>
+            <Card :class="styles.panelCard">
+                <CardHeader :class="styles.panelHeader">
+                    <div :class="styles.panelTitleWrap">
+                        <CardTitle :class="styles.panelTitle">
+                            {{ groups.find((g) => g.key === activeGroup)?.label ?? t('Settings') }}
+                        </CardTitle>
+                        <CardDescription :class="styles.panelDescription">
+                            {{ t('Adjust the parameters below according to application requirements.') }}
+                        </CardDescription>
+                    </div>
                 </CardHeader>
-                <CardContent class="space-y-5">
+                <CardContent :class="styles.panelBody" class="space-y-5">
                     <div
                         v-for="setting in filteredSettings"
                         :key="setting.key"
-                        class="space-y-2"
+                        :class="styles.formField"
                     >
                         <div class="flex items-center justify-between">
-                            <Label :for="setting.key" class="font-medium">
+                            <Label :for="setting.key" class="font-medium text-foreground">
                                 {{ t(setting.label) }}
                             </Label>
                             <Badge v-if="setting.has_env_override" variant="secondary" class="text-xs">
-                                {{ t('Di-override oleh .env') }} ({{ setting.env_key }})
+                                {{ t('Overridden by .env') }} ({{ setting.env_key }})
                             </Badge>
                         </div>
 
                         <!-- Type Checkbox -->
-                        <div v-if="setting.type === 'checkbox'" class="flex items-center gap-3 pt-1">
-                            <input
+                        <div v-if="setting.type === 'checkbox'" :class="styles.switchRow">
+                            <Label :for="setting.key" class="flex-1 text-sm font-normal cursor-pointer">
+                                {{ formState[setting.key] ? t('Active / Yes') : t('Inactive / No') }}
+                            </Label>
+                            <Checkbox
                                 :id="setting.key"
-                                v-model="formState[setting.key]"
-                                type="checkbox"
+                                v-model:checked="formState[setting.key]"
                                 :disabled="setting.has_env_override"
-                                class="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary"
                             />
-                            <span class="text-sm text-muted-foreground">
-                                {{ formState[setting.key] ? t('Aktif / Ya') : t('Nonaktif / Tidak') }}
-                            </span>
                         </div>
 
                         <!-- Type Textarea -->
@@ -162,28 +172,31 @@ const submitForm = (): void => {
                             :id="setting.key"
                             v-model="formState[setting.key]"
                             :disabled="setting.has_env_override"
-                            rows="4"
-                            class="w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                        ></textarea>
+                            :class="styles.textarea"
+                        />
 
                         <!-- Type Select -->
-                        <select
+                        <Select
                             v-else-if="setting.type === 'select'"
-                            :id="setting.key"
-                            v-model="formState[setting.key]"
+                            :model-value="String(formState[setting.key])"
+                            @update:model-value="formState[setting.key] = $event"
                             :disabled="setting.has_env_override"
-                            class="w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         >
-                            <option
-                                v-for="(optLabel, optVal) in setting.options"
-                                :key="optVal"
-                                :value="optVal"
-                            >
-                                {{ optLabel }}
-                            </option>
-                        </select>
+                            <SelectTrigger>
+                                <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem
+                                    v-for="(optLabel, optVal) in setting.options"
+                                    :key="optVal"
+                                    :value="String(optVal)"
+                                >
+                                    {{ optLabel }}
+                                </SelectItem>
+                            </SelectContent>
+                        </Select>
 
-                        <!-- Input standar (text, number, email, url) -->
+                        <!-- Input standar -->
                         <Input
                             v-else
                             :id="setting.key"
@@ -193,19 +206,19 @@ const submitForm = (): void => {
                         />
 
                         <p v-if="setting.is_encrypted" class="text-xs text-muted-foreground italic">
-                            {{ t('Nilai ini tersimpan terenkripsi di database.') }}
+                            {{ t('This value is stored encrypted in the database.') }}
                         </p>
                     </div>
 
-                    <div v-if="filteredSettings.length === 0" class="py-6 text-center text-sm text-muted-foreground">
-                        {{ t('Tidak ada pengaturan dalam kelompok ini.') }}
+                    <div v-if="filteredSettings.length === 0" :class="styles.emptyBox">
+                        {{ t('No settings in this group.') }}
                     </div>
                 </CardContent>
             </Card>
 
             <div class="flex justify-end gap-3">
                 <Button type="submit" :disabled="isSubmitting">
-                    {{ isSubmitting ? t('Menyimpan...') : t('Simpan Perubahan') }}
+                    {{ isSubmitting ? t('Saving...') : t('Save Changes') }}
                 </Button>
             </div>
         </form>

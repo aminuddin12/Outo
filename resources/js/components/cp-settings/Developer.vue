@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { Head } from '@inertiajs/vue3';
 import { computed } from 'vue';
-import Heading from '@/components/Heading.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -82,15 +81,18 @@ const handleTriggerBackup = async (): Promise<void> => {
     </h1>
 
     <div :class="styles.page">
-        <Heading
-            variant="small"
-            :title="$t('Developer Tools')"
-            :description="
-                $t(
-                    'Inspect runtime diagnostics, Telescope, Debugbar, sitemap builds, and backups',
-                )
-            "
-        />
+        <div class="space-y-0.5">
+            <h2 class="text-base font-semibold text-foreground">
+                {{ $t('Developer Tools') }}
+            </h2>
+            <p class="text-xs text-muted-foreground">
+                {{
+                    $t(
+                        'Inspect runtime diagnostics, Telescope, Debugbar, sitemap builds, and backups',
+                    )
+                }}
+            </p>
+        </div>
 
         <div :class="styles.gridThree">
             <div :class="styles.statBox">
